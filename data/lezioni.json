@@ -21,7 +21,7 @@
         },
         {
           "file": "/uploads/i-1-2-segni-simboli-sacro-e-profano-fascicolo.pdf",
-          "titolo": "Fascicolo di studio",
+          "titolo": "Fascicolo di approfondimento",
           "tipo": "Documento/PDF",
           "in_evidenza": false
         }
@@ -41,7 +41,7 @@
         {
           "in_evidenza": false,
           "file": "/uploads/ii-1-1-gesu-quali-tracce-sotto-l-aquila-fascicolo.pdf",
-          "titolo": "Fascicolo di studio",
+          "titolo": "Fascicolo di approfondimento",
           "tipo": "Documento/PDF"
         }
       ],
@@ -61,7 +61,7 @@
         },
         {
           "file": "/uploads/ii-1-2-gesu-quali-tracce-lo-screenshot-non-basta-fascicolo.pdf",
-          "titolo": "Fascicolo di studio",
+          "titolo": "Fascicolo di approfondimento",
           "tipo": "Documento/PDF",
           "in_evidenza": false
         }
@@ -81,7 +81,7 @@
         {
           "in_evidenza": false,
           "file": "/uploads/iii-1-1-luoghi-che-cambiano-la-vita-regola-di-benedetto-fascicolo.pdf",
-          "titolo": "Fascicolo di studio",
+          "titolo": "Fascicolo di approfondimento",
           "tipo": "Documento/PDF"
         }
       ],
@@ -101,7 +101,7 @@
         },
         {
           "file": "/uploads/iii-1-2-chi-puo-insegnare-a-chi-fascicolo.pdf",
-          "titolo": "Fascicolo di studio",
+          "titolo": "Fascicolo di approfondimento",
           "tipo": "Documento/PDF",
           "in_evidenza": false
         }
@@ -161,7 +161,7 @@
         },
         {
           "file": "/uploads/iv-1-2-ritratta-lutero-a-worms-fascicolo.pdf",
-          "titolo": "Fascicolo di studio",
+          "titolo": "Fascicolo di approfondimento",
           "tipo": "Documento/PDF",
           "in_evidenza": false
         }
@@ -201,7 +201,7 @@
         },
         {
           "file": "/uploads/v-1-2-creazione-e-primo-istante-fascicolo.pdf",
-          "titolo": "Fascicolo di studio",
+          "titolo": "Fascicolo di approfondimento",
           "tipo": "Documento/PDF",
           "in_evidenza": false
         }
@@ -448,9 +448,9 @@
       ]
     },
     {
-      "titolo": "Giobbe, dove comincia il mio limite",
+      "titolo": "Giobbe: perché soffre chi non ha colpa?",
       "anno": "5",
-      "uda": "Le due vie di Lemaître",
+      "uda": "Il male ha l'ultima parola?",
       "ordine": 4,
       "materiali": [
         {
@@ -1744,7 +1744,7 @@
     {
       "titolo": "Una vita vale meno quando dipende dagli altri",
       "anno": "5",
-      "uda": "Prendersi cura fino alla fine",
+      "uda": "Il male ha l'ultima parola?",
       "ordine": 1,
       "materiali": [
         {
@@ -1764,7 +1764,7 @@
     {
       "titolo": "Curare non è solo guarire",
       "anno": "5",
-      "uda": "Prendersi cura fino alla fine",
+      "uda": "Il male ha l'ultima parola?",
       "ordine": 2,
       "materiali": [
         {
@@ -1782,7 +1782,7 @@
       ]
     },
     {
-      "titolo": "Lez 7 Una terra, due popoli, che cosa succede oggi",
+      "titolo": "Una terra, due popoli: che cosa succede oggi?",
       "anno": "1",
       "uda": "Regole, potere e giustizia",
       "ordine": 7,
@@ -1802,9 +1802,9 @@
       ]
     },
     {
-      "titolo": "Lez 1 Sono il voto che prendo",
+      "titolo": "Sono il voto che prendo?",
       "anno": "1",
-      "uda": "UDA 6 Dignità, appartenenza e cura",
+      "uda": "Dignità, appartenenza e cura",
       "ordine": 1,
       "materiali": [
         {
@@ -1822,9 +1822,9 @@
       ]
     },
     {
-      "titolo": "Lez 2 Perché giudichiamo in fretta",
+      "titolo": "Perché giudichiamo in fretta?",
       "anno": "1",
-      "uda": "UDA 6 Dignità, appartenenza e cura",
+      "uda": "Dignità, appartenenza e cura",
       "ordine": 2,
       "materiali": [
         {
@@ -1842,9 +1842,9 @@
       ]
     },
     {
-      "titolo": "Lez 3 Straniero per chi",
+      "titolo": "Straniero per chi?",
       "anno": "1",
-      "uda": "UDA 6 Dignità, appartenenza e cura",
+      "uda": "Dignità, appartenenza e cura",
       "ordine": 3,
       "materiali": [
         {
@@ -1862,9 +1862,9 @@
       ]
     },
     {
-      "titolo": "Lez 4 Chi custodisce ciò che è di tutti",
+      "titolo": "Chi custodisce ciò che è di tutti?",
       "anno": "1",
-      "uda": "UDA 6 Dignità, appartenenza e cura",
+      "uda": "Dignità, appartenenza e cura",
       "ordine": 4,
       "materiali": [
         {
@@ -1882,7 +1882,7 @@
       ]
     },
     {
-      "titolo": "Lez 4 Da esclusi a favoriti, 313 e 380",
+      "titolo": "Da esclusi a favoriti: 313 e 380",
       "anno": "2",
       "uda": "Quando credere costa",
       "ordine": 4,
@@ -1902,7 +1902,7 @@
       ]
     },
     {
-      "titolo": "Lez 5 Ora credere non costa più",
+      "titolo": "Ora credere non costa più?",
       "anno": "2",
       "uda": "Quando credere costa",
       "ordine": 5,
@@ -1922,9 +1922,9 @@
       ]
     },
     {
-      "titolo": "Lez 1 Pesci e àncore parlano",
+      "titolo": "Pesci e àncore parlano",
       "anno": "2",
-      "uda": "UDA 6 Parole e immagini che hanno cambiato la cultura",
+      "uda": "Parole e immagini che hanno cambiato la cultura",
       "ordine": 1,
       "materiali": [
         {
@@ -1942,9 +1942,9 @@
       ]
     },
     {
-      "titolo": "Lez 2 Perché scegliere parole precise",
+      "titolo": "Perché scegliere parole precise?",
       "anno": "2",
-      "uda": "UDA 6 Parole e immagini che hanno cambiato la cultura",
+      "uda": "Parole e immagini che hanno cambiato la cultura",
       "ordine": 2,
       "materiali": [
         {
@@ -1962,9 +1962,9 @@
       ]
     },
     {
-      "titolo": "Lez 3 Una madre, un figlio, chi è Gesù",
+      "titolo": "Una madre, un figlio: chi è Gesù?",
       "anno": "2",
-      "uda": "UDA 6 Parole e immagini che hanno cambiato la cultura",
+      "uda": "Parole e immagini che hanno cambiato la cultura",
       "ordine": 3,
       "materiali": [
         {
@@ -1982,9 +1982,9 @@
       ]
     },
     {
-      "titolo": "Lez 4 Le mani rimaste sulle colonne",
+      "titolo": "Le mani rimaste sulle colonne",
       "anno": "2",
-      "uda": "UDA 6 Parole e immagini che hanno cambiato la cultura",
+      "uda": "Parole e immagini che hanno cambiato la cultura",
       "ordine": 4,
       "materiali": [
         {
@@ -2002,9 +2002,9 @@
       ]
     },
     {
-      "titolo": "Lez 5 Si può dipingere Dio",
+      "titolo": "Si può dipingere Dio?",
       "anno": "2",
-      "uda": "UDA 6 Parole e immagini che hanno cambiato la cultura",
+      "uda": "Parole e immagini che hanno cambiato la cultura",
       "ordine": 5,
       "materiali": [
         {
@@ -2022,9 +2022,9 @@
       ]
     },
     {
-      "titolo": "Lez 2 Che cosa costruisce un monastero",
+      "titolo": "Che cosa costruisce un monastero?",
       "anno": "3",
-      "uda": "UDA 3 Una regola per ricostruire, i monaci e l'Europa",
+      "uda": "Una regola per ricostruire: i monaci e l'Europa",
       "ordine": 2,
       "materiali": [
         {
@@ -2042,7 +2042,7 @@
       ]
     },
     {
-      "titolo": "Lez 4 Damietta, 1219, come lo si racconta",
+      "titolo": "Damietta, 1219, come lo si racconta",
       "anno": "3",
       "uda": "La società cristiana del Duecento, cattedrali, mendicanti e crociate",
       "ordine": 4,
@@ -2062,9 +2062,9 @@
       ]
     },
     {
-      "titolo": "Lez 1 Un profilo basta a dire chi sei",
+      "titolo": "Un profilo basta a dire chi sei?",
       "anno": "3",
-      "uda": "UDA 6 Chiamati per nome",
+      "uda": "Chiamati per nome",
       "ordine": 1,
       "materiali": [
         {
@@ -2082,9 +2082,9 @@
       ]
     },
     {
-      "titolo": "Lez 2 Devo essere perfetto per iniziare",
+      "titolo": "Devo essere perfetto per iniziare?",
       "anno": "3",
-      "uda": "UDA 6 Chiamati per nome",
+      "uda": "Chiamati per nome",
       "ordine": 2,
       "materiali": [
         {
@@ -2102,9 +2102,9 @@
       ]
     },
     {
-      "titolo": "Lez 3 «Se ne andò, triste», si può dire di no",
+      "titolo": "«Se ne andò, triste»: si può dire di no?",
       "anno": "3",
-      "uda": "UDA 6 Chiamati per nome",
+      "uda": "Chiamati per nome",
       "ordine": 3,
       "materiali": [
         {
@@ -2122,9 +2122,9 @@
       ]
     },
     {
-      "titolo": "Lez 4 Che cosa ci facevano delle donne con Gesù",
+      "titolo": "Che cosa ci facevano delle donne con Gesù?",
       "anno": "3",
-      "uda": "UDA 6 Chiamati per nome",
+      "uda": "Chiamati per nome",
       "ordine": 4,
       "materiali": [
         {
@@ -2142,9 +2142,9 @@
       ]
     },
     {
-      "titolo": "Lez 5 Eccomi, una ragazza di Nazaret",
+      "titolo": "«Eccomi»: una ragazza di Nazaret",
       "anno": "3",
-      "uda": "UDA 6 Chiamati per nome",
+      "uda": "Chiamati per nome",
       "ordine": 5,
       "materiali": [
         {
@@ -2162,7 +2162,7 @@
       ]
     },
     {
-      "titolo": "Lez 2 L'amore si può comprare",
+      "titolo": "L'amore si può comprare?",
       "anno": "4",
       "uda": "L'amore è più forte della morte",
       "ordine": 2,
@@ -2182,7 +2182,7 @@
       ]
     },
     {
-      "titolo": "Lez 3 «Non è bene che l'uomo sia solo», 'adam, ish e ishshà",
+      "titolo": "«Non è bene che l'uomo sia solo»: 'adam, ish e ishshà",
       "anno": "4",
       "uda": "L'amore è più forte della morte",
       "ordine": 3,
@@ -2202,7 +2202,7 @@
       ]
     },
     {
-      "titolo": "Lez 4 Perché la volpe chiede tempo e riti",
+      "titolo": "Perché la volpe chiede tempo e riti?",
       "anno": "4",
       "uda": "L'amore è più forte della morte",
       "ordine": 4,
@@ -2222,7 +2222,7 @@
       ]
     },
     {
-      "titolo": "Lez 5 Eros, philia, agape, tre parole per amare",
+      "titolo": "Eros, philia, agape: tre parole per amare",
       "anno": "4",
       "uda": "L'amore è più forte della morte",
       "ordine": 5,
@@ -2242,7 +2242,7 @@
       ]
     },
     {
-      "titolo": "Lez 6 Che cosa rimane quando passa l’entusiasmo",
+      "titolo": "Che cosa rimane quando passa l'entusiasmo?",
       "anno": "4",
       "uda": "L'amore è più forte della morte",
       "ordine": 6,
@@ -2262,9 +2262,9 @@
       ]
     },
     {
-      "titolo": "Lez 3 Se Dio è buono, perché il male",
+      "titolo": "Se Dio è buono, perché il male?",
       "anno": "5",
-      "uda": "Prendersi cura fino alla fine",
+      "uda": "Il male ha l'ultima parola?",
       "ordine": 3,
       "materiali": [
         {
@@ -2282,9 +2282,9 @@
       ]
     },
     {
-      "titolo": "Lez 5 Dio mio, perché mi hai abbandonato",
+      "titolo": "«Dio mio, perché mi hai abbandonato?»",
       "anno": "5",
-      "uda": "Prendersi cura fino alla fine",
+      "uda": "Il male ha l'ultima parola?",
       "ordine": 5,
       "materiali": [
         {
@@ -2302,9 +2302,9 @@
       ]
     },
     {
-      "titolo": "Lez 6 Quale corpo, quale futuro",
+      "titolo": "Quale corpo, quale futuro?",
       "anno": "5",
-      "uda": "Prendersi cura fino alla fine",
+      "uda": "Il male ha l'ultima parola?",
       "ordine": 6,
       "materiali": [
         {
@@ -2322,9 +2322,9 @@
       ]
     },
     {
-      "titolo": "Lez 7 Che cosa vedremo Il Paradiso di Dante",
+      "titolo": "Che cosa vedremo? Il Paradiso di Dante",
       "anno": "5",
-      "uda": "Prendersi cura fino alla fine",
+      "uda": "Il male ha l'ultima parola?",
       "ordine": 7,
       "materiali": [
         {
@@ -2342,9 +2342,9 @@
       ]
     },
     {
-      "titolo": "Lez 1 Si può promettere per sempre",
+      "titolo": "Si può promettere per sempre?",
       "anno": "5",
-      "uda": "UDA 6 Promesse, lavoro, speranza",
+      "uda": "Promesse, lavoro, speranza",
       "ordine": 1,
       "materiali": [
         {
@@ -2362,9 +2362,9 @@
       ]
     },
     {
-      "titolo": "Lez 2 Che cos’è il bene comune",
+      "titolo": "Che cos'è il bene comune?",
       "anno": "5",
-      "uda": "UDA 6 Promesse, lavoro, speranza",
+      "uda": "Promesse, lavoro, speranza",
       "ordine": 2,
       "materiali": [
         {
@@ -2382,9 +2382,9 @@
       ]
     },
     {
-      "titolo": "Lez 3 Un lavoro serve soltanto a guadagnare",
+      "titolo": "Un lavoro serve soltanto a guadagnare?",
       "anno": "5",
-      "uda": "UDA 6 Promesse, lavoro, speranza",
+      "uda": "Promesse, lavoro, speranza",
       "ordine": 3,
       "materiali": [
         {
@@ -2402,9 +2402,9 @@
       ]
     },
     {
-      "titolo": "Lez 4 Ricominciare è un fatto privato",
+      "titolo": "Ricominciare è un fatto privato?",
       "anno": "5",
-      "uda": "UDA 6 Promesse, lavoro, speranza",
+      "uda": "Promesse, lavoro, speranza",
       "ordine": 4,
       "materiali": [
         {
