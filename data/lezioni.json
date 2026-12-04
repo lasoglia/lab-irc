@@ -137,6 +137,12 @@
           "titolo": "Fascicolo di approfondimento",
           "tipo": "Documento/PDF",
           "in_evidenza": false
+        },
+        {
+          "file": "/uploads/iv-1-1-riformare-una-chiesa-cambiare-una-cultura-indulgenze-slide.pdf",
+          "titolo": "Slide",
+          "tipo": "Slide",
+          "in_evidenza": false
         }
       ],
       "ordine": 1
@@ -1769,6 +1775,646 @@
         },
         {
           "file": "/uploads/v-4-2-curare-non-solo-guarire-fascicolo.pdf",
+          "titolo": "Fascicolo di approfondimento",
+          "tipo": "Documento/PDF",
+          "in_evidenza": false
+        }
+      ]
+    },
+    {
+      "titolo": "Lez 7 Una terra, due popoli, che cosa succede oggi",
+      "anno": "1",
+      "uda": "Regole, potere e giustizia",
+      "ordine": 7,
+      "materiali": [
+        {
+          "file": "/uploads/i-4-7-terra-due-popoli-cosa-succede-oggi-artefatto.html",
+          "titolo": "Lezione interattiva",
+          "tipo": "Artefatto interattivo",
+          "in_evidenza": false
+        },
+        {
+          "file": "/uploads/i-4-7-terra-due-popoli-cosa-succede-oggi-fascicolo.pdf",
+          "titolo": "Fascicolo di approfondimento",
+          "tipo": "Documento/PDF",
+          "in_evidenza": false
+        }
+      ]
+    },
+    {
+      "titolo": "Lez 1 Sono il voto che prendo",
+      "anno": "1",
+      "uda": "UDA 6 Dignità, appartenenza e cura",
+      "ordine": 1,
+      "materiali": [
+        {
+          "file": "/uploads/i-5-1-sono-voto-prendo-artefatto.html",
+          "titolo": "Lezione interattiva",
+          "tipo": "Artefatto interattivo",
+          "in_evidenza": false
+        },
+        {
+          "file": "/uploads/i-5-1-sono-voto-prendo-fascicolo.pdf",
+          "titolo": "Fascicolo di approfondimento",
+          "tipo": "Documento/PDF",
+          "in_evidenza": false
+        }
+      ]
+    },
+    {
+      "titolo": "Lez 2 Perché giudichiamo in fretta",
+      "anno": "1",
+      "uda": "UDA 6 Dignità, appartenenza e cura",
+      "ordine": 2,
+      "materiali": [
+        {
+          "file": "/uploads/i-5-2-perche-giudichiamo-fretta-stereotipi-pregiudizi-artefatto.html",
+          "titolo": "Lezione interattiva",
+          "tipo": "Artefatto interattivo",
+          "in_evidenza": false
+        },
+        {
+          "file": "/uploads/i-5-2-perche-giudichiamo-fretta-stereotipi-pregiudizi-fascicolo.pdf",
+          "titolo": "Fascicolo di approfondimento",
+          "tipo": "Documento/PDF",
+          "in_evidenza": false
+        }
+      ]
+    },
+    {
+      "titolo": "Lez 3 Straniero per chi",
+      "anno": "1",
+      "uda": "UDA 6 Dignità, appartenenza e cura",
+      "ordine": 3,
+      "materiali": [
+        {
+          "file": "/uploads/i-5-3-straniero-artefatto.html",
+          "titolo": "Lezione interattiva",
+          "tipo": "Artefatto interattivo",
+          "in_evidenza": false
+        },
+        {
+          "file": "/uploads/i-5-3-straniero-fascicolo.pdf",
+          "titolo": "Fascicolo di approfondimento",
+          "tipo": "Documento/PDF",
+          "in_evidenza": false
+        }
+      ]
+    },
+    {
+      "titolo": "Lez 4 Chi custodisce ciò che è di tutti",
+      "anno": "1",
+      "uda": "UDA 6 Dignità, appartenenza e cura",
+      "ordine": 4,
+      "materiali": [
+        {
+          "file": "/uploads/i-5-4-custodisce-cio-tutti-artefatto.html",
+          "titolo": "Lezione interattiva",
+          "tipo": "Artefatto interattivo",
+          "in_evidenza": false
+        },
+        {
+          "file": "/uploads/i-5-4-custodisce-cio-tutti-fascicolo.pdf",
+          "titolo": "Fascicolo di approfondimento",
+          "tipo": "Documento/PDF",
+          "in_evidenza": false
+        }
+      ]
+    },
+    {
+      "titolo": "Lez 4 Da esclusi a favoriti, 313 e 380",
+      "anno": "2",
+      "uda": "Quando credere costa",
+      "ordine": 4,
+      "materiali": [
+        {
+          "file": "/uploads/ii-4-4-esclusi-favoriti-313-380-artefatto.html",
+          "titolo": "Lezione interattiva",
+          "tipo": "Artefatto interattivo",
+          "in_evidenza": false
+        },
+        {
+          "file": "/uploads/ii-4-4-esclusi-favoriti-313-380-fascicolo.pdf",
+          "titolo": "Fascicolo di approfondimento",
+          "tipo": "Documento/PDF",
+          "in_evidenza": false
+        }
+      ]
+    },
+    {
+      "titolo": "Lez 5 Ora credere non costa più",
+      "anno": "2",
+      "uda": "Quando credere costa",
+      "ordine": 5,
+      "materiali": [
+        {
+          "file": "/uploads/ii-4-5-ora-credere-non-costa-piu-agostino-artefatto.html",
+          "titolo": "Lezione interattiva",
+          "tipo": "Artefatto interattivo",
+          "in_evidenza": false
+        },
+        {
+          "file": "/uploads/ii-4-5-ora-credere-non-costa-piu-agostino-fascicolo.pdf",
+          "titolo": "Fascicolo di approfondimento",
+          "tipo": "Documento/PDF",
+          "in_evidenza": false
+        }
+      ]
+    },
+    {
+      "titolo": "Lez 1 Pesci e àncore parlano",
+      "anno": "2",
+      "uda": "UDA 6 Parole e immagini che hanno cambiato la cultura",
+      "ordine": 1,
+      "materiali": [
+        {
+          "file": "/uploads/ii-5-1-pesci-ancore-parlano-artefatto.html",
+          "titolo": "Lezione interattiva",
+          "tipo": "Artefatto interattivo",
+          "in_evidenza": false
+        },
+        {
+          "file": "/uploads/ii-5-1-pesci-ancore-parlano-fascicolo.pdf",
+          "titolo": "Fascicolo di approfondimento",
+          "tipo": "Documento/PDF",
+          "in_evidenza": false
+        }
+      ]
+    },
+    {
+      "titolo": "Lez 2 Perché scegliere parole precise",
+      "anno": "2",
+      "uda": "UDA 6 Parole e immagini che hanno cambiato la cultura",
+      "ordine": 2,
+      "materiali": [
+        {
+          "file": "/uploads/ii-5-2-perche-scegliere-parole-precise-artefatto.html",
+          "titolo": "Lezione interattiva",
+          "tipo": "Artefatto interattivo",
+          "in_evidenza": false
+        },
+        {
+          "file": "/uploads/ii-5-2-perche-scegliere-parole-precise-fascicolo.pdf",
+          "titolo": "Fascicolo di approfondimento",
+          "tipo": "Documento/PDF",
+          "in_evidenza": false
+        }
+      ]
+    },
+    {
+      "titolo": "Lez 3 Una madre, un figlio, chi è Gesù",
+      "anno": "2",
+      "uda": "UDA 6 Parole e immagini che hanno cambiato la cultura",
+      "ordine": 3,
+      "materiali": [
+        {
+          "file": "/uploads/ii-5-3-madre-figlio-gesu-artefatto.html",
+          "titolo": "Lezione interattiva",
+          "tipo": "Artefatto interattivo",
+          "in_evidenza": false
+        },
+        {
+          "file": "/uploads/ii-5-3-madre-figlio-gesu-fascicolo.pdf",
+          "titolo": "Fascicolo di approfondimento",
+          "tipo": "Documento/PDF",
+          "in_evidenza": false
+        }
+      ]
+    },
+    {
+      "titolo": "Lez 4 Le mani rimaste sulle colonne",
+      "anno": "2",
+      "uda": "UDA 6 Parole e immagini che hanno cambiato la cultura",
+      "ordine": 4,
+      "materiali": [
+        {
+          "file": "/uploads/ii-5-4-mani-rimaste-sulle-colonne-artefatto.html",
+          "titolo": "Lezione interattiva",
+          "tipo": "Artefatto interattivo",
+          "in_evidenza": false
+        },
+        {
+          "file": "/uploads/ii-5-4-mani-rimaste-sulle-colonne-fascicolo.pdf",
+          "titolo": "Fascicolo di approfondimento",
+          "tipo": "Documento/PDF",
+          "in_evidenza": false
+        }
+      ]
+    },
+    {
+      "titolo": "Lez 5 Si può dipingere Dio",
+      "anno": "2",
+      "uda": "UDA 6 Parole e immagini che hanno cambiato la cultura",
+      "ordine": 5,
+      "materiali": [
+        {
+          "file": "/uploads/ii-5-5-puo-dipingere-dio-artefatto.html",
+          "titolo": "Lezione interattiva",
+          "tipo": "Artefatto interattivo",
+          "in_evidenza": false
+        },
+        {
+          "file": "/uploads/ii-5-5-puo-dipingere-dio-fascicolo.pdf",
+          "titolo": "Fascicolo di approfondimento",
+          "tipo": "Documento/PDF",
+          "in_evidenza": false
+        }
+      ]
+    },
+    {
+      "titolo": "Lez 2 Che cosa costruisce un monastero",
+      "anno": "3",
+      "uda": "UDA 3 Una regola per ricostruire, i monaci e l'Europa",
+      "ordine": 2,
+      "materiali": [
+        {
+          "file": "/uploads/iii-2-2-cosa-costruisce-monastero-pianta-san-gallo-artefatto.html",
+          "titolo": "Lezione interattiva",
+          "tipo": "Artefatto interattivo",
+          "in_evidenza": false
+        },
+        {
+          "file": "/uploads/iii-2-2-cosa-costruisce-monastero-pianta-san-gallo-fascicolo.pdf",
+          "titolo": "Fascicolo di approfondimento",
+          "tipo": "Documento/PDF",
+          "in_evidenza": false
+        }
+      ]
+    },
+    {
+      "titolo": "Lez 4 Damietta, 1219, come lo si racconta",
+      "anno": "3",
+      "uda": "La società cristiana del Duecento, cattedrali, mendicanti e crociate",
+      "ordine": 4,
+      "materiali": [
+        {
+          "file": "/uploads/iii-4-4-damietta-1219-francesco-sultano-artefatto.html",
+          "titolo": "Lezione interattiva",
+          "tipo": "Artefatto interattivo",
+          "in_evidenza": false
+        },
+        {
+          "file": "/uploads/iii-4-4-damietta-1219-francesco-sultano-fascicolo.pdf",
+          "titolo": "Fascicolo di approfondimento",
+          "tipo": "Documento/PDF",
+          "in_evidenza": false
+        }
+      ]
+    },
+    {
+      "titolo": "Lez 1 Un profilo basta a dire chi sei",
+      "anno": "3",
+      "uda": "UDA 6 Chiamati per nome",
+      "ordine": 1,
+      "materiali": [
+        {
+          "file": "/uploads/iii-5-1-profilo-basta-dire-sei-artefatto.html",
+          "titolo": "Lezione interattiva",
+          "tipo": "Artefatto interattivo",
+          "in_evidenza": false
+        },
+        {
+          "file": "/uploads/iii-5-1-profilo-basta-dire-sei-fascicolo.pdf",
+          "titolo": "Fascicolo di approfondimento",
+          "tipo": "Documento/PDF",
+          "in_evidenza": false
+        }
+      ]
+    },
+    {
+      "titolo": "Lez 2 Devo essere perfetto per iniziare",
+      "anno": "3",
+      "uda": "UDA 6 Chiamati per nome",
+      "ordine": 2,
+      "materiali": [
+        {
+          "file": "/uploads/iii-5-2-devo-essere-perfetto-iniziare-artefatto.html",
+          "titolo": "Lezione interattiva",
+          "tipo": "Artefatto interattivo",
+          "in_evidenza": false
+        },
+        {
+          "file": "/uploads/iii-5-2-devo-essere-perfetto-iniziare-fascicolo.pdf",
+          "titolo": "Fascicolo di approfondimento",
+          "tipo": "Documento/PDF",
+          "in_evidenza": false
+        }
+      ]
+    },
+    {
+      "titolo": "Lez 3 «Se ne andò, triste», si può dire di no",
+      "anno": "3",
+      "uda": "UDA 6 Chiamati per nome",
+      "ordine": 3,
+      "materiali": [
+        {
+          "file": "/uploads/iii-5-3-se-ne-ando-triste-puo-dire-artefatto.html",
+          "titolo": "Lezione interattiva",
+          "tipo": "Artefatto interattivo",
+          "in_evidenza": false
+        },
+        {
+          "file": "/uploads/iii-5-3-se-ne-ando-triste-puo-dire-fascicolo.pdf",
+          "titolo": "Fascicolo di approfondimento",
+          "tipo": "Documento/PDF",
+          "in_evidenza": false
+        }
+      ]
+    },
+    {
+      "titolo": "Lez 4 Che cosa ci facevano delle donne con Gesù",
+      "anno": "3",
+      "uda": "UDA 6 Chiamati per nome",
+      "ordine": 4,
+      "materiali": [
+        {
+          "file": "/uploads/iii-5-4-cosa-ci-facevano-delle-donne-gesu-artefatto.html",
+          "titolo": "Lezione interattiva",
+          "tipo": "Artefatto interattivo",
+          "in_evidenza": false
+        },
+        {
+          "file": "/uploads/iii-5-4-cosa-ci-facevano-delle-donne-gesu-fascicolo.pdf",
+          "titolo": "Fascicolo di approfondimento",
+          "tipo": "Documento/PDF",
+          "in_evidenza": false
+        }
+      ]
+    },
+    {
+      "titolo": "Lez 5 Eccomi, una ragazza di Nazaret",
+      "anno": "3",
+      "uda": "UDA 6 Chiamati per nome",
+      "ordine": 5,
+      "materiali": [
+        {
+          "file": "/uploads/iii-5-5-eccomi-ragazza-nazaret-artefatto.html",
+          "titolo": "Lezione interattiva",
+          "tipo": "Artefatto interattivo",
+          "in_evidenza": false
+        },
+        {
+          "file": "/uploads/iii-5-5-eccomi-ragazza-nazaret-fascicolo.pdf",
+          "titolo": "Fascicolo di approfondimento",
+          "tipo": "Documento/PDF",
+          "in_evidenza": false
+        }
+      ]
+    },
+    {
+      "titolo": "Lez 2 L'amore si può comprare",
+      "anno": "4",
+      "uda": "L'amore è più forte della morte",
+      "ordine": 2,
+      "materiali": [
+        {
+          "file": "/uploads/iv-5-2-amore-puo-comprare-artefatto.html",
+          "titolo": "Lezione interattiva",
+          "tipo": "Artefatto interattivo",
+          "in_evidenza": false
+        },
+        {
+          "file": "/uploads/iv-5-2-amore-puo-comprare-fascicolo.pdf",
+          "titolo": "Fascicolo di approfondimento",
+          "tipo": "Documento/PDF",
+          "in_evidenza": false
+        }
+      ]
+    },
+    {
+      "titolo": "Lez 3 «Non è bene che l'uomo sia solo», 'adam, ish e ishshà",
+      "anno": "4",
+      "uda": "L'amore è più forte della morte",
+      "ordine": 3,
+      "materiali": [
+        {
+          "file": "/uploads/iv-5-3-non-bene-uomo-sia-solo-adam-artefatto.html",
+          "titolo": "Lezione interattiva",
+          "tipo": "Artefatto interattivo",
+          "in_evidenza": false
+        },
+        {
+          "file": "/uploads/iv-5-3-non-bene-uomo-sia-solo-adam-fascicolo.pdf",
+          "titolo": "Fascicolo di approfondimento",
+          "tipo": "Documento/PDF",
+          "in_evidenza": false
+        }
+      ]
+    },
+    {
+      "titolo": "Lez 4 Perché la volpe chiede tempo e riti",
+      "anno": "4",
+      "uda": "L'amore è più forte della morte",
+      "ordine": 4,
+      "materiali": [
+        {
+          "file": "/uploads/iv-5-4-perche-volpe-chiede-tempo-riti-artefatto.html",
+          "titolo": "Lezione interattiva",
+          "tipo": "Artefatto interattivo",
+          "in_evidenza": false
+        },
+        {
+          "file": "/uploads/iv-5-4-perche-volpe-chiede-tempo-riti-fascicolo.pdf",
+          "titolo": "Fascicolo di approfondimento",
+          "tipo": "Documento/PDF",
+          "in_evidenza": false
+        }
+      ]
+    },
+    {
+      "titolo": "Lez 5 Eros, philia, agape, tre parole per amare",
+      "anno": "4",
+      "uda": "L'amore è più forte della morte",
+      "ordine": 5,
+      "materiali": [
+        {
+          "file": "/uploads/iv-5-5-eros-philia-agape-tre-parole-amare-artefatto.html",
+          "titolo": "Lezione interattiva",
+          "tipo": "Artefatto interattivo",
+          "in_evidenza": false
+        },
+        {
+          "file": "/uploads/iv-5-5-eros-philia-agape-tre-parole-amare-fascicolo.pdf",
+          "titolo": "Fascicolo di approfondimento",
+          "tipo": "Documento/PDF",
+          "in_evidenza": false
+        }
+      ]
+    },
+    {
+      "titolo": "Lez 6 Che cosa rimane quando passa l’entusiasmo",
+      "anno": "4",
+      "uda": "L'amore è più forte della morte",
+      "ordine": 6,
+      "materiali": [
+        {
+          "file": "/uploads/iv-5-6-cosa-rimane-quando-passa-entusiasmo-artefatto.html",
+          "titolo": "Lezione interattiva",
+          "tipo": "Artefatto interattivo",
+          "in_evidenza": false
+        },
+        {
+          "file": "/uploads/iv-5-6-cosa-rimane-quando-passa-entusiasmo-fascicolo.pdf",
+          "titolo": "Fascicolo di approfondimento",
+          "tipo": "Documento/PDF",
+          "in_evidenza": false
+        }
+      ]
+    },
+    {
+      "titolo": "Lez 3 Se Dio è buono, perché il male",
+      "anno": "5",
+      "uda": "Prendersi cura fino alla fine",
+      "ordine": 3,
+      "materiali": [
+        {
+          "file": "/uploads/v-4-3-se-dio-buono-perche-male-artefatto.html",
+          "titolo": "Lezione interattiva",
+          "tipo": "Artefatto interattivo",
+          "in_evidenza": false
+        },
+        {
+          "file": "/uploads/v-4-3-se-dio-buono-perche-male-fascicolo.pdf",
+          "titolo": "Fascicolo di approfondimento",
+          "tipo": "Documento/PDF",
+          "in_evidenza": false
+        }
+      ]
+    },
+    {
+      "titolo": "Lez 5 Dio mio, perché mi hai abbandonato",
+      "anno": "5",
+      "uda": "Prendersi cura fino alla fine",
+      "ordine": 5,
+      "materiali": [
+        {
+          "file": "/uploads/v-4-5-dio-mio-perche-mi-hai-abbandonato-artefatto.html",
+          "titolo": "Lezione interattiva",
+          "tipo": "Artefatto interattivo",
+          "in_evidenza": false
+        },
+        {
+          "file": "/uploads/v-4-5-dio-mio-perche-mi-hai-abbandonato-fascicolo.pdf",
+          "titolo": "Fascicolo di approfondimento",
+          "tipo": "Documento/PDF",
+          "in_evidenza": false
+        }
+      ]
+    },
+    {
+      "titolo": "Lez 6 Quale corpo, quale futuro",
+      "anno": "5",
+      "uda": "Prendersi cura fino alla fine",
+      "ordine": 6,
+      "materiali": [
+        {
+          "file": "/uploads/v-4-6-quale-corpo-quale-futuro-artefatto.html",
+          "titolo": "Lezione interattiva",
+          "tipo": "Artefatto interattivo",
+          "in_evidenza": false
+        },
+        {
+          "file": "/uploads/v-4-6-quale-corpo-quale-futuro-fascicolo.pdf",
+          "titolo": "Fascicolo di approfondimento",
+          "tipo": "Documento/PDF",
+          "in_evidenza": false
+        }
+      ]
+    },
+    {
+      "titolo": "Lez 7 Che cosa vedremo Il Paradiso di Dante",
+      "anno": "5",
+      "uda": "Prendersi cura fino alla fine",
+      "ordine": 7,
+      "materiali": [
+        {
+          "file": "/uploads/v-4-7-cosa-vedremo-paradiso-dante-artefatto.html",
+          "titolo": "Lezione interattiva",
+          "tipo": "Artefatto interattivo",
+          "in_evidenza": false
+        },
+        {
+          "file": "/uploads/v-4-7-cosa-vedremo-paradiso-dante-fascicolo.pdf",
+          "titolo": "Fascicolo di approfondimento",
+          "tipo": "Documento/PDF",
+          "in_evidenza": false
+        }
+      ]
+    },
+    {
+      "titolo": "Lez 1 Si può promettere per sempre",
+      "anno": "5",
+      "uda": "UDA 6 Promesse, lavoro, speranza",
+      "ordine": 1,
+      "materiali": [
+        {
+          "file": "/uploads/v-5-1-puo-promettere-sempre-matrimonio-artefatto.html",
+          "titolo": "Lezione interattiva",
+          "tipo": "Artefatto interattivo",
+          "in_evidenza": false
+        },
+        {
+          "file": "/uploads/v-5-1-puo-promettere-sempre-matrimonio-fascicolo.pdf",
+          "titolo": "Fascicolo di approfondimento",
+          "tipo": "Documento/PDF",
+          "in_evidenza": false
+        }
+      ]
+    },
+    {
+      "titolo": "Lez 2 Che cos’è il bene comune",
+      "anno": "5",
+      "uda": "UDA 6 Promesse, lavoro, speranza",
+      "ordine": 2,
+      "materiali": [
+        {
+          "file": "/uploads/v-5-2-cos-bene-comune-artefatto.html",
+          "titolo": "Lezione interattiva",
+          "tipo": "Artefatto interattivo",
+          "in_evidenza": false
+        },
+        {
+          "file": "/uploads/v-5-2-cos-bene-comune-fascicolo.pdf",
+          "titolo": "Fascicolo di approfondimento",
+          "tipo": "Documento/PDF",
+          "in_evidenza": false
+        }
+      ]
+    },
+    {
+      "titolo": "Lez 3 Un lavoro serve soltanto a guadagnare",
+      "anno": "5",
+      "uda": "UDA 6 Promesse, lavoro, speranza",
+      "ordine": 3,
+      "materiali": [
+        {
+          "file": "/uploads/v-5-3-lavoro-serve-soltanto-guadagnare-artefatto.html",
+          "titolo": "Lezione interattiva",
+          "tipo": "Artefatto interattivo",
+          "in_evidenza": false
+        },
+        {
+          "file": "/uploads/v-5-3-lavoro-serve-soltanto-guadagnare-fascicolo.pdf",
+          "titolo": "Fascicolo di approfondimento",
+          "tipo": "Documento/PDF",
+          "in_evidenza": false
+        }
+      ]
+    },
+    {
+      "titolo": "Lez 4 Ricominciare è un fatto privato",
+      "anno": "5",
+      "uda": "UDA 6 Promesse, lavoro, speranza",
+      "ordine": 4,
+      "materiali": [
+        {
+          "file": "/uploads/v-5-4-ricominciare-fatto-privato-artefatto.html",
+          "titolo": "Lezione interattiva",
+          "tipo": "Artefatto interattivo",
+          "in_evidenza": false
+        },
+        {
+          "file": "/uploads/v-5-4-ricominciare-fatto-privato-fascicolo.pdf",
           "titolo": "Fascicolo di approfondimento",
           "tipo": "Documento/PDF",
           "in_evidenza": false
