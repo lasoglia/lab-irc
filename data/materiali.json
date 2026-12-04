@@ -23,24 +23,6 @@
       "titolo": "Accoglienza",
       "tipo": "Artefatto interattivo",
       "file": "/uploads/apertura-cuore-inquieto-artefatto.html"
-    },
-    {
-      "in_evidenza": false,
-      "titolo": "Fascicolo di approfondimento",
-      "anno": "1",
-      "uda": "L'uomo che cerca oltre il senso religioso",
-      "lezione": "Credo, non credo, non so",
-      "tipo": "Documento/PDF",
-      "file": "/uploads/i-1-1-credo-non-credo-non-so-fascicolo.pdf"
-    },
-    {
-      "in_evidenza": false,
-      "titolo": "Lezione interattiva",
-      "anno": "1",
-      "uda": "L'uomo che cerca oltre il senso religioso",
-      "lezione": "Credo, non credo, non so",
-      "tipo": "Artefatto interattivo",
-      "file": "/uploads/i-1-1-credo-non-credo-non-so-artefatto.html"
     }
   ]
 }

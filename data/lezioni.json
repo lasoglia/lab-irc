@@ -5,7 +5,20 @@
       "anno": "1",
       "uda": "L'uomo che cerca oltre il senso religioso",
       "ordine": 1,
-      "materiali": []
+      "materiali": [
+        {
+          "file": "/uploads/i-1-1-credo-non-credo-non-so-fascicolo.pdf",
+          "titolo": "Fascicolo di approfondimento",
+          "tipo": "Documento/PDF",
+          "in_evidenza": false
+        },
+        {
+          "file": "/uploads/i-1-1-credo-non-credo-non-so-artefatto.html",
+          "titolo": "Lezione interattiva",
+          "tipo": "Artefatto interattivo",
+          "in_evidenza": false
+        }
+      ]
     },
     {
       "titolo": "Segni e simboli",
@@ -70,7 +83,7 @@
     {
       "anno": "3",
       "titolo": "I benedettini",
-      "uda": "I luoghi che cambiano la vita - regola di san Benedetto",
+      "uda": "Una regola per ricostruire: i monaci e l'Europa",
       "materiali": [
         {
           "in_evidenza": false,
@@ -88,10 +101,10 @@
       "ordine": 1
     },
     {
-      "titolo": "Chi può insegnare a chi",
+      "titolo": "Chi può insegnare a chi?",
       "anno": "3",
-      "uda": "I luoghi che cambiano la vita - regola di san Benedetto",
-      "ordine": 2,
+      "uda": "Credere, ragionare, obbedire",
+      "ordine": 3,
       "materiali": [
         {
           "file": "/uploads/iii-1-2-chi-puo-insegnare-a-chi-artefatto.html",
@@ -242,10 +255,10 @@
       ]
     },
     {
-      "titolo": "Chi cura chi non può ricambiare",
+      "titolo": "Chi cura chi non può ricambiare?",
       "anno": "3",
-      "uda": "I luoghi che cambiano la vita - regola di san Benedetto",
-      "ordine": 3,
+      "uda": "La società cristiana del Duecento, cattedrali, mendicanti e crociate",
+      "ordine": 5,
       "materiali": [
         {
           "file": "/uploads/iii-1-3-chi-cura-chi-non-puo-ricambiare-artefatto.html",
@@ -262,7 +275,7 @@
       ]
     },
     {
-      "titolo": "Un concilio può cambiare ciò che vediamo",
+      "titolo": "Un concilio può cambiare ciò che vediamo?",
       "anno": "4",
       "uda": "Riformare una Chiesa, cambiare una cultura",
       "ordine": 3,
@@ -282,7 +295,7 @@
       ]
     },
     {
-      "titolo": "L’evoluzione decide quanto valiamo",
+      "titolo": "L'evoluzione decide quanto valiamo?",
       "anno": "5",
       "uda": "Le due vie di Lemaître",
       "ordine": 3,
@@ -302,7 +315,7 @@
       ]
     },
     {
-      "titolo": "Molti dèi o un Dio che chiama",
+      "titolo": "Molti dèi o un Dio che chiama?",
       "anno": "1",
       "uda": "Israele, una promessa, una storia, fino a oggi",
       "ordine": 2,
@@ -322,7 +335,7 @@
       ]
     },
     {
-      "titolo": "Il male subito ha l'ultima parola",
+      "titolo": "Il male subito ha l'ultima parola?",
       "anno": "1",
       "uda": "Israele, una promessa, una storia, fino a oggi",
       "ordine": 3,
@@ -342,7 +355,7 @@
       ]
     },
     {
-      "titolo": "Che anno è, Una fede che ha una data",
+      "titolo": "Che anno è? Una fede che ha una data",
       "anno": "2",
       "uda": "Gesù quali tracce",
       "ordine": 4,
@@ -362,7 +375,7 @@
       ]
     },
     {
-      "titolo": "Prima dei Vangeli, una notizia ricevuta e trasmessa",
+      "titolo": "Prima dei Vangeli: una notizia ricevuta e trasmessa",
       "anno": "2",
       "uda": "Quattro Vangeli, una Pasqua",
       "ordine": 1,
@@ -382,7 +395,7 @@
       ]
     },
     {
-      "titolo": "Un vizio si può dipingere",
+      "titolo": "Un vizio si può dipingere?",
       "anno": "3",
       "uda": "Quando un'abitudine prende il comando",
       "ordine": 1,
@@ -402,7 +415,7 @@
       ]
     },
     {
-      "titolo": "Un'Europa divisa, perché la Riforma si moltiplica",
+      "titolo": "Un'Europa divisa: perché la Riforma si moltiplica",
       "anno": "4",
       "uda": "Riformare una Chiesa, cambiare una cultura",
       "ordine": 4,
@@ -462,7 +475,7 @@
       ]
     },
     {
-      "titolo": "Un papa può sbagliare, e un papa senza Stato. Il 1870",
+      "titolo": "Un papa può sbagliare? E un papa senza Stato? Il 1870",
       "anno": "5",
       "uda": "Una Chiesa dentro la storia",
       "ordine": 1,
@@ -482,10 +495,10 @@
       ]
     },
     {
-      "titolo": "1300, perché tutti in cammino",
+      "titolo": "1300: perché tutti in cammino?",
       "anno": "3",
-      "uda": "I luoghi che cambiano la vita - regola di san Benedetto",
-      "ordine": 4,
+      "uda": "La società cristiana del Duecento, cattedrali, mendicanti e crociate",
+      "ordine": 6,
       "materiali": [
         {
           "file": "/uploads/iii-1-4-1300-giubileo-e-pellegrinaggio-artefatto.html",
@@ -522,7 +535,7 @@
       ]
     },
     {
-      "titolo": "Chi sono io per andare dal faraone",
+      "titolo": "Chi sono io per andare dal faraone?",
       "anno": "1",
       "uda": "Israele, una promessa, una storia, fino a oggi",
       "ordine": 4,
@@ -562,7 +575,7 @@
       ]
     },
     {
-      "titolo": "Che cos'è un vizio",
+      "titolo": "Che cos'è un vizio?",
       "anno": "3",
       "uda": "Quando un'abitudine prende il comando",
       "ordine": 2,
@@ -582,7 +595,7 @@
       ]
     },
     {
-      "titolo": "Di che cosa vive la Chiesa. Dalla questione romana all'otto per mille",
+      "titolo": "Di che cosa vive la Chiesa? Dalla questione romana all'otto per mille",
       "anno": "5",
       "uda": "Una Chiesa dentro la storia",
       "ordine": 2,
@@ -602,7 +615,7 @@
       ]
     },
     {
-      "titolo": "Liberi da che cosa, liberi per che cosa",
+      "titolo": "Liberi da che cosa, liberi per che cosa?",
       "anno": "1",
       "uda": "Israele, una promessa, una storia, fino a oggi",
       "ordine": 5,
@@ -622,7 +635,7 @@
       ]
     },
     {
-      "titolo": "Tanta storia e poca geografia, come si legge una linea del tempo lunga tremila anni",
+      "titolo": "Tanta storia e poca geografia: come si legge una linea del tempo lunga tremila anni?",
       "anno": "1",
       "uda": "Israele, una promessa, una storia, fino a oggi",
       "ordine": 6,
@@ -642,7 +655,7 @@
       ]
     },
     {
-      "titolo": "Genesi vuole spiegare un meccanismo Arte, fede e scienza su Gen 1",
+      "titolo": "Genesi vuole spiegare un meccanismo? Arte, fede e scienza su Gen 1",
       "anno": "1",
       "uda": "La Bibbia si impara a leggere",
       "ordine": 1,
@@ -662,7 +675,7 @@
       ]
     },
     {
-      "titolo": "Un libro o una biblioteca Una Bibbia, molti canoni",
+      "titolo": "Un libro o una biblioteca? Una Bibbia, molti canoni",
       "anno": "1",
       "uda": "La Bibbia si impara a leggere",
       "ordine": 2,
@@ -702,7 +715,7 @@
       ]
     },
     {
-      "titolo": "Perché fu condannato",
+      "titolo": "Perché fu condannato?",
       "anno": "2",
       "uda": "Quattro Vangeli, una Pasqua",
       "ordine": 4,
@@ -722,10 +735,10 @@
       ]
     },
     {
-      "titolo": "Che cosa ci rende liberi",
+      "titolo": "Che cosa ci rende liberi?",
       "anno": "3",
       "uda": "Quando un'abitudine prende il comando",
-      "ordine": 3,
+      "ordine": 4,
       "materiali": [
         {
           "file": "/uploads/iii-2-4-cosa-ci-rende-liberi-artefatto.html",
@@ -742,10 +755,10 @@
       ]
     },
     {
-      "titolo": "Quaranta giorni nel deserto, si può dire di no",
+      "titolo": "Quaranta giorni nel deserto: si può dire di no?",
       "anno": "3",
       "uda": "Quando un'abitudine prende il comando",
-      "ordine": 4,
+      "ordine": 5,
       "materiali": [
         {
           "file": "/uploads/iii-2-5-quaranta-giorni-nel-deserto-puo-dire-artefatto.html",
@@ -762,10 +775,10 @@
       ]
     },
     {
-      "titolo": "«Dove sei». Il peccato in Genesi 3",
+      "titolo": "«Dove sei?» Il peccato in Genesi 3",
       "anno": "3",
       "uda": "Quando un'abitudine prende il comando",
-      "ordine": 5,
+      "ordine": 3,
       "materiali": [
         {
           "file": "/uploads/iii-2-3-dove-sei-peccato-genesi-3-artefatto.html",
@@ -782,7 +795,7 @@
       ]
     },
     {
-      "titolo": "Se è un dono, perché impegnarsi. La grazia a caro prezzo",
+      "titolo": "Se è un dono, perché impegnarsi? La grazia a caro prezzo",
       "anno": "4",
       "uda": "Devo meritarmi tutto",
       "ordine": 3,
@@ -802,7 +815,7 @@
       ]
     },
     {
-      "titolo": "Sola fide. La giustificazione nel suo orizzonte",
+      "titolo": "Sola fide? La giustificazione nel suo orizzonte",
       "anno": "4",
       "uda": "Devo meritarmi tutto",
       "ordine": 4,
@@ -842,7 +855,7 @@
       ]
     },
     {
-      "titolo": "Davanti ai totalitarismi, che cosa fece la Chiesa",
+      "titolo": "Davanti ai totalitarismi: che cosa fece la Chiesa?",
       "anno": "5",
       "uda": "Una Chiesa dentro la storia",
       "ordine": 4,
@@ -876,7 +889,7 @@
       ]
     },
     {
-      "titolo": "La libertà vale anche per chi crede diversamente",
+      "titolo": "La libertà vale anche per chi crede diversamente?",
       "anno": "5",
       "uda": "Una Chiesa dentro la storia",
       "ordine": 5,
@@ -896,7 +909,7 @@
       ]
     },
     {
-      "titolo": "Un'osservazione cambia tutto",
+      "titolo": "Un'osservazione cambia tutto?",
       "anno": "4",
       "uda": "Galileo, le prove e l'autorità",
       "ordine": 1,
@@ -916,7 +929,7 @@
       ]
     },
     {
-      "titolo": "Come si vadia al cielo, la Bibbia insegna astronomia",
+      "titolo": "«Come si vadia al cielo»: la Bibbia insegna astronomia?",
       "anno": "4",
       "uda": "Galileo, le prove e l'autorità",
       "ordine": 2,
@@ -936,7 +949,7 @@
       ]
     },
     {
-      "titolo": "Che cosa accadde nel 1616 e nel 1633, e nel 1992",
+      "titolo": "Che cosa accadde nel 1616 e nel 1633, e nel 1992?",
       "anno": "4",
       "uda": "Galileo, le prove e l'autorità",
       "ordine": 3,
@@ -956,10 +969,10 @@
       ]
     },
     {
-      "titolo": "Chi può limitare il potere. Canossa, 1077",
+      "titolo": "Chi può limitare il potere? Canossa, 1077",
       "anno": "3",
-      "uda": "Credere, ragionare, obbedire",
-      "ordine": 1,
+      "uda": "Una regola per ricostruire: i monaci e l'Europa",
+      "ordine": 3,
       "materiali": [
         {
           "file": "/uploads/iii-3-1-puo-limitare-potere-canossa-1077-artefatto.html",
@@ -996,7 +1009,7 @@
       ]
     },
     {
-      "titolo": "Beati chi, Le regole di una comunità nuova",
+      "titolo": "Beati chi? Le regole di una comunità nuova",
       "anno": "2",
       "uda": "Una comunità che sa riparare",
       "ordine": 2,
@@ -1016,7 +1029,7 @@
       ]
     },
     {
-      "titolo": "Perché credere ai testimoni della Pasqua",
+      "titolo": "Perché credere ai testimoni della Pasqua?",
       "anno": "2",
       "uda": "Quattro Vangeli, una Pasqua",
       "ordine": 5,
@@ -1036,7 +1049,7 @@
       ]
     },
     {
-      "titolo": "Un diluvio più antico della Bibbia",
+      "titolo": "Un diluvio più antico della Bibbia?",
       "anno": "1",
       "uda": "La Bibbia si impara a leggere",
       "ordine": 3,
@@ -1056,7 +1069,7 @@
       ]
     },
     {
-      "titolo": "Che cosa è mai l’uomo",
+      "titolo": "Che cosa è mai l'uomo?",
       "anno": "1",
       "uda": "La Bibbia si impara a leggere",
       "ordine": 4,
@@ -1076,7 +1089,7 @@
       ]
     },
     {
-      "titolo": "Perché un mostro marino su una tomba cristiana",
+      "titolo": "Perché un mostro marino su una tomba cristiana?",
       "anno": "1",
       "uda": "La Bibbia si impara a leggere",
       "ordine": 5,
@@ -1096,7 +1109,7 @@
       ]
     },
     {
-      "titolo": "Un divieto può custodire un bene",
+      "titolo": "Un divieto può custodire un bene?",
       "anno": "1",
       "uda": "Regole, potere e giustizia",
       "ordine": 1,
@@ -1116,7 +1129,7 @@
       ]
     },
     {
-      "titolo": "Dacci un re, che cosa si perde quando si delega tutto",
+      "titolo": "«Dacci un re»: che cosa si perde quando si delega tutto?",
       "anno": "1",
       "uda": "Regole, potere e giustizia",
       "ordine": 2,
@@ -1136,7 +1149,7 @@
       ]
     },
     {
-      "titolo": "Chi dice al potente che ha torto",
+      "titolo": "Chi dice al potente che ha torto?",
       "anno": "1",
       "uda": "Regole, potere e giustizia",
       "ordine": 3,
@@ -1156,7 +1169,7 @@
       ]
     },
     {
-      "titolo": "Una celebrazione basta a essere giusti",
+      "titolo": "Una celebrazione basta a essere giusti?",
       "anno": "1",
       "uda": "Regole, potere e giustizia",
       "ordine": 4,
@@ -1176,7 +1189,7 @@
       ]
     },
     {
-      "titolo": "Che cosa aspettava Israele Il re che verrà",
+      "titolo": "Che cosa aspettava Israele? Il re che verrà",
       "anno": "1",
       "uda": "Regole, potere e giustizia",
       "ordine": 5,
@@ -1196,7 +1209,7 @@
       ]
     },
     {
-      "titolo": "Come si arriva dal ghetto allo Stato d’Israele",
+      "titolo": "Come si arriva dal ghetto allo Stato d'Israele?",
       "anno": "1",
       "uda": "Regole, potere e giustizia",
       "ordine": 6,
@@ -1256,7 +1269,7 @@
       ]
     },
     {
-      "titolo": "Perdonare significa fidarsi subito",
+      "titolo": "Perdonare significa fidarsi subito?",
       "anno": "2",
       "uda": "Una comunità che sa riparare",
       "ordine": 5,
@@ -1336,10 +1349,10 @@
       ]
     },
     {
-      "titolo": "Si può cercare di capire ciò che si crede",
+      "titolo": "Si può cercare di capire ciò che si crede?",
       "anno": "3",
       "uda": "Credere, ragionare, obbedire",
-      "ordine": 2,
+      "ordine": 1,
       "materiali": [
         {
           "file": "/uploads/iii-3-2-puo-cercare-capire-cio-crede-artefatto.html",
@@ -1359,7 +1372,7 @@
       "titolo": "Si può mettere la fede in discussione",
       "anno": "3",
       "uda": "Credere, ragionare, obbedire",
-      "ordine": 3,
+      "ordine": 2,
       "materiali": [
         {
           "file": "/uploads/iii-3-3-puo-mettere-fede-discussione-abelardo-bernardo-artefatto.html",
@@ -1376,7 +1389,7 @@
       ]
     },
     {
-      "titolo": "Una causa spiega tutto",
+      "titolo": "Una causa spiega tutto?",
       "anno": "3",
       "uda": "Credere, ragionare, obbedire",
       "ordine": 4,
@@ -1396,7 +1409,7 @@
       ]
     },
     {
-      "titolo": "Una legge ingiusta obbliga",
+      "titolo": "Una legge ingiusta obbliga?",
       "anno": "3",
       "uda": "Credere, ragionare, obbedire",
       "ordine": 5,
@@ -1456,7 +1469,7 @@
       ]
     },
     {
-      "titolo": "Gruppi misti, ciascuno insegna",
+      "titolo": "Gruppi misti: ciascuno insegna",
       "anno": "3",
       "uda": "La società cristiana del Duecento, cattedrali, mendicanti e crociate",
       "ordine": 3,
@@ -1476,7 +1489,7 @@
       ]
     },
     {
-      "titolo": "Il cuore ha le sue ragioni, Pascal",
+      "titolo": "Il cuore ha le sue ragioni: Pascal",
       "anno": "4",
       "uda": "Galileo, le prove e l'autorità",
       "ordine": 4,
@@ -1496,7 +1509,7 @@
       ]
     },
     {
-      "titolo": "Che cosa rende scientifica una teoria",
+      "titolo": "Che cosa rende scientifica una teoria?",
       "anno": "4",
       "uda": "Galileo, le prove e l'autorità",
       "ordine": 5,
@@ -1516,7 +1529,7 @@
       ]
     },
     {
-      "titolo": "Bene o male, che cos’è la teologia morale",
+      "titolo": "Bene o male: che cos'è la teologia morale?",
       "anno": "4",
       "uda": "Che cosa rende buona un'azione, introduzione alla morale e alla bioetica",
       "ordine": 1,
@@ -1556,7 +1569,7 @@
       ]
     },
     {
-      "titolo": "La coscienza è un’opinione",
+      "titolo": "La coscienza è un'opinione?",
       "anno": "4",
       "uda": "Che cosa rende buona un'azione, introduzione alla morale e alla bioetica",
       "ordine": 3,
@@ -1576,7 +1589,7 @@
       ]
     },
     {
-      "titolo": "Che cos’è la bioetica",
+      "titolo": "Che cos'è la bioetica?",
       "anno": "4",
       "uda": "Che cosa rende buona un'azione, introduzione alla morale e alla bioetica",
       "ordine": 4,
@@ -1596,7 +1609,7 @@
       ]
     },
     {
-      "titolo": "Sono un corpo o possiedo un corpo",
+      "titolo": "Sono un corpo o possiedo un corpo?",
       "anno": "4",
       "uda": "Che cosa rende buona un'azione, introduzione alla morale e alla bioetica",
       "ordine": 5,
@@ -1616,7 +1629,7 @@
       ]
     },
     {
-      "titolo": "Che cos’è l’amore per Platone",
+      "titolo": "Che cos'è l'amore per Platone?",
       "anno": "4",
       "uda": "L'amore è più forte della morte",
       "ordine": 1,
@@ -1636,7 +1649,7 @@
       ]
     },
     {
-      "titolo": "Le gioie e le speranze, che cosa dice la Chiesa al mondo",
+      "titolo": "Le gioie e le speranze: che cosa dice la Chiesa al mondo?",
       "anno": "5",
       "uda": "Una Chiesa dentro la storia",
       "ordine": 6,
@@ -1656,7 +1669,7 @@
       ]
     },
     {
-      "titolo": "Una risposta brillante basta a fare una persona",
+      "titolo": "Una risposta brillante basta a fare una persona?",
       "anno": "5",
       "uda": "Che cosa deleghiamo alle macchine",
       "ordine": 1,
@@ -1676,7 +1689,7 @@
       ]
     },
     {
-      "titolo": "Se sembra vero, chi controlla",
+      "titolo": "Se sembra vero, chi controlla?",
       "anno": "5",
       "uda": "Che cosa deleghiamo alle macchine",
       "ordine": 2,
@@ -1696,7 +1709,7 @@
       ]
     },
     {
-      "titolo": "Chi risponde dell’esclusione di una persona",
+      "titolo": "Chi risponde dell'esclusione di una persona?",
       "anno": "5",
       "uda": "Che cosa deleghiamo alle macchine",
       "ordine": 3,
@@ -1716,7 +1729,7 @@
       ]
     },
     {
-      "titolo": "Qualcuno che risponde è qualcuno che mi incontra",
+      "titolo": "Qualcuno che risponde è qualcuno che mi incontra?",
       "anno": "5",
       "uda": "Che cosa deleghiamo alle macchine",
       "ordine": 4,
@@ -1736,7 +1749,7 @@
       ]
     },
     {
-      "titolo": "Una vita vale meno quando dipende dagli altri",
+      "titolo": "Una vita vale meno quando dipende dagli altri?",
       "anno": "5",
       "uda": "Il male ha l'ultima parola?",
       "ordine": 1,
