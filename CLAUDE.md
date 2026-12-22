@@ -32,6 +32,11 @@ Il repository è pubblico: non scrivere mai qui dati personali, chiavi o nomi di
 - Il museo è in pausa (`MUSEO` in `app/src/immagini.js`): le opere si vedono nelle lezioni.
 - Copertine, opere e schede dei fascicoli le aggiorna la sincronizzazione con `seo/immagini.py`, senza IA. Vetrate, oggetti e
   smalti nascono in `grafica/`: istruzioni in `grafica/README.md`. Una lezione nuova riceve da sola copertina e smalti.
+- Stampa: `app/src/stampa.css` (foglio sempre chiaro, senza comandi, con le fonti aperte). Dopo una modifica alla grafica si
+  prova anche la stampa di una lezione e di un approfondimento.
+- `404.html` è la pagina «non trovata» del sito: gli indirizzi vecchi `/lezioni/…` portano da soli alla lezione di oggi.
+- La costruzione scrive in `index.html` un numero di versione (`?v=`) per `app.js` e `app.css`: non toglierlo, serve a non
+  mescolare file vecchi e nuovi nei browser che hanno già visitato il sito.
 - Nelle figure mai simboli che si prestino a equivoci (compasso, squadra, mazzuolo, chiave di volta, colonna spezzata, occhi,
   piramidi, triangoli raggiati) e mai volti sacri disegnati: ci sono oggetti e luoghi.
 
