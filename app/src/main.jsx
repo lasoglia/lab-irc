@@ -35,7 +35,7 @@ import {
   lezioniForUda, itemsInLezione, trovaUda, trovaLezione, normT, resolvePath, ytId,
   azione, varianteBadge, percorso, iscriviPercorso, chiaveItem, segnaAperto, segnaUltima, segnaAnno,
   dimenticaPercorso, contaAperti, vicini, slug, hrefUda, hrefLezione, ordinaPercorso, cerca,
-  titoloPulito, titoloMateriale, breve, ruolo, risolviUda, risolviLezione,
+  titoloPulito, titoloMateriale, breve, ruolo, risolviIndirizzo, passo, segnaPasso,
   verificheAnno, verificheUda, azioneVerifica, archivioVerifiche, hrefVerificheAnno, giocabile,
   caricaTesti, caricaIndice, cercaNeiTesti, cercaNellIndice, estratto, paroleRicerca,
 } from "./dati.js";
@@ -53,10 +53,12 @@ import "./app.css";
 import "./luce.css";
 import "./telefono.css";
 import "./miniata.css";
+import "./stampa.css";
 
 const EASE = "cubic-bezier(.16,1,.3,1)";
 const ROMAN = { 1: "I", 2: "II", 3: "III", 4: "IV", 5: "V" };
 const conMouse = () => window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches;
+const TUTTO = { top: 0, right: 0, bottom: 0, left: 0 };   /* «inset: 0» scritto per esteso: i browser fino al 2020 non lo conoscono e il visore finiva fuori dallo schermo */
 const movimentoRidotto = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 /* numero e parola non si separano mai a capo (spazio unificatore) */
 const plurale = (n) => n + " " + (n === 1 ? "contenuto" : "contenuti");
@@ -98,9 +100,9 @@ function initLim() {
   r.toggleAttribute("data-lim", on);
 }
 function setLim(on) {
-  conTransizione(() => document.documentElement.toggleAttribute("data-lim", on));
+  /* come per il tema: l'avviso parte insieme al cambio, dentro la dissolvenza. Prima arrivava in anticipo e il pulsante restava indietro di un clic */
+  conTransizione(() => { document.documentElement.toggleAttribute("data-lim", on); window.dispatchEvent(new CustomEvent("lab:lim", { detail: on })); });
   try { localStorage.setItem("lim_lab", on ? "1" : "0"); } catch (e) { /* niente */ }
-  window.dispatchEvent(new CustomEvent("lab:lim", { detail: on }));
 }
 const leggiLim = () => document.documentElement.hasAttribute("data-lim");
 const iscriviLim = (f) => { addEventListener("lab:lim", f); return () => removeEventListener("lab:lim", f); };
@@ -425,7 +427,7 @@ function Briciole({ voci, su, sopra }) {
         ))}
       </div>
       {su && (
-        <a className="lab-su" href={su.href || "#"} onClick={su.href ? undefined : home}>
+        <a className="lab-su" href={su.href || "#"} onClick={su.href ? undefined : home} aria-label={sopra ? "Torna a: " + pulito(su.testo) : undefined}>
           <span aria-hidden="true">‹</span> <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{pulito(testoSu)}</span>
         </a>
       )}
@@ -436,7 +438,9 @@ function Briciole({ voci, su, sopra }) {
 /* schermo stretto (telefono): alcune misure cambiano davvero, non solo in scala */
 const STRETTO = "(max-width: 720px)";
 const iscriviStretto = (f) => { const m = matchMedia(STRETTO); m.addEventListener ? m.addEventListener("change", f) : m.addListener(f); return () => (m.removeEventListener ? m.removeEventListener("change", f) : m.removeListener(f)); };
-const useStretto = () => useSyncExternalStore(iscriviStretto, () => matchMedia(STRETTO).matches);
+let strettoVideo = matchMedia(STRETTO).matches;
+const strettoOra = () => (matchMedia("print").matches ? strettoVideo : (strettoVideo = matchMedia(STRETTO).matches));   /* il foglio di carta è stretto, ma la pagina non si rifà per la stampa */
+const useStretto = () => useSyncExternalStore(iscriviStretto, strettoOra);
 
 /* la mascotte della testata parla al massimo una volta per pagina e per sessione */
 function giaSalutato(chiave) {
@@ -461,7 +465,7 @@ function faiParlare(ref, testo) {
 
 /* testata colorata della pagina: il "picco" visivo (una sola figura: la mascotte).
    I colori stanno in app.css (.lab-pagina-hero--anno / --neutra, tema chiaro, LIM). */
-function PaginaHero({ color, glifo, eyebrow, titolo, desc, mascotte, compatto, neutro, saluto, mascotteRef, luce, arte }) {
+function PaginaHero({ color, glifo, eyebrow, titolo, desc, mascotte, compatto, neutro, saluto, mascotteRef, luce, arte, lezione }) {
   const conM = !!mascotte;
   const stretto = useStretto();
   const prima = usePrimaVista();
@@ -509,12 +513,12 @@ function PaginaHero({ color, glifo, eyebrow, titolo, desc, mascotte, compatto, n
     faiParlare(mRef, clic.current === 1 ? `Ciao, sono ${I.nome}!` : I.frasi[(clic.current - 2) % I.frasi.length]);
   };
   return (
-    <div ref={radice} className={"lab-pagina-hero " + (arte ? "lab-pagina-hero--arte " : "") + (voce ? "lab-pagina-hero--voce " : "") + (neutro ? "lab-pagina-hero--neutra" : "lab-pagina-hero--anno")}
+    <div ref={radice} className={"lab-pagina-hero " + (arte ? "lab-pagina-hero--arte " : "") + (lezione ? "lab-pagina-hero--lezione " : "") + (voce ? "lab-pagina-hero--voce " : "") + (neutro ? "lab-pagina-hero--neutra" : "lab-pagina-hero--anno")}
       onMouseMove={segui ? (e) => { const r = e.currentTarget.getBoundingClientRect(); setP({ x: (e.clientX - r.left) / r.width - 0.5, y: (e.clientY - r.top) / r.height - 0.5 }); } : undefined}
       onMouseLeave={segui ? () => setP({ x: 0, y: 0 }) : undefined}
       style={{ "--c": color || "var(--lab-oro)", "--luce": luce || "61.8%", position: "relative", padding: "55px 34px", borderRadius: 34, margin: "21px 0 55px", animation: `labSu 610ms ${EASE} backwards` }}>
       {/* solo il grande numero romano resta ritagliato: il fumetto della mascotte deve poter uscire */}
-      <div className="lab-pagina-fondo" style={{ position: "absolute", inset: 0, borderRadius: "inherit", overflow: "hidden", pointerEvents: "none" }}>
+      <div className="lab-pagina-fondo" style={{ position: "absolute", ...TUTTO, borderRadius: "inherit", overflow: "hidden", pointerEvents: "none" }}>
         {arte}
         <div className="lab-glifo" style={{ position: "absolute", right: conM ? 199 : 21, bottom: -34, fontSize: 199, fontFamily: "var(--lab-font-inscription)", fontWeight: 600, lineHeight: 1, transform: `translate(${p.x * 34}px, ${p.y * 21}px)`, transition: `transform 610ms ${EASE}` }}>{glifo}</div>
       </div>
@@ -1018,11 +1022,13 @@ function LezionePage({ D, n, uda, lezione, apri }) {
   if (!esiste) return <NonTrovata n={n} meta={meta} />;
 
   const sch = scheda(n, u.titolo, L.titolo);
-  const eyebrow = `${v.tot >= 2 && v.pos > 0 ? `Lezione ${v.pos} di ${v.tot}` : "Lezione"}${items.length ? ` · ${materiali(items.length)}` : ""}`;
+  const quale = v.tot >= 2 && v.pos > 0 ? `Lezione ${v.pos} di ${v.tot}` : "Lezione";
+  /* sul telefono in alto c'è solo la freccia, per non coprire l'immagine: il nome dell'unità sta qui */
+  const eyebrow = stretto ? <>{quale} <span className="lab-dove">· {pulito(u.titolo)}</span></> : quale + (items.length ? ` · ${materiali(items.length)}` : "");
   return (
     <div className="lab-pagina" style={{ maxWidth: 1140, margin: "0 auto", padding: "0 21px 89px" }}>
       <Briciole sopra voci={[{ testo: "Anno " + meta.rom, href: "#anno/" + n }, { testo: u.titolo, href: hrefUda(n, u.titolo) }, { testo: L.titolo }]} su={{ testo: u.titolo, livello: "Unità", href: hrefUda(n, u.titolo) }} />
-      <PaginaHero color={color} luce={n === "5" ? "50%" : undefined} glifo={meta.rom} eyebrow={eyebrow} titolo={L.titolo} desc={L.descrizione || (sch && sch.s)} mascotte={+n} compatto saluto={saluto} mascotteRef={mRef} arte={<ArteLezione n={n} uda={u.titolo} lezione={L.titolo} />} />
+      <PaginaHero color={color} luce={n === "5" ? "50%" : undefined} glifo={meta.rom} eyebrow={eyebrow} titolo={L.titolo} desc={L.descrizione || (sch && sch.s)} mascotte={+n} compatto saluto={saluto} mascotteRef={mRef} lezione arte={<ArteLezione n={n} uda={u.titolo} lezione={L.titolo} />} />
       {items.length
         ? <Contenuti items={items} color={color} apri={apri} percorso lezione inserto={sch && sch.i && <><Apertura testo={attacco(sch.i, stretto ? 270 : 520)} n={n} />{sch.c.length > 1 && <><Tralcio /><h2 className="miniata-h">I capitoli</h2><Capitoli sch={sch} n={n} uda={u.titolo} lezione={L.titolo} stretto={stretto} /></>}</>} />
         : <Vuoto anno={+n} titolo="Questa lezione è in preparazione" testo="I materiali arriveranno presto. Intanto puoi tornare all'unità." indietro={{ testo: "← Torna all'unità", href: hrefUda(n, u.titolo) }} />}
@@ -1241,7 +1247,7 @@ function RicercaPage({ D, q, apri, setQ }) {
           {righe.map((c, i) => {
             const col = colore(c.anno);
             return (
-              <a key={c.href + "|" + i} href={c.href} className={"lab-riga" + (c.tipo === "verifica" ? "" : " lab-riga--img")} onClick={() => setQ("")}>
+              <a key={c.href + "|" + i} href={c.href} className={"lab-riga" + (c.tipo === "verifica" ? "" : " lab-riga--img")}>
                 {c.tipo === "verifica" ? <span aria-hidden="true" style={{ width: 34, height: 34, borderRadius: "50%", display: "grid", placeItems: "center", color: `color-mix(in srgb, ${col} var(--lab-tinta-icona, 100%), var(--lab-ink))`, background: `color-mix(in srgb, ${col} 16%, transparent)` }}><IconaGioco /></span> : <img className="riga-img" src={(c.tipo === "lezione" ? copertinaLezione(c.anno, c.uda, c.titolo) : immagineUnita(c.anno, c.titolo)).src} alt="" loading="lazy" decoding="async" />}
                 <span style={{ minWidth: 0, display: "flex", flexDirection: "column", gap: 2 }}>
                   <b style={{ fontSize: 16, color: "var(--lab-ink)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{pulito(c.titolo)}</b>
@@ -1268,7 +1274,7 @@ function RicercaPage({ D, q, apri, setQ }) {
       {!tot && !caricando && (
         <Vuoto titolo={`Niente per «${q}»`} testo="Prova con un tema (es. «Gesù», «Benedetto», «Big Bang») o con il titolo di una lezione, oppure scegli un anno:">
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center" }}>
-            {ANNI.map((a) => <Chip key={a.n} onClick={() => { setQ(""); location.hash = "anno/" + a.n; }}>Anno {a.rom}</Chip>)}
+            {ANNI.map((a) => <Chip key={a.n} onClick={() => { if (location.hash === "#anno/" + a.n) setQ(""); else location.hash = "anno/" + a.n; }}>Anno {a.rom}</Chip>)}
           </div>
         </Vuoto>
       )}
@@ -1276,12 +1282,13 @@ function RicercaPage({ D, q, apri, setQ }) {
   );
 }
 /* dati caricati con una promessa: undefined = in arrivo, null = non disponibili */
+const giaCaricati = new Map();   /* tornando ai risultati l'elenco è completo da subito, e si ritrova il punto di prima */
 function useCaricato(fn, attivo = true) {
-  const [x, setX] = useState(undefined);
+  const [x, setX] = useState(() => (attivo ? giaCaricati.get(fn) : undefined));
   useEffect(() => {
     if (!attivo || x) return;
     let vivo = true;
-    fn().then((r) => { if (vivo) setX(r || null); });
+    fn().then((r) => { if (r) giaCaricati.set(fn, r); if (vivo) setX(r || null); });
     return () => { vivo = false; };
   }, [attivo]);
   return x;
@@ -1315,7 +1322,7 @@ function VociTrovate({ voci, I, setQ }) {
               const [a, u, t, soloUda] = I.lezioni[li];
               const col = colore(a);
               return (
-                <a key={li} href={soloUda ? hrefUda(a, u) : hrefLezione(a, u, t)} className="lab-riga lab-riga--img" onClick={() => setQ("")}>
+                <a key={li} href={soloUda ? hrefUda(a, u) : hrefLezione(a, u, t)} className="lab-riga lab-riga--img">
                   <img className="riga-img" src={(soloUda ? immagineUnita(a, u) : copertinaLezione(a, u, t)).src} alt="" loading="lazy" decoding="async" />
                   <span style={{ minWidth: 0, display: "flex", flexDirection: "column", gap: 2 }}>
                     <b style={{ fontSize: 16, color: "var(--lab-ink)" }}>{pulito(t)}</b>
@@ -1347,7 +1354,7 @@ function NelTesto({ ris, parole, setQ }) {
         const altre = [...new Set(g.pagine.filter((x) => x.pdf && x.p !== m.p).map((x) => x.p))].sort((x, y) => x - y).slice(0, 6);
         return (
           <div key={g.a + g.u + g.l + (g.t || "")} className="lab-trovato">
-            <a href={g.l ? hrefLezione(g.a, g.u, g.l) : hrefUda(g.a, g.u)} className="lab-riga lab-riga--img" onClick={() => setQ("")}>
+            <a href={g.l ? hrefLezione(g.a, g.u, g.l) : hrefUda(g.a, g.u)} className="lab-riga lab-riga--img">
               <img className="riga-img" src={(g.l ? copertinaLezione(g.a, g.u, g.l) : immagineUnita(g.a, g.u)).src} alt="" loading="lazy" decoding="async" />
               <span style={{ minWidth: 0, display: "flex", flexDirection: "column", gap: 2 }}>
                 <b style={{ fontSize: 16, color: "var(--lab-ink)" }}>{pulito(g.l || g.t)}</b>
@@ -1359,7 +1366,7 @@ function NelTesto({ ris, parole, setQ }) {
             {m.pdf && (
               <p className="lab-pagine">
                 <a href={resolvePath(m.f) + "#page=" + m.p} target="_blank" rel="noopener">Pagina {m.p} del fascicolo ↗</a>
-                {altre.length > 0 && <> · anche a pag. {altre.map((p, i) => <React.Fragment key={p}>{i ? ", " : ""}<a href={resolvePath(m.f) + "#page=" + p} target="_blank" rel="noopener">{p}</a></React.Fragment>)}</>}
+                {altre.length > 0 && <> · anche a pag. {altre.map((p, i) => <React.Fragment key={p}>{i ? <span className="virgola">, </span> : ""}<a className="num" href={resolvePath(m.f) + "#page=" + p} target="_blank" rel="noopener">{p}</a></React.Fragment>)}</>}
               </p>
             )}
           </div>
@@ -1385,7 +1392,7 @@ function MatCardRicerca({ item, apri, primario }) {
 function Visore({ href, item, color, onChiudi, uscendo }) {
   const btn = useRef(null);
   const radice = useRef(null);
-  const [pronto, setPronto] = useState(false);
+  const [pronto, setPronto] = useState(false), [arrivata, setArrivata] = useState(false);   /* pronto: si può guardare · arrivata: ha finito di caricare */
   const stretto = useStretto();
   /* schermo intero: la lezione occupa tutto lo schermo (LIM, proiettore). Dove il
      browser non lo permette (iPhone) il pulsante non compare. */
@@ -1404,9 +1411,9 @@ function Visore({ href, item, color, onChiudi, uscendo }) {
     addEventListener("keydown", esc);
     document.addEventListener("fullscreenchange", fs);
     document.addEventListener("webkitfullscreenchange", fs);
-    const t2 = setTimeout(() => setPronto(true), 4181);
+    const t2 = setTimeout(() => setPronto(true), 4181), t3 = setTimeout(() => setArrivata(true), 60000);
     return () => {
-      removeEventListener("keydown", esc); clearTimeout(t2);
+      removeEventListener("keydown", esc); clearTimeout(t2); clearTimeout(t3);
       document.removeEventListener("fullscreenchange", fs); document.removeEventListener("webkitfullscreenchange", fs);
       /* chiudendo il visore si esce anche dallo schermo intero */
       if (document.fullscreenElement || document.webkitFullscreenElement) { try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) { /* niente */ } }
@@ -1418,14 +1425,14 @@ function Visore({ href, item, color, onChiudi, uscendo }) {
   const indietro = item && normT(item.lezione) ? "Torna alla lezione" : item && normT(item.uda) ? "Torna all'unità" : "Torna al sito";
   return (
     <div ref={radice} className={"lab-visore" + (uscendo ? " lab-visore--via" : "")} role="dialog" aria-modal="true" aria-label={dove ? `${titolo} · ${dove}` : titolo}
-      style={{ position: "fixed", inset: 0, zIndex: 100, display: "flex", flexDirection: "column", background: "#14131F", animation: `labSu 377ms ${EASE} both` }}>
+      style={{ position: "fixed", ...TUTTO, zIndex: 100, display: "flex", flexDirection: "column", background: "#14131F", animation: `labSu 377ms ${EASE} both` }}>
       <div className="lab-visore-barra" style={{ position: "relative", height: stretto ? 50 : 55, background: "#1E1C2E", color: "#ECEAF5", borderBottom: "1px solid #322E45", display: "flex", alignItems: "center", gap: 13, padding: "0 8px 0 3px", flex: "none" }}>
         {/* bersaglio tattile ≥44px anche sul telefono */}
         <button ref={btn} type="button" onClick={onChiudi} style={{ display: "flex", alignItems: "center", gap: 5, background: "#272438", border: "1px solid #322E45", color: "#ECEAF5", font: "inherit", fontSize: 13.5, fontWeight: 700, cursor: "pointer", padding: "0 13px", borderRadius: 999, whiteSpace: "nowrap", minHeight: 44 }}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><path d="M19 12H5M5 12l7-7M5 12l7 7" /></svg>
           {indietro}
         </button>
-        {dove && <span style={{ font: "600 12.5px/1 var(--lab-font-inscription)", letterSpacing: ".14em", textTransform: "uppercase", color: "#E3C27A", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", flex: 1, minWidth: 0, textAlign: stretto ? "right" : "left" }}>{dove}</span>}
+        {dove && <span style={{ font: "600 12.5px/1.6 var(--lab-font-inscription)", letterSpacing: ".14em", textTransform: "uppercase", color: "#E3C27A", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", flex: 1, minWidth: 0, textAlign: stretto ? "right" : "left" }}>{dove}</span>}
         {puoSchermo && (
           <button type="button" className="lab-visore-schermo" onClick={schermoIntero} aria-pressed={pieno} aria-label={pieno ? "Esci dallo schermo intero" : "Schermo intero"} title={pieno ? "Esci dallo schermo intero" : "Schermo intero"}
             style={{ marginLeft: dove ? 0 : "auto", flex: "none", display: "grid", placeItems: "center", width: 44, height: 44, background: "#272438", border: "1px solid #322E45", color: "#ECEAF5", cursor: "pointer", borderRadius: 999 }}>
@@ -1439,14 +1446,15 @@ function Visore({ href, item, color, onChiudi, uscendo }) {
       </div>
       <div style={{ position: "relative", flex: 1, display: "flex" }}>
         {!pronto && (
-          <div className="lab-carico-visore" style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", background: "#14131F", animation: "labFade 377ms ease 233ms both" }}>
+          <div className="lab-carico-visore" style={{ position: "absolute", ...TUTTO, display: "grid", placeItems: "center", background: "#14131F", animation: "labFade 377ms ease 233ms both" }}>
             <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
               <span aria-hidden="true" style={{ fontSize: 21, color: "#E3C27A", animation: "labBreath 3.2s ease-in-out infinite" }}>✦</span>
               <span style={{ fontSize: 14, color: "#C7C3DA" }}>Carico il contenuto…</span>
             </div>
           </div>
         )}
-        <iframe src={href} title={titolo} onLoad={() => setPronto(true)} sandbox="allow-scripts allow-forms allow-modals allow-popups allow-downloads" allow="fullscreen; clipboard-write"
+        {pronto && !arrivata && <p className="lab-carico-lento" role="status"><span aria-hidden="true">✦</span> Rete lenta: la lezione sta arrivando…</p>}
+        <iframe src={href} title={titolo} onLoad={() => { setPronto(true); setArrivata(true); }} sandbox="allow-scripts allow-forms allow-modals allow-popups allow-downloads" allow="fullscreen; clipboard-write"
           style={{ flex: 1, border: "none", background: "#14131F", width: "100%", opacity: pronto ? 1 : 0, transition: "opacity 233ms ease" }} />
       </div>
     </div>
@@ -1551,7 +1559,8 @@ function Footer({ autore, iscrizione, festa }) {
 /* ---------- navigazione (indirizzi #anno/1/uda/…, come prima) ----------
    Dove il browser lo sa fare (View Transitions) l'immagine della scheda toccata
    diventa l'immagine in testa alla pagina, e tornando indietro rientra al suo posto. */
-let schedaToccata = null, daCapo = false;   /* daCapo: si va alla home dal logo o da «← Home», quindi in cima */
+let schedaToccata = null;
+if (!passo()) segnaPasso();
 addEventListener("click", (e) => {
   if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;   /* si apre altrove: qui non si va da nessuna parte */
   const a = e.target.closest && e.target.closest("a[href^='#']"); if (!a) return;
@@ -1559,35 +1568,73 @@ addEventListener("click", (e) => {
 }, true);
 /* tornando indietro Chrome rimette da sé lo scorrimento, ma la pagina è cambiata e sbaglia punto: per pochi fotogrammi lo si tiene fermo */
 const tieni = (y) => { let n = 8; const f = () => { if (Math.abs(scrollY - y) > 1) vaiA(y); if (--n) requestAnimationFrame(f); }; requestAnimationFrame(f); };
+/* sul foglio la pagina è fatta in un altro modo, e chiusa la stampa il browser può trovarsi più su o più giù: si torna dove si era */
+let primaDellaStampa = 0; addEventListener("beforeprint", () => { primaDellaStampa = scrollY; }); addEventListener("afterprint", () => tieni(primaDellaStampa));
 const nomina = (el) => { if (el) el.style.viewTransitionName = "immagine"; return el; };
 const imgScheda = (k) => { if (!k) return null; const v = document.querySelector(`[data-vt="${CSS.escape(k)}"]`); const i = v && (v.querySelector("img") || (v.closest(".domanda") && v.closest(".domanda").querySelector("img")) || (v.closest(".prog") && v.closest(".prog").querySelector(".prog-img .su"))); if (!i) return null; const r = i.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight ? i : null; };
 const imgTesta = () => { const i = document.querySelector("main [data-hero]"); if (!i) return null; const r = i.getBoundingClientRect(); return r.bottom > 40 ? i.closest(".arte") || i : null; };
-function useHash() {
+/* una ricerca è anche un indirizzo da condividere: www.labirc.it/?q=galileo */
+const parolaCercata = () => { try { return new URLSearchParams(location.search).get("q") || ""; } catch (e) { return ""; } };
+let ultimaRicerca = location.search;
+const scriviRicerca = (v) => {
+  try {
+    const u = new URL(location.href);
+    if (v.length > 1) u.searchParams.set("q", v); else u.searchParams.delete("q");
+    if (u.href !== location.href) history.replaceState(history.state, "", u.href);
+    ultimaRicerca = location.search;
+  } catch (e) { /* niente */ }
+};
+function useHash(setQ) {
   const leggi = () => location.hash.replace(/^#/, "");
   const [h, setH] = useState(leggi);
   useEffect(() => {
-    let ultimaScheda = null; const posizioni = {}; let prima = leggi();
+    let ultimaScheda = null; const posizioni = {}; let prima = leggi(), vista = prima, parola = null, ero = passo();
     const f = () => {
-      const dopo = leggi(); const k = schedaToccata, su = daCapo; schedaToccata = null; daCapo = false;
-      const indietro = !k && prima.startsWith(dopo) && dopo.length < prima.length;
-      posizioni[prima] = scrollY; const y = indietro && !su ? posizioni[dopo] || 0 : 0;
-      if (!document.startViewTransition || movimentoRidotto() || document.hidden) { setH(dopo); if (y) tieni(y); if (k) ultimaScheda = k; prima = dopo; return; }
-      const vecchia = nomina(k ? imgScheda(k) : indietro ? imgTesta() : null); let nuova = null;
+      const dopo = leggi(), p = parola; parola = null;
+      if (dopo === vista) { if (p !== null) setQ(p); return; }
+      const nuova = !passo(); if (nuova) segnaPasso();   /* senza numero: è una pagina nuova, non un ritorno */
+      const qui = passo(), prec = ero; vista = dopo; ero = qui;
+      if (p === null) scriviRicerca("");   /* chi segue un collegamento esce dalla ricerca */
+      const cambia = () => { setH(dopo); setQ(p || ""); };
+      const k = nuova ? schedaToccata : null; schedaToccata = null;
+      const risale = !k && (!!p || (prima.startsWith(dopo) && dopo.length < prima.length));   /* si torna alla pagina che contiene questa: l'immagine rientra nella sua scheda */
+      posizioni[prec] = scrollY; const y = nuova ? 0 : posizioni[qui] || 0;
+      if (!document.startViewTransition || movimentoRidotto() || document.hidden) { cambia(); if (y) tieni(y); if (k) ultimaScheda = k; prima = dopo; return; }
+      const vecchia = nomina(k ? imgScheda(k) : risale ? imgTesta() : null); let arriva = null;
       const t = document.startViewTransition(() => {
-        flushSync(() => setH(dopo)); if (vecchia) vecchia.style.viewTransitionName = "";
+        flushSync(cambia); if (vecchia) vecchia.style.viewTransitionName = "";
         if (y) { vaiA(y); tieni(y); }
-        if (vecchia) nuova = nomina(k ? imgTesta() : imgScheda(ultimaScheda));
+        if (vecchia) arriva = nomina(k ? imgTesta() : imgScheda(ultimaScheda));
         if (k) ultimaScheda = k; prima = dopo;
       });
-      t.finished.finally(() => { if (nuova) nuova.style.viewTransitionName = ""; });
+      t.finished.finally(() => { if (arriva) arriva.style.viewTransitionName = ""; });
     };
-    addEventListener("hashchange", f);
-    return () => removeEventListener("hashchange", f);
+    /* tornando indietro da un risultato cambiano insieme la pagina e «?q=»: in quel caso il browser non manda «hashchange» */
+    const storia = () => {
+      if (location.search === ultimaRicerca) return;
+      ultimaRicerca = location.search;
+      if (leggi() === vista && document.body.classList.contains("viewing")) return;   /* si è solo chiuso il visore */
+      parola = parolaCercata(); f();
+    };
+    /* un collegamento alla pagina che sta già sotto la ricerca non cambia indirizzo: si chiude la ricerca e basta */
+    const tocco = (e) => {
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      const a = e.target.closest && e.target.closest("a[href^='#']"); if (a && a.hash === location.hash) setQ("");
+    };
+    addEventListener("hashchange", f); addEventListener("popstate", storia); addEventListener("click", tocco);
+    return () => { removeEventListener("hashchange", f); removeEventListener("popstate", storia); removeEventListener("click", tocco); };
   }, []);
   return h;
 }
 
 function dec(s) { try { return decodeURIComponent(s); } catch (e) { return s; } }
+
+/* un collegamento con i vecchi titoli (già dato alle classi) porta alla pagina di oggi, senza passare da «Pagina non trovata» */
+function viaDiOggi(D, h) {
+  const p = h.split("/"); if (!D || p[0] !== "anno" || !annoMeta(p[1]) || p[2] !== "uda" || !p[3]) return h;
+  const u = dec(p[3]), l = p[4] === "lezione" && p[5] ? dec(p[5]) : "", [u1, l1] = risolviIndirizzo(D, p[1], u, l);
+  return u1 === u && l1 === l ? h : (l1 ? hrefLezione(p[1], u1, l1) + (p[6] === "leggi" ? "/leggi" : "") : hrefUda(p[1], u1)).replace(/^#/, "");
+}
 
 /* parametri per l'artefatto: in=visore (una sola testata), lim=1 (caratteri grandi) */
 function conParam(href, k, v) {
@@ -1612,20 +1659,13 @@ function Carico() {
 
 function App() {
   const [D, setD] = useState(null);
-  /* una ricerca è anche un indirizzo da condividere: www.labirc.it/?q=galileo */
-  const [q, setQ] = useState(() => { try { return new URLSearchParams(location.search).get("q") || ""; } catch (e) { return ""; } });
+  const [q, setQ] = useState(parolaCercata);
   const [visore, setVisore] = useState(null);
   useEffect(() => {
-    const t = setTimeout(() => {
-      try {
-        const u = new URL(location.href), v = q.trim();
-        if (v.length > 1) u.searchParams.set("q", v); else u.searchParams.delete("q");
-        if (u.href !== location.href) history.replaceState(history.state, "", u.href);
-      } catch (e) { /* niente */ }
-    }, 400);
+    const t = setTimeout(() => scriviRicerca(q.trim()), q.trim() ? 400 : 0);   /* casella svuotata: indirizzo pulito subito */
     return () => clearTimeout(t);
   }, [q]);
-  const hash = useHash();
+  const hashScritto = useHash(setQ), hash = useMemo(() => viaDiOggi(D, hashScritto), [D, hashScritto]);
   const lim = useLim();
   const yRef = useRef(null);
   const openerRef = useRef(null);
@@ -1662,10 +1702,21 @@ function App() {
     setPrimaVista(false);
   }, [hash]);
 
-  /* entrando nella ricerca si torna in cima ai risultati */
+  /* entrando nella ricerca si va in cima ai risultati; chi svuota la casella torna al punto in cui si era messo a cercare */
+  const partenza = useRef(null), puntoPrima = useRef(0);
+  const scriveNellaCasella = (v) => {
+    const era = q.trim().length > 1, sara = v.trim().length > 1;
+    if (sara && !era) partenza.current = { h: location.hash, y: scrollY };
+    if (era && !sara) puntoPrima.current = partenza.current && partenza.current.h === location.hash ? partenza.current.y : 0;
+    setQ(v);
+  };
   const cercaAttiva = q.trim().length > 1;
   const eraAttiva = useRef(false);
-  useEffect(() => { if (cercaAttiva && !eraAttiva.current) vaiA(0); eraAttiva.current = cercaAttiva; }, [cercaAttiva]);
+  useLayoutEffect(() => {
+    const y = puntoPrima.current; puntoPrima.current = 0;
+    if (cercaAttiva && !eraAttiva.current) vaiA(0); else if (!cercaAttiva && y) { vaiA(y); tieni(y); }
+    eraAttiva.current = cercaAttiva;
+  }, [cercaAttiva]);
 
   /* visore: una voce nella cronologia, così il tasto "indietro" lo chiude;
      al ritorno si torna nello stesso punto, con il focus sul pulsante usato */
@@ -1715,7 +1766,7 @@ function App() {
     }
   }, [visore]);
 
-  const home = () => { setQ(""); if (location.hash) { daCapo = true; location.hash = ""; } else window.scrollTo({ top: 0, behavior: movimentoRidotto() ? "auto" : "smooth" }); };
+  const home = () => { if (location.hash) { location.hash = ""; return; } setQ(""); window.scrollTo({ top: 0, behavior: movimentoRidotto() ? "auto" : "smooth" }); };
   useEffect(() => {
     addEventListener("lab:home", home);
     return () => removeEventListener("lab:home", home);
@@ -1729,14 +1780,8 @@ function App() {
   const verificheRotta = parti[0] === "verifiche";
   const annoVerifiche = verificheRotta && parti[1] === "anno" && annoMeta(parti[2]) ? parti[2] : null;
 
-  /* link con i vecchi titoli (già condivisi): si passa in silenzio al titolo nuovo */
-  useEffect(() => {
-    if (!D || !annoRotta || parti[2] !== "uda" || !parti[3]) return;
-    const udaRaw = dec(parti[3]), udaR = risolviUda(D, annoRotta, udaRaw);
-    const lezRaw = parti[4] === "lezione" && parti[5] ? dec(parti[5]) : "";
-    const lezR = lezRaw ? risolviLezione(D, annoRotta, udaR, lezRaw) : "";
-    if (udaR !== udaRaw || lezR !== lezRaw) location.replace(lezR ? hrefLezione(annoRotta, udaR, lezR) + (parti[6] === "leggi" ? "/leggi" : "") : hrefUda(annoRotta, udaR));
-  }, [D, hash]);
+  /* link con i vecchi titoli (già condivisi): la pagina è già quella di oggi, e anche l'indirizzo passa in silenzio al titolo nuovo */
+  useEffect(() => { if (hash !== hashScritto) location.replace("#" + hash); }, [hash, hashScritto]);
 
   /* titolo della scheda del browser: dove sono */
   useEffect(() => {
@@ -1786,7 +1831,7 @@ function App() {
     <PrimaVista.Provider value={primaVista}>
       <Visione />
       <div className="lab-app" style={{ position: "relative", zIndex: 1, minHeight: "100vh" }}>
-        <Header titolo={D.SITE.titolo} onHome={home} q={q} setQ={setQ} anno={rotta === "anno" ? annoRotta : rotta === "verifiche" ? annoVerifiche : null} rotta={rotta} conStrumenti={nS} conVideo={nV} />
+        <Header titolo={D.SITE.titolo} onHome={home} q={q} setQ={scriveNellaCasella} anno={rotta === "anno" ? annoRotta : rotta === "verifiche" ? annoVerifiche : null} rotta={rotta} conStrumenti={nS} conVideo={nV} />
         <main>{pagina}</main>
         <Footer autore={D.SITE.autore || ""} iscrizione={D.SITE.iscrizione || D.SITE.dedica} festa={!!String(D.SITE.patrono || "").trim() && festaOggi(D.SITE.patrono_festa)} />
       </div>

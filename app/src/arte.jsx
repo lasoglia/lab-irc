@@ -98,7 +98,7 @@ export function UnitaCard({ n, uda, titolo, desc, lezioni, tot, aperti, tag, i, 
         {tag && <Tag>{tag}</Tag>}
         <span className="u-eb">{pos ? `Unità ${pos}` : "Per cominciare"}{lezioni ? ` · ${lezioni} ${lezioni === 1 ? "lezione" : "lezioni"}` : ""}</span>
         <h3>{pulito(titolo)}</h3>
-        {(desc || anteprima) && <span className="u-desc">{desc || anteprima}</span>}
+        {(desc || anteprima) && <span className={"u-desc" + (desc ? " u-desc--intera" : "")}>{desc || anteprima}</span>}
         <span className="u-piede">{vuota ? "In preparazione" : <span>Entra <span aria-hidden="true">→</span></span>}{aperti > 0 && <em className="lab-mio">{conto(aperti, tot)}</em>}</span>
       </span>
     </Accesa>
@@ -118,7 +118,7 @@ export function LezioneRiga({ n, uda, l, i, tot, aperti, tag, color, stretto }) 
         <span className="tappa-testo">
           {tag && <Tag>{tag}</Tag>}
           <h3><span className="lab-sr">Lezione {i + 1}. </span>{pulito(l.titolo)}</h3>
-          {(l.descrizione || (s && s.s)) && <span className="u-desc">{l.descrizione || s.s}</span>}
+          {(l.descrizione || (s && s.s)) && <span className={"u-desc" + (l.descrizione ? " u-desc--intera" : "")}>{l.descrizione || s.s}</span>}
           <span className="u-piede">{tot ? <span>{s ? <><span className="u-cosa">Lezione interattiva e fascicolo · </span>{s.m} min di lettura</> : "Lezione interattiva"}</span> : "In preparazione"}{aperti > 0 && <em className="lab-mio">{conto(aperti, tot)}</em>}</span>
           {!stretto && s && s.c.length > 1 && <Gemme sch={s} n={n} uda={uda} lezione={l.titolo} />}
         </span>

@@ -37,7 +37,7 @@ a:hover{ color:var(--lab-oro); }
 ::view-transition-old(root), ::view-transition-new(root){ animation-duration:377ms; animation-timing-function:var(--lab-ease-out); }
 
 /* tipografia: cifre allineate nei titoli (in Cormorant le cifre "antiche" sembrano lettere) */
-.lab-app :is(h1,h2,h3), .lab-avanti b, .lab-vuoto b, .lab-fine, .lab-riga b, .lab-visore [style*="font-display"]{ font-variant-numeric:lining-nums; }
+.lab-app h1, .lab-app h2, .lab-app h3, .lab-avanti b, .lab-vuoto b, .lab-fine, .lab-riga b, .lab-visore [style*="font-display"]{ font-variant-numeric:lining-nums; }
 /* paragrafi senza orfani (i titoli restano "balance") */
 .lab-app p:not(.lab-fine){ text-wrap:pretty; }
 
@@ -201,6 +201,7 @@ html[data-lim] .lab-anteprima{ display:none; }
 /* ---------- visore: soglia d'entrata e d'uscita ---------- */
 @keyframes labFadeOut{ to{ opacity:0; } }
 .lab-visore--via{ animation:labFadeOut 233ms ease forwards !important; }
+.lab-carico-lento{ position:absolute; z-index:2; top:13px; left:50%; transform:translateX(-50%); margin:0; padding:9px 17px; border-radius:999px; background:rgba(39,36,56,.94); border:1px solid #4a4463; color:#ECEAF5; font-size:14px; line-height:1.3; white-space:nowrap; pointer-events:none; } .lab-carico-lento span{ color:#E3C27A; }
 
 /* ---------- pulsanti fissi: tema e LIM, un unico gruppo sul bordo destro (desktop) ---------- */
 .lab-lim{ position:fixed; right:21px; bottom:81px; z-index:60; font:800 13px/1 var(--lab-font-body); letter-spacing:.08em; padding:0 16px; min-height:40px; border-radius:999px; border:1px solid var(--lab-line); background:var(--lab-surface); color:var(--lab-ink); cursor:pointer; box-shadow:var(--lab-shadow); }
@@ -262,7 +263,7 @@ html[data-lim]:not([data-tema="chiaro"]) .lab-pagina-hero--anno{ background:line
   .lab-griglia, .lab-continua{ grid-template-columns:minmax(0,1fr) !important; }
   .lab-copertina:not(.lab-copertina--img){ height:89px !important; font-size:33px !important; }
   .lab-mini-mascotte{ top:72px !important; }
-  .lab-griglia .lab-azione > :is(button,a){ display:flex !important; width:100%; min-height:44px; padding:0 21px !important; font-size:15px !important; justify-content:center; }
+  .lab-griglia .lab-azione > button, .lab-griglia .lab-azione > a{ display:flex !important; width:100%; min-height:44px; padding:0 21px !important; font-size:15px !important; justify-content:center; }
   .lab-tag{ letter-spacing:.08em; padding:5px 6px; }   /* badge + tag stanno in una riga a 390px */
   .lab-avanti{ min-height:0; padding:21px 55px 21px 21px; }
   .lab-avanti-freccia{ top:50%; bottom:auto; transform:translateY(-50%); }
@@ -291,7 +292,7 @@ html[data-lim]:not([data-tema="chiaro"]) .lab-pagina-hero--anno{ background:line
   .lab-mini-mascotte{ top:38px !important; }
   .lab-pagina-hero{ padding:21px 21px 34px !important; }
   .lab-pagina-hero h1{ font-size:23px !important; }
-  .lab-pagina-mascotte{ zoom:.618; }   /* 89 → 55px: il titolo riprende larghezza */
+  .lab-pagina-hero:not(.lab-pagina-hero--arte) .lab-pagina-mascotte{ zoom:.618; }   /* 89 → 55px: il titolo riprende larghezza (con l'immagine in testa è già da 55) */
   .lab-pensiero-eb{ letter-spacing:.12em !important; font-size:11.5px !important; }
   .lab-griglia .lab-copertina + div{ padding-top:13px !important; gap:8px !important; }
 }
@@ -309,8 +310,8 @@ html[data-lim]:not([data-tema="chiaro"]) .lab-pagina-hero--anno{ background:line
 @media (hover:none){
   .lab-app [style*="translate"]:not(.lab-pagina-hero *){ transform:none !important; }
   .lab-app [style*="radial-gradient(233px"]{ opacity:0 !important; }
-  .lab-app :is(a,button){ transition:opacity 144ms; }
-  .lab-app :is(a,button):active{ opacity:.78; transition:none; }
+  .lab-app a, .lab-app button{ transition:opacity 144ms; }
+  .lab-app a:active, .lab-app button:active{ opacity:.78; transition:none; }
   .lab-app :is(button,a[href]):not(.lab-tag){ min-height:44px; }
   .lab-app [role="group"] > button{ padding:11px 17px !important; }
   .lab-search input{ padding:8px 0; }

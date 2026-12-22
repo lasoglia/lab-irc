@@ -9,7 +9,7 @@
    ===================================================================== */
 import React, { useState, useEffect, useRef, useMemo, useLayoutEffect } from "react";
 import { Button } from "../../design-system/components/core/Button.jsx";
-import { resolvePath, normT, quanteUnita, udaForYear, lezioniForUda, itemsInUda, itemsAnno, contaAperti, hrefUda, hrefLezione, titoloPulito, descAnno, segnaAnno, ANNI, annoMeta } from "./dati.js";
+import { resolvePath, normT, quanteUnita, udaForYear, lezioniForUda, itemsInUda, itemsAnno, contaAperti, hrefUda, hrefLezione, titoloPulito, descAnno, segnaAnno, ANNI, annoMeta, ricorda, ricordato } from "./dati.js";
 import { accendiCappella, copri, luceDellOra, cePuoWebgl } from "./luce.js";
 import { cappella, immagineUnita, copertinaLezione, scheda, opere, urlOpera, didascalia, licenza, inquadra } from "./immagini.js";
 
@@ -20,7 +20,8 @@ const conMouse = () => !!(window.matchMedia && matchMedia("(hover: hover) and (p
 
 export function useMedia(q) {
   const [m, setM] = useState(() => matchMedia(q).matches);
-  useEffect(() => { const x = matchMedia(q), f = () => setM(x.matches); f(); x.addEventListener ? x.addEventListener("change", f) : x.addListener(f); return () => (x.removeEventListener ? x.removeEventListener("change", f) : x.removeListener(f)); }, [q]);
+  useEffect(() => { const x = matchMedia(q), f = () => { if (!matchMedia("print").matches) setM(x.matches); }; f();   /* il foglio di carta è stretto, ma la pagina non si rifà per la stampa */
+    x.addEventListener ? x.addEventListener("change", f) : x.addListener(f); return () => (x.removeEventListener ? x.removeEventListener("change", f) : x.removeListener(f)); }, [q]);
   return m;
 }
 export function useTema() {
@@ -167,8 +168,8 @@ export function useProgramma({ D, aperto0, orme }) {
   const anni = useMemo(() => ANNI.map((a) => ({ rom: a.rom, nome: a.nome, n: +a.n, u: udaForYear(D, a.n).map((u) => { const it = itemsInUda(D, a.n, u.titolo); return { t: u.titolo, lez: lezioniForUda(D, a.n, u.titolo).length, tot: it.length, fatti: contaAperti(it, orme.set), im: immagineUnita(a.n, u.titolo), grande: immagineUnita(a.n, u.titolo, true) }; }) })), [D, orme]);
   const di = (n) => anni.find((a) => a.n === n) || anni[0];
   const ult = orme.ultima, orma = ult ? ult.hash : "", parti = (a) => daFare(a.u, ult && +ult.anno === a.n ? ult.uda : "");
-  const [{ n, su }, setS] = useState(() => { const m = lasciato && lasciato.orma === orma ? lasciato : null, a = di((m && m.n) || aperto0 || 1); return { n: a.n, su: m ? m.su : parti(a) }; });
-  lasciato = { n, su, orma };
+  const [{ n, su }, setS] = useState(() => { const m = ricordato("anno") || (lasciato && lasciato.orma === orma ? lasciato : null), a = di((m && m.n) || aperto0 || 1); return { n: a.n, su: m ? m.su : parti(a) }; });
+  lasciato = { n, su, orma }; useEffect(() => ricorda("anno", { n, su }), [n, su]);   /* tornando indietro la home è com'era, anche dopo una lezione di un altro anno */
   const A = di(n), nl = A.u.reduce((s, x) => s + x.lez, 0), scelta = A.u[su] || A.u[0];
   const anno = (k) => k !== n && setS({ n: k, su: parti(di(k)) }), unita = (i) => i !== su && setS({ n, su: i });
   const tasti = (e) => {
@@ -218,7 +219,8 @@ const frasi = (t, n) => { const f = String(t).trim().replace(/([.?!])\s+/g, "$1\
 export function DomandaDiOggi({ D }) {
   const lista = useMemo(() => D.LEZ.filter((l) => /\?\s*$/.test(l.titolo) && l.titolo.length < 74 && scheda(l.anno, l.uda, l.titolo) && copertinaLezione(l.anno, l.uda, l.titolo).src), [D]);
   const oggi = useMemo(() => { const d = new Date(); return Math.floor(new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12).getTime() / 864e5) * 37; }, []);
-  const [k, setK] = useState(0), piccolo = useMedia("(max-width: 860px)");
+  const [k, setK] = useState(() => ricordato("domanda") || 0), piccolo = useMedia("(max-width: 860px)");
+  useEffect(() => ricorda("domanda", k), [k]);
   if (!lista.length) return null;
   const L = lista[(oggi + k * 53) % lista.length], c = copertinaLezione(L.anno, L.uda, L.titolo), s = scheda(L.anno, L.uda, L.titolo), m = annoMeta(L.anno);
   const attacco = s && s.i ? frasi(s.i, 2) : "", grande = c.opera && !piccolo, lic = c.opera && c.opera.lic ? licenza(c.opera.lic) : "";

@@ -6,8 +6,8 @@
    ===================================================================== */
 import React, { useState, useEffect, useLayoutEffect, useRef, useMemo } from "react";
 import { resolvePath, hrefLezione, titoloPulito, annoMeta } from "./dati.js";
-import { approfondimento, scheda, copertinaLezione, opera, urlOpera, licenza, inquadra, smaltiCapitoli, iniziale, urlSmalto } from "./immagini.js";
-import { Smalto } from "./miniata.jsx";
+import { approfondimento, scheda, copertinaLezione, opera, urlOpera, licenza, inquadra, smaltiCapitoli, iniziale } from "./immagini.js";
+import { Smalto, Iniziale } from "./miniata.jsx";
 import { guarda, scena3d } from "./opere.jsx";
 import { Button } from "../../design-system/components/core/Button.jsx";
 import { LUNE_NOTTI, LUOGHI } from "./testi-prova.js";
@@ -18,6 +18,25 @@ export const hrefLeggi = (n, u, l) => hrefLezione(n, u, l) + "/leggi";
 /* sulla LIM la pagina è ingrandita con «zoom»: z dice di quanto. I browser nuovi danno le misure già ingrandite,
    quelli di prima no: k è ciò per cui dividere getBoundingClientRect() per tornare ai px della pagina */
 const scala = (app) => { const z = parseFloat(getComputedStyle(app).zoom) || 1; return { z, k: Math.abs(app.getBoundingClientRect().width / app.offsetWidth - 1) < .02 ? 1 : z }; };
+/* il segno: quando il testo cambia misura (caratteri, lettura facile, LIM, telefono girato) in alto resta la riga che si stava leggendo.
+   Si prende mentre si scorre, perché quando arriva l'avviso le misure sono già quelle nuove */
+function useSegno(bar, corpo) {
+  const s = useRef(null);
+  return useMemo(() => {
+    let largo = 0;
+    const prendi = () => {
+      const c = corpo.current, b = bar.current; s.current = null; largo = innerWidth; if (!c || !b) return;
+      const su = b.getBoundingClientRect().bottom; if (c.getBoundingClientRect().top > su) return;   /* ancora sulla copertina: niente da tenere */
+      for (const e of c.querySelectorAll(".l-testo > [data-b]")) { const r = e.getBoundingClientRect(); if (r.bottom > su) { s.current = { e, parte: Math.max(0, su - r.top) / (r.height || 1), sotto: Math.max(0, r.top - su) }; return; } }
+    };
+    const rimetti = () => {
+      const x = s.current, b = bar.current; if (!x || !b || !x.e.isConnected) return;
+      const { z, k } = scala(b.closest(".lab-app")), r = x.e.getBoundingClientRect(), manca = r.top + x.parte * r.height - x.sotto - b.getBoundingClientRect().bottom;
+      if (Math.abs(manca) > 1) window.scrollTo({ top: scrollY + manca / k * z, behavior: "instant" });
+    };
+    return { prendi, rimetti, girato: () => largo && largo !== innerWidth };
+  }, []);
+}
 /* note e menu: si chiudono con Esc e toccando fuori */
 function useChiudi(aperto, dentro, chiudi) {
   useEffect(() => { if (!aperto) return; const f = (e) => { const esc = e.type === "keydown"; if (esc ? e.key === "Escape" : !e.target.closest(dentro)) chiudi(esc); }; addEventListener("pointerdown", f); addEventListener("keydown", f); return () => { removeEventListener("pointerdown", f); removeEventListener("keydown", f); }; }, [aperto]);
@@ -140,20 +159,28 @@ function useAscolto(blocchi) {
 
 const leggiPref = () => { try { return JSON.parse(localStorage.getItem("lettura_lab") || "{}"); } catch (e) { return {}; } };
 
+const LETTI = new Map();   /* i testi già aperti: tornando dalla ricerca o da un'altra pagina si ritrovano subito, allo stesso punto */
 export function Lettore({ n, uda, lezione }) {
-  const A = approfondimento(n, uda, lezione); const [d, setD] = useState(null); const [err, setErr] = useState(false);
-  useEffect(() => { let v = true; fetch(resolvePath(A.f)).then((r) => { if (!r.ok) throw 0; return r.json(); }).then((x) => v && setD(x)).catch(() => v && setErr(true)); return () => { v = false; }; }, []);
+  const A = approfondimento(n, uda, lezione); const [d, setD] = useState(() => LETTI.get(A.f) || null); const [err, setErr] = useState(false);
+  useEffect(() => { if (d) return; let v = true; fetch(resolvePath(A.f)).then((r) => { if (!r.ok) throw 0; return r.json(); }).then((x) => { LETTI.set(A.f, x); v && setD(x); }).catch(() => v && setErr(true)); return () => { v = false; }; }, []);
   const [pref, setPref] = useState(() => ({ g: 0, facile: false, ...leggiPref() }));
   const cambia = (x) => setPref((p) => { const q = { ...p, ...x }; try { localStorage.setItem("lettura_lab", JSON.stringify(q)); } catch (e) { /* niente */ } return q; });
   const [menu, setMenu] = useState(false), [cap, setCap] = useState(0), [nota, setNota] = useState(null); const bar = useRef(null), corpo = useRef(null), riqNota = useRef(null);
   const B = d ? d.blocchi : []; const capitoli = useMemo(() => B.map((b, i) => ({ ...b, i })).filter((b) => b.t === "h2"), [d]);
-  const ascolto = useAscolto(B);
+  const ascolto = useAscolto(B), segno = useSegno(bar, corpo);
+  useLayoutEffect(segno.rimetti, [pref.g, pref.facile]);
+  useEffect(() => { addEventListener("lab:lim", segno.rimetti); return () => removeEventListener("lab:lim", segno.rimetti); }, []);
   useEffect(() => {
     if (!d) return; let raf = 0;
-    const f = () => { raf = 0; const c = corpo.current; if (!c) return; const r = c.getBoundingClientRect(), p = Math.max(0, Math.min(1, (innerHeight * .4 - r.top) / Math.max(1, r.height - innerHeight * .4))); bar.current && bar.current.style.setProperty("--p", p.toFixed(4)); let k = 0; capitoli.forEach((x, j) => { const e = document.getElementById("cap-" + j); if (e && e.getBoundingClientRect().top < innerHeight * .4) k = j; }); setCap(k); };
+    const f = () => { raf = 0; const c = corpo.current; if (!c) return; if (segno.girato()) segno.rimetti(); segno.prendi(); const r = c.getBoundingClientRect(), p = Math.max(0, Math.min(1, (innerHeight * .4 - r.top) / Math.max(1, r.height - innerHeight * .4))); bar.current && bar.current.style.setProperty("--p", p.toFixed(4)); let k = 0; capitoli.forEach((x, j) => { const e = document.getElementById("cap-" + j); if (e && e.getBoundingClientRect().top < innerHeight * .4) k = j; }); setCap(k); };
     const g = () => { if (!raf) raf = requestAnimationFrame(f); }; f(); addEventListener("scroll", g, { passive: true }); addEventListener("resize", g); return () => { removeEventListener("scroll", g); removeEventListener("resize", g); cancelAnimationFrame(raf); };
   }, [d]);
-  useChiudi(menu, '.l-menu, [aria-controls="l-menu"]', (esc) => { setMenu(false); if (esc) bar.current.querySelector('[aria-controls="l-menu"]').focus(); });
+  /* su carta le fonti servono: si aprono per la stampa e poi tornano come erano */
+  useEffect(() => {
+    let f = null; const apri = () => { const x = corpo.current && corpo.current.querySelector(".l-fonti"); if (x && !x.open) { f = x; x.open = true; } }, chiudi = () => { if (f) { f.open = false; f = null; } };
+    addEventListener("beforeprint", apri); addEventListener("afterprint", chiudi); return () => { removeEventListener("beforeprint", apri); removeEventListener("afterprint", chiudi); };
+  }, []);
+  useChiudi(menu, '.l-menu, [aria-controls="l-menu"]', (esc) => { setMenu(false); if (esc) bar.current.querySelector('[aria-controls="l-menu"]').focus({ preventScroll: true }); });
   useChiudi(nota, ".l-nota, .nota", (esc) => { esc && nota.el.focus({ preventScroll: true }); setNota(null); });
   const apriNota = (k, el) => setNota((v) => (v && v.el === el ? null : { k, el, t: performance.now() }));
   /* la fonte si apre sotto il numero, o sopra se sotto non c'è posto: sempre dentro lo schermo */
@@ -180,7 +207,7 @@ export function Lettore({ n, uda, lezione }) {
     if (b.t === "h3") return <h3 key={i} {...P}>{b.s}</h3>;
     if (b.t === "intro") {
       const ini = i === primaIntro && iniziale(b.s);   /* la prima lettera è una miniatura; la lettera vera resta nel testo, per chi ascolta e per chi copia */
-      return <p key={i} data-b={i} className={"l-intro" + (ini ? " l-intro--mini" : "") + (ascolto.ora === i ? " l-ora" : "")}>{ini && <span className="iniziale" style={{ backgroundImage: `url("${urlSmalto("quadro-" + n)}")` }}><b>{String(b.s).slice(0, String(b.s).length - ini.resto.length)}</b><img src={urlSmalto("iniziale-" + ini.file)} alt="" decoding="async" /></span>}<Testo s={ini ? ini.resto : b.s} nota={apriNota} /></p>;
+      return <p key={i} data-b={i} className={"l-intro" + (ini ? " l-intro--mini" : "") + (ascolto.ora === i ? " l-ora" : "")}>{ini && <Iniziale file={ini.file} lettera={String(b.s).slice(0, String(b.s).length - ini.resto.length)} n={n} />}<Testo s={ini ? ini.resto : b.s} nota={apriNota} /></p>;
     }
     if (b.t === "cit") return <blockquote key={i} {...P}><p><Testo s={b.s} nota={apriNota} /></p>{b.f && <footer><Testo s={b.f} nota={apriNota} /></footer>}</blockquote>;
     if (b.t === "riq") return <div role="note" key={i} data-b={i} className={"l-riq" + (ascolto.ora === i ? " l-ora" : "")}><h3>{b.h}</h3>{b.s.map((x, j) => <p key={j}><Testo s={x} nota={apriNota} /></p>)}</div>;

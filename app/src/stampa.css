@@ -1,0 +1,56 @@
+/* =====================================================================
+   Su carta, o in PDF: restano il testo e le immagini, si tolgono i comandi.
+   Il foglio è sempre chiaro, anche per chi legge con il tema scuro.
+   Le fonti dell'approfondimento si aprono da sole (lettore.jsx).
+   ===================================================================== */
+@media print{
+  html:root:root{
+    --lab-bg:#fff; --lab-bg-2:#fff; --lab-surface:#fff; --lab-surface-2:#fff; --lab-line:#d8d0bf; --lab-line-soft:#e4decf;
+    --lab-ink:#1B1822; --lab-ink-soft:#39333F; --lab-muted:#5a5462; --lab-grad-soft:none; --lab-shadow:none; --lab-shadow-lg:none; --lab-glow:none;
+    --lab-viola:#6D3FE0; --lab-viola-2:#6D28D9; --lab-ciano:#0E7490; --lab-ambra:#C8941E; --lab-rosa:#DB2777; --lab-verde:#0B6B5B; --lab-rosso:#E11D48;
+    --lab-oro:#A67C2E; --lab-oro-soft:rgba(166,124,46,.12); --lab-oro-text:#7A5718; --lab-tinta-testo:60%; --lab-tinta-icona:80%; --lab-tinta-card:0%;
+    --lab-anno-1:#E2603B; --lab-anno-2:#2D7DD2; --lab-anno-3:#6A4FB0; --lab-anno-4:#C8417B; --lab-anno-5:#C98A1E; color-scheme:light;
+  }
+  html, body, .lab-app{ background:#fff !important; }
+  .lab-app *, .lab-app *::before, .lab-app *::after{ animation:none !important; transition:none !important; text-shadow:none !important; }
+
+  /* i comandi, le barre e le scene in movimento */
+  .lab-testata .lab-bar > :not(.lab-logo), .lab-testata > span, .lab-lim, .lab-tema, .lab-briciole, .lab-su, .lab-pagina-mascotte, .lab-mini-mascotte, .lab-voce, .lab-continua, .lab-azione, .lab-social, .lab-footer-link, .lab-importa, .lab-pagine,
+  .foglio, .arte-gira, .arte-nicchia, .arte-raggio, .l-barra, .l-indice, .l-indice-tel, .l-fine, .l-nota, .esp, .l-dom button:not(.nota), .domanda-altra, .nave-scena, .nave-velo, .nave-cta, .nave-nota, .nave-anni, .nave-ora, .tel-scena, .tel-posto, .tel-velo, .tel-riprendi, .tel-anni, .tel-piede, .prog-piede,
+  .lab-app canvas, .lab-regione button, .lab-porta, .accesa .u-img::after, .accesa .tappa-img::after, .prova::after{ display:none !important; }
+
+  /* in testa resta solo il nome del sito, e non segue la pagina */
+  .lab-testata{ position:static !important; background:none !important; border:0 !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
+  .lab-testata .lab-bar{ height:auto !important; padding:0 0 13px !important; }
+
+  /* titoli attaccati al loro testo, figure e riquadri interi */
+  h1, h2, h3, .miniata-h, .lab-shead, .lab-eb, .l-fonti summary{ break-after:avoid; page-break-after:avoid; }
+  p, li{ orphans:3; widows:3; }
+  figure, blockquote, .tela, .l-riq, .l-dom, .l-fonti li, .tappa, .u-card, .prova, .domanda, .capitoli li, .tel li, .lab-riga, .lab-trovato, .lab-fig, .lab-about, .lab-pensiero{ break-inside:avoid; page-break-inside:avoid; }
+
+  /* la testa della pagina: l'immagine ferma al posto dell'oggetto in 3D */
+  .arte-posa{ opacity:1 !important; }
+
+  /* l'approfondimento: prima l'immagine, poi il titolo; il testo usa tutto il foglio */
+  .lettore{ --corpo:calc(15px*var(--g,1)); padding-bottom:0; }
+  .l-cop{ height:240px !important; -webkit-mask:none; mask:none; } .l-cop::after{ display:none; } .l-titolo{ margin:21px auto 0; padding:0; } .l-titolo h1{ font-size:38px; }
+  .l-corpo{ display:block; max-width:none; margin:21px 0 0; padding:0 !important; } .l-testo{ max-width:none; margin:0; }
+  .l-fig .tela{ max-width:420px; margin:0 auto; } .l-fig--alta .tela{ max-width:240px; } .l-fig figcaption{ text-align:center; }
+  .nota{ height:auto; min-width:0; padding:0; margin:0 1px; background:none; font-size:10px; line-height:1; } .nota::after{ display:none; }
+  .l-fonti{ border-bottom:0; } .l-fonti summary{ list-style:none; } .l-fonti summary::-webkit-details-marker{ display:none; } .l-fonti ol{ font-size:12.5px; }
+
+  /* quello che sullo schermo scorre di lato, qui va a capo; gli elenchi si possono dividere tra due fogli */
+  .capitoli, .striscia-fila{ flex-wrap:wrap !important; overflow:visible !important; margin-inline:0 !important; padding-inline:0 !important; }
+  .tappe, .unita{ display:block !important; }
+  .lab-griglia:not(.miniata){ display:block !important; } .lab-griglia:not(.miniata) > .lab-fig{ display:inline-block; vertical-align:top; width:32%; height:auto !important; margin:0 1% 13px 0; }   /* le schede dei materiali: tre per riga, mai tagliate */
+  .capitoli{ --l:76px !important; display:flex !important; gap:13px 0 !important; } .capitoli li{ flex:0 0 25% !important; } .capitoli li:nth-child(n)::before{ display:none !important; } .cap-t b{ font-size:15px !important; }
+  .striscia{ margin-top:34px; } .striscia .tela{ flex:0 0 auto; width:calc(var(--r)*150px); min-width:96px; max-width:300px; }
+  .prove{ display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:13px !important; margin:0 !important; padding:0 !important; overflow:visible !important; } .prova b{ font-size:18px; }
+
+  /* la home: il titolo e il programma, senza la cappella */
+  .nave, .tel-nave{ height:auto !important; min-height:0 !important; margin:0 !important; padding:0 !important; background:none !important; overflow:visible !important; } .tel{ margin:0 !important; }
+  .nave-dentro{ height:auto !important; padding:0 !important; } .nave-testo{ max-width:none; margin:13px 0; } .nave h1, .tel h1{ font-size:42px; } .tel-testo{ padding:0 !important; } .tel-elenco{ margin:0; } .tel-elenco::before{ display:none; }
+  .lab-grad-text{ background:none !important; color:var(--lab-viola) !important; -webkit-text-fill-color:currentColor !important; }
+  .lab-footer{ padding:13px 0 0 !important; gap:3px !important; break-inside:avoid; page-break-inside:avoid; } .lab-footer a, .lab-footer .lab-mio{ display:none !important; }
+  .lab-lapide{ padding:0 !important; border:0 !important; font-size:10px !important; letter-spacing:.12em !important; } .lab-lapide > span{ display:inline !important; } .lab-lapide > span + span::before{ content:"  "; white-space:pre; }   /* la dedica su una riga, così non serve un foglio in più */
+}

@@ -36,15 +36,20 @@ export function useLuccica() {
 
 export const Tralcio = () => <img className="tralcio" src={urlSmalto("tralcio")} alt="" aria-hidden="true" width="1280" height="120" loading="lazy" decoding="async" />;
 
+/* la prima lettera nel suo quadro di smalto. Finché la figura non arriva, e se non arriva, al suo posto si legge la lettera scritta */
+export function Iniziale({ file, lettera, n }) {
+  const [c, setC] = useState(false);
+  return <span className={"iniziale" + (c ? "" : " iniziale--attesa")} style={{ backgroundImage: `url("${urlSmalto("quadro-" + n)}")` }}><b>{lettera}</b><img src={urlSmalto("iniziale-" + file)} alt="" decoding="async" onLoad={() => setC(true)} /></span>;
+}
+
 /* l'apertura del fascicolo, con la prima lettera miniata. Chi ascolta la sente intera */
 export function Apertura({ testo, n }) {
-  const [no, setNo] = useState(false);
   const i = iniziale(testo);
-  if (!i || no) return <p className="apertura">{testo}</p>;
+  if (!i) return <p className="apertura">{testo}</p>;
   return (
     <p className="apertura">
       <span className="lab-sr">{testo}</span>
-      <span aria-hidden="true"><span className="iniziale" style={{ backgroundImage: `url("${urlSmalto("quadro-" + n)}")` }}><img src={urlSmalto("iniziale-" + i.file)} alt="" decoding="async" onError={() => setNo(true)} /></span>{i.resto}</span>
+      <span aria-hidden="true"><Iniziale key={i.file} file={i.file} lettera={testo.slice(0, testo.length - i.resto.length).trim()} n={n} />{i.resto}</span>
     </p>
   );
 }

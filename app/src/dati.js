@@ -155,6 +155,15 @@ const byOrdineUda = (a, b) => ordineDi(a, 1) - ordineDi(b, 1) || (a._i || 0) - (
 /* quante unità si dicono: l'Accoglienza apre l'anno ma non è una delle unità numerate */
 export const quanteUnita = (l) => l.filter((x) => !/^accoglienza/i.test(x.titolo || x.t)).length;
 
+/* Ogni pagina visitata ha il suo numero nella cronologia del browser: così si sa se si sta tornando indietro,
+   e la pagina ritrova l'altezza e le scelte che aveva quando la si è lasciata. */
+export const passo = () => (history.state && history.state.passo) || 0;
+let ultimoPasso = 0;
+export const segnaPasso = () => { ultimoPasso = Math.max(Date.now(), ultimoPasso + 1); try { history.replaceState({ ...(history.state || {}), passo: ultimoPasso }, ""); } catch (e) { /* niente */ } };
+const lasciate = {};
+export const ricorda = (cosa, v) => { const p = passo(); if (p) (lasciate[p] = lasciate[p] || {})[cosa] = v; };
+export const ricordato = (cosa) => (lasciate[passo()] || {})[cosa];
+
 /* indirizzi delle pagine */
 export const slug = (s) => encodeURIComponent(String(s || "").trim());
 export const hrefUda = (n, uda) => `#anno/${n}/uda/${slug(uda)}`;
@@ -169,25 +178,30 @@ const ALIAS_UDA = {
   "4|uda 1 - riformare una chiesa, cambiare una cultura": "Riformare una Chiesa, cambiare una cultura",
   "5|accoglienza 5": "Accoglienza",
   "5|le due vie di lemaitre": "Le due vie di Lemaître",
+  "3|i luoghi che cambiano la vita - regola di san benedetto": "Una regola per ricostruire: i monaci e l'Europa",
+  "5|prendersi cura fino alla fine": "Il male ha l'ultima parola?",
 };
 const ALIAS_LEZ = {
   "1|credo, non credo, non sò": "Credo, non credo, non so",
   "4|lezione 1  riformare una chiesa cambiare una cultura indulgenze": "Riformare una Chiesa: le indulgenze",
   "5|la visione cosmologica di lemaitre": "La visione cosmologica di Lemaître",
+  "5|giobbe, dove comincia il mio limite": "Giobbe: perché soffre chi non ha colpa?",
 };
-export function risolviUda(D, n, titolo) {
-  const t = normT(titolo);
-  if (!t) return titolo;
-  const u = D.UDA.find((x) => String(x.anno) === String(n) && normT(x.titolo) === t);
-  if (u) return u.titolo;   /* anche solo spazi o maiuscole diverse: si usa il titolo com'è nel pannello */
-  return ALIAS_UDA[String(n) + "|" + t] || titolo;
-}
-export function risolviLezione(D, n, uda, titolo) {
-  const t = normT(titolo);
-  if (!t) return titolo;
-  const l = D.LEZ.find((x) => String(x.anno) === String(n) && normT(x.uda) === normT(uda) && normT(x.titolo) === t);
-  if (l) return l.titolo;
-  return ALIAS_LEZ[String(n) + "|" + t] || titolo;
+/* L'essenza di un titolo: senza accenti, spazi, punteggiatura e numero davanti («Lez 3 …», «UDA 4 …»). I titoli si
+   ritoccano (un punto interrogativo in più, una virgola che diventa due punti) e le lezioni cambiano unità:
+   i collegamenti già dati alle classi devono continuare ad aprire la stessa lezione. */
+const essenza = (s) => normT(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim().replace(/^(?:uda|lez|lezione) \d+ /, "").replace(/ /g, "");
+const nuovoTitolo = (alias, n, t) => { const k = Object.keys(alias).find((x) => x[0] === String(n) && x[1] === "|" && essenza(x.slice(2)) === essenza(t)); return k ? alias[k] : ""; };
+export function risolviIndirizzo(D, n, uda, lezione) {
+  const U = D.UDA.filter((x) => String(x.anno) === String(n)), L = D.LEZ.filter((x) => String(x.anno) === String(n));
+  const tra = (lista, t) => (essenza(t) ? lista.find((x) => normT(x.titolo) === normT(t)) || lista.find((x) => essenza(x.titolo) === essenza(t)) : null);
+  const u = tra(U, uda) || tra(U, nuovoTitolo(ALIAS_UDA, n, uda)), nomeU = u ? u.titolo : uda;   /* anche solo spazi o maiuscole diverse: si usa il titolo com'è nel pannello */
+  if (!lezione) return [nomeU, ""];
+  const qui = L.filter((x) => normT(x.uda) === normT(nomeU)), nuovo = nuovoTitolo(ALIAS_LEZ, n, lezione);
+  let l = tra(qui, lezione) || tra(qui, nuovo);
+  /* passata in un'altra unità: la si cerca nell'anno, e si va solo se ce n'è una sola */
+  if (!l && !itemsInLezione(D, n, nomeU, lezione).length) { const e = [essenza(lezione), essenza(nuovo)].filter(Boolean), f = L.filter((x) => e.includes(essenza(x.titolo))); if (f.length === 1) l = f[0]; }
+  return l ? [(tra(U, l.uda) || { titolo: l.uda }).titolo, l.titolo] : [nomeU, lezione];
 }
 /* le orme salvate con i vecchi titoli restano valide */
 function migraChiave(k) {
@@ -471,7 +485,7 @@ export function segnaUltima(u) {
 export function segnaAnno(n) { if (!limAttivo() && statoPercorso.anno !== String(n)) salvaPercorso({ ...statoPercorso, anno: String(n) }); }
 
 export function dimenticaPercorso() {
-  try { localStorage.removeItem(CHIAVE_PERCORSO); } catch (e) { /* niente */ }
+  try { localStorage.removeItem(CHIAVE_PERCORSO); localStorage.removeItem("lettura_lab"); } catch (e) { /* niente */ }   /* anche la grandezza del testo scelta negli approfondimenti */
   statoPercorso = VUOTO;
   window.dispatchEvent(new Event("lab:percorso"));
 }

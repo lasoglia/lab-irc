@@ -14,7 +14,8 @@
 import * as esbuild from "esbuild";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 
 const qui = path.dirname(fileURLToPath(import.meta.url));
 const osserva = process.argv.includes("--watch");
@@ -31,7 +32,7 @@ const opzioni = {
   loader: { ".js": "jsx", ".jsx": "jsx" },
   /* i componenti del design system importano "react": lo risolviamo da qui */
   nodePaths: [path.join(qui, "node_modules")],
-  define: { "process.env.NODE_ENV": osserva ? '"development"' : '"production"' },
+  define: { "process.env.NODE_ENV": osserva ? '"development"' : '"production"', NUMERO_3D: '"prova"' },
   legalComments: "none",
   banner: { js: "/* Lab IRC — sito generato da app/ (non modificare a mano: vedi app/build.mjs) */" },
   logLevel: "info",
@@ -50,7 +51,13 @@ if (osserva) {
   for (const o of [opzioni, scene3d]) { const ctx = await esbuild.context(o); await ctx.watch(); }
   console.log("In ascolto delle modifiche…");
 } else {
-  await Promise.all([esbuild.build(opzioni), esbuild.build(scene3d)]);
+  /* ogni file si chiama con un numero che cambia solo quando cambia lui: GitHub Pages li lascia in memoria per dieci minuti e,
+     subito dopo una pubblicazione, un browser potrebbe mescolare il codice nuovo con lo stile vecchio */
+  const numero = (f) => createHash("sha256").update(readFileSync(f)).digest("hex").slice(0, 8);
+  await esbuild.build(scene3d);
+  await esbuild.build({ ...opzioni, define: { ...opzioni.define, NUMERO_3D: JSON.stringify(numero(scene3d.outfile)) } });
+  const pagina = path.join(qui, "../index.html"), h = readFileSync(pagina, "utf8");
+  writeFileSync(pagina, h.replace(/"assets\/(app\.(?:js|css))(?:\?v=[0-9a-f]+)?"/g, (_, f) => `"assets/${f}?v=${numero(path.join(qui, "../assets", f))}"`));
   /* Safari prima della 16.4 non conosce il «lookbehind» delle espressioni regolari: la pagina resterebbe bianca */
   for (const f of [opzioni.outfile, scene3d.outfile]) if (/\(\?<[=!]/.test(readFileSync(f, "utf8"))) throw new Error(path.basename(f) + ": c'è un lookbehind, su Safari vecchi il sito non parte");
 }

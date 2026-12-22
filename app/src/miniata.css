@@ -28,13 +28,13 @@ html[data-tema="chiaro"] .iniziale{ box-shadow:0 13px 26px -8px rgba(60,42,12,.5
 /* ---------- la lezione: testo in mezzo, materiali di lato ---------- */
 .miniata{ display:grid; grid-template-columns:minmax(0,1fr) 372px; gap:21px 55px; align-items:start; }
 .miniata > *{ grid-column:2; } .miniata > .miniata-testo{ grid-column:1; grid-row:1 / -1; padding-top:5px; } .miniata > :last-child:not(.miniata-testo){ position:sticky; top:89px; height:auto !important; }   /* il fascicolo accompagna i suoi capitoli */
-.in-classe{ position:relative; } .in-classe-smalto{ --l:96px; position:absolute; right:17px; top:17px; } .in-classe-smalto + div{ padding-right:104px; min-height:34px; } .in-classe-smalto + div + div{ padding-right:0; } .in-classe-smalto + div + div > :is(h2,h3){ padding-right:104px; min-height:46px; display:flex; align-items:center; }
-.miniata .lab-azione > :is(button,a){ display:flex !important; width:100%; min-height:46px; justify-content:center; font-size:15.5px !important; }
+.in-classe{ position:relative; } .in-classe-smalto{ --l:96px; position:absolute; right:17px; top:17px; } .in-classe-smalto + div{ padding-right:104px; min-height:34px; } .in-classe-smalto + div + div{ padding-right:0; } .in-classe-smalto + div + div > h2, .in-classe-smalto + div + div > h3{ padding-right:104px; min-height:46px; display:flex; align-items:center; }
+.miniata .lab-azione > button, .miniata .lab-azione > a{ display:flex !important; width:100%; min-height:46px; justify-content:center; font-size:15.5px !important; }
 .miniata .foglio{ aspect-ratio:16/8.4; }
 
 /* ---------- le opere in cornice d'oro ---------- */
 .striscia .tela img, .l-fig .tela img{ box-sizing:border-box; border:13px solid #b98a2c; border-image:var(--cornice) 34 / 13px / 0 round; border-radius:0 !important; background:#17121f; box-shadow:0 17px 34px -8px rgba(0,0,0,.6), 0 3px 8px rgba(0,0,0,.35); }
-html[data-tema="chiaro"] :is(.striscia,.l-fig) .tela img{ box-shadow:0 17px 30px -12px rgba(60,42,12,.55), 0 3px 8px rgba(60,42,12,.25); }
+html[data-tema="chiaro"] .striscia .tela img, html[data-tema="chiaro"] .l-fig .tela img{ box-shadow:0 17px 30px -12px rgba(60,42,12,.55), 0 3px 8px rgba(60,42,12,.25); }
 
 /* ---------- l'unità: ogni lezione ha il suo smalto sulla strada d'oro ---------- */
 .tappa-n--smalto{ --l:92px; width:92px; height:92px; border:0; background:none; box-shadow:none !important; } .tappa-n--smalto .smalto{ position:absolute; inset:0; }
@@ -60,7 +60,7 @@ html[data-tema="chiaro"] :is(.striscia,.l-fig) .tela img{ box-shadow:0 17px 30px
   .capitoli{ --l:104px; display:flex; gap:0; margin-inline:-21px; padding:4px 13px 13px; overflow-x:auto; overscroll-behavior-x:contain; -webkit-overflow-scrolling:touch; scroll-snap-type:x proximity; scroll-padding-left:13px; scrollbar-width:none; } .capitoli::-webkit-scrollbar{ display:none; }
   .capitoli li{ flex:0 0 142px; padding:0 8px; gap:11px; scroll-snap-align:start; } .capitoli li:nth-child(n):not(:last-child)::before{ display:block; }
   .cap-t b{ font-size:17.5px; }
-  .in-classe-smalto{ --l:84px; right:15px; top:15px; } .in-classe-smalto + div{ padding-right:90px; } .in-classe-smalto + div + div > :is(h2,h3){ padding-right:90px; min-height:0; }
+  .in-classe-smalto{ --l:84px; right:15px; top:15px; } .in-classe-smalto + div{ padding-right:90px; } .in-classe-smalto + div + div > h2, .in-classe-smalto + div + div > h3{ padding-right:90px; min-height:0; }
   .striscia .tela img{ border-width:10px; border-image-width:10px; } .striscia-fila{ justify-content:flex-start; } .striscia .miniata-h{ font-size:25px; } .striscia{ margin-top:42px; }
   .striscia-fila:has(> :only-child){ justify-content:center; }
 }
@@ -68,6 +68,10 @@ html[data-tema="chiaro"] :is(.striscia,.l-fig) .tela img{ box-shadow:0 17px 30px
 .iniziale b{ position:absolute; inset:0; color:transparent; font-size:16px; overflow:hidden; }
 .l-testo h2 .smalto{ --l:76px; } .l-testo h2:has(.smalto){ display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:0 19px; } .l-testo h2 .smalto{ grid-row:1 / span 2; } .l-testo h2 .smalto + span{ align-self:end; }
 .l-testo .l-intro--mini::first-letter{ float:none; padding:0; font:inherit; color:inherit; } .l-testo .l-intro--mini .iniziale b{ font-size:16px; }
+.l-testo .l-intro, .l-testo blockquote p, .l-testo .l-chiusa, .l-sotto{ font-variant-numeric:lining-nums; }   /* se no «1611» si legge «I6II» */
+/* finché la figura non arriva (o se non arriva) nel quadro si legge la lettera scritta; un attimo di ritardo, così con la rete buona non si vede lampeggiare */
+.iniziale--attesa{ background-color:#221a33; } .iniziale--attesa img{ opacity:0; }
+.apertura .iniziale--attesa b, .lettore:not(.lettore--facile) .iniziale--attesa b{ top:50%; bottom:auto; margin-top:-.62em; text-align:center; color:#f0cf86; font:600 3.2em/1.24 var(--lab-font-display); animation:labFade 233ms ease 377ms both; }
 .lettore--facile .iniziale{ float:none; display:inline; width:auto; height:auto; margin:0; background:none !important; box-shadow:none; } .lettore--facile .l-testo .l-intro--mini .iniziale b{ position:static; color:inherit; font:inherit; } .lettore--facile .iniziale img{ display:none; }
 @media (max-width:720px){ .l-testo h2 .smalto{ --l:60px; } .l-testo h2:has(.smalto){ gap:0 13px; } }
 @media (min-width:560px) and (max-width:820px){ .miniata .foglio{ aspect-ratio:16/5.5; } .capitoli li{ flex-basis:158px; } }
@@ -77,3 +81,13 @@ html[data-tema="chiaro"] :is(.striscia,.l-fig) .tela img{ box-shadow:0 17px 30px
   html:not([data-lim]) .lab-bar{ padding-right:148px !important; }
 }
 @media (prefers-reduced-motion:reduce){ .smalto, .smalto::after{ animation:none !important; transition:none !important; } }
+/* schermo strettissimo, o pagina ingrandita dalle impostazioni del telefono (su 360 px, al 150%, ne restano 240):
+   immagini più piccole, così le parole non si spezzano e niente esce dallo schermo */
+@media (max-width:300px){
+  .lab-bar{ padding:0 13px !important; } .lab-bar nav a{ padding-inline:3px !important; font-size:13px !important; } .lab-bar .lab-search{ padding-inline:10px !important; gap:5px !important; }
+  .tel-anni button{ min-height:0 !important; }
+  .u-card, .tappa-card{ grid-template-columns:78px minmax(0,1fr); gap:0 12px; } .u-img, .tappa-img{ width:78px; height:66px; border-radius:11px; } .tappa-img--smalto{ --l:66px; } .tappa-gemma{ --l:36px; left:50px; top:48px; }
+  .u-testo h3, .tappa h3{ font-size:19px; } .tappa-n{ top:15px; left:3px; width:26px; height:26px; font-size:12px; } .u-card .lab-tag, .tappa .lab-tag{ letter-spacing:.03em; }
+  .in-classe-smalto{ --l:58px; } .in-classe-smalto + div{ padding-right:58px; } .in-classe-smalto + div + div > h2, .in-classe-smalto + div + div > h3{ padding-right:0; }
+  .l-titolo h1{ font-size:31px; } .l-testo h2{ font-size:26px; } .l-testo h2 .smalto{ --l:46px; }
+}

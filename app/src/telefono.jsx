@@ -114,7 +114,7 @@ export function CasaTelefono({ D, P, orme, riprendi, festa }) {
           {riprendi && <div className="tel-riprendi"><Button href={riprendi.href}>{riprendi.etichetta}</Button><p>{riprendi.didascalia}</p></div>}
         </div>
       </section>
-      <div className={"tel-anni" + (barra ? " tel-anni--barra" : "")} role="tablist" {...(riprendi ? { "aria-label": "Scegli l'anno" } : { "aria-labelledby": "tel-invito" })} ref={linguette} onKeyDown={tasti}>
+      <div className={"tel-anni" + (barra ? " tel-anni--barra" : "") + (dentro ? " tel-anni--via" : "")} role="tablist" {...(riprendi ? { "aria-label": "Scegli l'anno" } : { "aria-labelledby": "tel-invito" })} ref={linguette} onKeyDown={tasti}>
         {!riprendi && <span className="tel-invito" id="tel-invito" role="presentation">Scegli il tuo anno</span>}
         {anni.map((a) => <button key={a.n} type="button" role="tab" id={"tel-t" + a.n} data-n={a.n} aria-selected={a.n === n} aria-controls="tel-elenco" aria-label={a.nome} tabIndex={a.n === n ? 0 : -1} className={acceso !== a.n ? "" : giro && !premuto ? "passa" : "su"} style={{ "--c": `var(--lab-anno-${a.n})` }} onPointerDown={() => setPremuto(a.n)} onPointerUp={() => setPremuto(0)} onPointerCancel={() => setPremuto(0)} onPointerLeave={() => setPremuto(0)} onClick={() => vai(a.n)}>{a.rom}</button>)}
       </div>

@@ -156,7 +156,7 @@ export function MuseoPage() {
 }
 
 let _scena = null;
-export const scena3d = () => _scena || (_scena = import(/* webpackIgnore: true */ resolvePath("assets/scena3d.js")).catch((e) => { _scena = null; throw e; }));
+export const scena3d = () => _scena || (_scena = import(/* webpackIgnore: true */ resolvePath("assets/scena3d.js") + "?v=" + NUMERO_3D).catch((e) => { _scena = null; throw e; }));
 function Galleria({ lista, annuncia, arrivo }) {
   const el = useRef(null), m = useRef(null);
   const [stato, setStato] = useState("carico");
