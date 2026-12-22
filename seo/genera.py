@@ -264,10 +264,12 @@ def testo_lezione(l: dict) -> str:
 
 def fallback(l: dict, uda_desc: str) -> dict:
     classe = NOMI_ANNO.get(str(l.get("anno")), "")
-    titolo = f"{l['titolo']} – Religione Cattolica, classe {classe}"
+    # il titolo per Google sta in 70 caratteri senza tagliare parole: si accorcia la coda, non la lezione
+    code = [f" – Religione Cattolica, classe {classe}", f" – Religione, classe {classe}", " – Religione Cattolica", " – Religione", ""]
+    titolo = l["titolo"] + next((c for c in code if len(l["titolo"] + c) <= 70), "")
     desc = (f"Lezione di Religione Cattolica per la classe {classe} della secondaria di secondo "
             f"grado, nell'unità «{l.get('uda','')}». {uda_desc}").strip()
-    return {"titolo_seo": titolo[:70], "meta_description": desc[:155].rsplit(" ", 1)[0] + "…"
+    return {"titolo_seo": titolo, "meta_description": desc[:155].rsplit(" ", 1)[0] + "…"
             if len(desc) > 155 else desc, "sintesi": uda_desc, "argomenti": [], "parole_chiave": [],
             "origine": "automatica"}
 
