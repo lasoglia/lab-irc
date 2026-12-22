@@ -152,6 +152,9 @@ function ordineDi(x, pos) {
 const byOrdineLezione = (a, b) => ordineDi(a, 2) - ordineDi(b, 2) || (a._i || 0) - (b._i || 0);
 const byOrdineUda = (a, b) => ordineDi(a, 1) - ordineDi(b, 1) || (a._i || 0) - (b._i || 0);
 
+/* quante unità si dicono: l'Accoglienza apre l'anno ma non è una delle unità numerate */
+export const quanteUnita = (l) => l.filter((x) => !/^accoglienza/i.test(x.titolo || x.t)).length;
+
 /* indirizzi delle pagine */
 export const slug = (s) => encodeURIComponent(String(s || "").trim());
 export const hrefUda = (n, uda) => `#anno/${n}/uda/${slug(uda)}`;
@@ -417,7 +420,7 @@ function leggiPercorso() {
           ultima = { ...ultima, uda, lezione: lez || "", titolo: l || u || ultima.titolo, hash: lez ? hrefLezione(ultima.anno, uda, lez) : hrefUda(ultima.anno, uda) };
         }
       }
-      return { v: 1, aperti, ultima };
+      return { v: 1, aperti, ultima, anno: /^[1-5]$/.test(x.anno) ? String(x.anno) : "" };
     }
   } catch (e) { /* storage bloccato o dati rovinati: si riparte vuoti */ }
   return VUOTO;
@@ -463,6 +466,9 @@ export function segnaUltima(u) {
   if (statoPercorso.ultima && statoPercorso.ultima.hash === u.hash) return;
   salvaPercorso({ ...statoPercorso, ultima: { hash: u.hash, anno: String(u.anno), uda: u.uda || "", lezione: u.lezione || "", titolo: u.titolo || "" } });
 }
+
+/* l'anno scelto nella home: chi torna lo ritrova acceso */
+export function segnaAnno(n) { if (!limAttivo() && statoPercorso.anno !== String(n)) salvaPercorso({ ...statoPercorso, anno: String(n) }); }
 
 export function dimenticaPercorso() {
   try { localStorage.removeItem(CHIAVE_PERCORSO); } catch (e) { /* niente */ }

@@ -14,6 +14,7 @@
 import * as esbuild from "esbuild";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import { readFileSync } from "node:fs";
 
 const qui = path.dirname(fileURLToPath(import.meta.url));
 const osserva = process.argv.includes("--watch");
@@ -23,8 +24,8 @@ const opzioni = {
   bundle: true,
   minify: !osserva,
   sourcemap: false,
-  format: "iife",
-  target: ["es2019", "chrome80", "firefox78", "safari13"],
+  format: "esm",   /* index.html lo carica come modulo; serve per import() */
+  target: ["es2020", "chrome80", "firefox78", "safari13.1"],
   outfile: path.join(qui, "../assets/app.js"),
   jsx: "transform",
   loader: { ".js": "jsx", ".jsx": "jsx" },
@@ -36,10 +37,20 @@ const opzioni = {
   logLevel: "info",
 };
 
+/* le scene 3D (three.js) stanno in un file a parte: si scaricano solo quando servono */
+const scene3d = {
+  ...opzioni,
+  entryPoints: [path.join(qui, "src/scena3d.js")],
+  outfile: path.join(qui, "../assets/scena3d.js"),
+  format: "esm",
+  target: ["es2020", "chrome87", "firefox78", "safari14"],
+};
+
 if (osserva) {
-  const ctx = await esbuild.context(opzioni);
-  await ctx.watch();
+  for (const o of [opzioni, scene3d]) { const ctx = await esbuild.context(o); await ctx.watch(); }
   console.log("In ascolto delle modifiche…");
 } else {
-  await esbuild.build(opzioni);
+  await Promise.all([esbuild.build(opzioni), esbuild.build(scene3d)]);
+  /* Safari prima della 16.4 non conosce il «lookbehind» delle espressioni regolari: la pagina resterebbe bianca */
+  for (const f of [opzioni.outfile, scene3d.outfile]) if (/\(\?<[=!]/.test(readFileSync(f, "utf8"))) throw new Error(path.basename(f) + ": c'è un lookbehind, su Safari vecchi il sito non parte");
 }

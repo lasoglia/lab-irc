@@ -195,6 +195,7 @@ html[data-lim] .lab-anteprima{ display:none; }
    sul telefono un solo "‹ su", grande ---------- */
 .lab-briciole a, .lab-su{ color:var(--lab-ink-soft); text-decoration:underline; text-decoration-color:transparent; text-underline-offset:3px; transition:color 233ms, text-decoration-color 233ms; }
 .lab-briciole a:hover, .lab-su:hover{ color:var(--lab-oro); text-decoration-color:var(--lab-oro); }
+.lab-briciole-full a{ display:inline-flex; align-items:center; }
 .lab-su{ display:none; align-items:center; gap:5px; min-height:44px; max-width:100%; font-size:15px; font-weight:600; }
 
 /* ---------- visore: soglia d'entrata e d'uscita ---------- */
@@ -246,7 +247,7 @@ html[data-lim]:not([data-tema="chiaro"]) .lab-pagina-hero--anno{ background:line
   .lab-anni a > p{ padding-right:55px; }   /* il testo non passa sotto la mascotte */
   .lab-shead{ grid-template-columns:1fr !important; gap:8px !important; margin:34px 0 13px !important; }
   .lab-tools{ grid-template-columns:1fr !important; }
-  .lab-about{ grid-template-columns:1fr !important; gap:21px !important; padding:34px 21px !important; }
+  .lab-about{ grid-template-columns:1fr !important; gap:21px !important; padding:34px 21px !important; margin-top:55px !important; }
 
   /* ritmo di un passo di Fibonacci più stretto: il primo «Apri» sopra la piega */
   .lab-briciole{ margin-top:13px !important; }

@@ -17,8 +17,9 @@
    - modalità LIM per la lavagna di classe (pulsante LIM, tasto L, ?lim=1).
    Le "orme" dello studente restano SOLO nel suo browser (vedi dati.js).
    ===================================================================== */
-import React, { useState, useEffect, useRef, useMemo, useSyncExternalStore } from "react";
+import React, { useState, useEffect, useLayoutEffect, useRef, useMemo, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
+import { flushSync } from "react-dom";
 
 import { YearCard } from "../../design-system/components/core/YearCard.jsx";
 import { Button } from "../../design-system/components/core/Button.jsx";
@@ -30,9 +31,9 @@ import { AmdgEgg } from "../../design-system/components/brand/AmdgEgg.jsx";
 import { Amdg } from "../../design-system/components/brand/Amdg.jsx";
 
 import {
-  ANNI, annoMeta, colore, caricaDati, descAnno, itemsAnno, udaForYear, itemsInUda,
+  ANNI, quanteUnita, annoMeta, colore, caricaDati, descAnno, itemsAnno, udaForYear, itemsInUda,
   lezioniForUda, itemsInLezione, trovaUda, trovaLezione, normT, resolvePath, ytId,
-  azione, varianteBadge, percorso, iscriviPercorso, chiaveItem, segnaAperto, segnaUltima,
+  azione, varianteBadge, percorso, iscriviPercorso, chiaveItem, segnaAperto, segnaUltima, segnaAnno,
   dimenticaPercorso, contaAperti, vicini, slug, hrefUda, hrefLezione, ordinaPercorso, cerca,
   titoloPulito, titoloMateriale, breve, ruolo, risolviUda, risolviLezione,
   verificheAnno, verificheUda, azioneVerifica, archivioVerifiche, hrefVerificheAnno, giocabile,
@@ -40,7 +41,18 @@ import {
 } from "./dati.js";
 import { statoLucchetto, provaPassword } from "./lucchetto.js";
 
+import { MUSEO, caricaImmagini, urlOpera, copertinaLezione, immagineUnita, scheda, approfondimento, lezioniDiProva, inquadra, cappella, opere, smaltoUnita, smaltoLezione } from "./immagini.js";
+import { Smalto, Apertura, Capitoli, Tralcio } from "./miniata.jsx";
+import { Nave, Programma, DomandaDiOggi, InvitoMuseo, useMedia, useProgramma } from "./nave.jsx";
+import { CasaTelefono } from "./telefono.jsx";
+import { Visione, Striscia, MuseoPage } from "./opere.jsx";
+import { ArteVetrata, ArteRosone, ArteOggetto, ArteLezione, UnitaCard, LezioneRiga, Accesa } from "./arte.jsx";
+import { Lettore, hrefLeggi } from "./lettore.jsx";
+
 import "./app.css";
+import "./luce.css";
+import "./telefono.css";
+import "./miniata.css";
 
 const EASE = "cubic-bezier(.16,1,.3,1)";
 const ROMAN = { 1: "I", 2: "II", 3: "III", 4: "IV", 5: "V" };
@@ -59,10 +71,12 @@ function conTransizione(run) {
   else run();
 }
 
-/* scorrimento immediato (anche se il CSS chiede "smooth") */
+/* scorrimento immediato (anche se il CSS chiede "smooth"): lo stile va riletto subito,
+   se no Chrome scorre ancora piano e la pagina nuova si apre a metà */
 function vaiA(y) {
   const h = document.documentElement;
   h.style.scrollBehavior = "auto";
+  void getComputedStyle(h).scrollBehavior;
   window.scrollTo(0, y);
   requestAnimationFrame(() => { h.style.scrollBehavior = ""; });
 }
@@ -94,11 +108,11 @@ const useLim = () => useSyncExternalStore(iscriviLim, leggiLim);
 initLim();
 
 /* le orme dello studente, come le vede la pagina (vuote in LIM) */
-const NESSUNA_ORMA = { set: new Set(), ultima: null, vuoto: true };
+const NESSUNA_ORMA = { set: new Set(), ultima: null, anno: "", vuoto: true };
 function usePercorsoVisibile() {
   const st = useSyncExternalStore(iscriviPercorso, percorso);
   const lim = useLim();
-  return useMemo(() => (lim ? NESSUNA_ORMA : { set: new Set(st.aperti), ultima: st.ultima, vuoto: !st.aperti.length && !st.ultima }), [st, lim]);
+  return useMemo(() => (lim ? NESSUNA_ORMA : { set: new Set(st.aperti), ultima: st.ultima, anno: st.anno || "", vuoto: !st.aperti.length && !st.ultima && !st.anno }), [st, lim]);
 }
 
 /* ---------- aiuti di movimento (dal modello) ---------- */
@@ -112,7 +126,7 @@ function Reveal({ children, delay = 0, style, className, griglia }) {
     if (el && el.getBoundingClientRect().top < innerHeight * 0.92) { setOn(true); return; }
     let io, check;
     if ("IntersectionObserver" in window && el) {
-      io = new IntersectionObserver(([e]) => { if (e.isIntersecting) setOn(true); }, { threshold: 0.12 });
+      io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) setOn(true); }, { threshold: 0.12 });
       io.observe(el);
     } else {
       check = () => { const x = ref.current; if (x && x.getBoundingClientRect().top < innerHeight * 0.92) setOn(true); };
@@ -135,25 +149,10 @@ const usePrimaVista = () => React.useContext(PrimaVista);
 /* "backwards": finita l'entrata l'elemento torna ai suoi stili (niente filtro residuo da comporre) */
 const entrata = (prima, ms = 0) => (prima ? `labRise 987ms ${EASE} ${ms}ms backwards` : `labSu 610ms ${EASE} ${Math.round(ms * 0.618)}ms backwards`);
 
-function CursorHalo() {
-  const ref = useRef(null);
-  useEffect(() => {
-    if (movimentoRidotto() || !conMouse()) return;
-    let x = innerWidth / 2, y = innerHeight / 3, tx = x, ty = y, raf;
-    const mv = (e) => { tx = e.clientX; ty = e.clientY; if (ref.current) ref.current.style.opacity = 1; };
-    const loop = () => { x += (tx - x) * 0.1618; y += (ty - y) * 0.1618; if (ref.current) ref.current.style.transform = `translate(${x - 233}px,${y - 233}px)`; raf = requestAnimationFrame(loop); };
-    loop();
-    addEventListener("mousemove", mv);
-    return () => { cancelAnimationFrame(raf); removeEventListener("mousemove", mv); };
-  }, []);
-  if (!conMouse()) return null; /* sul telefono non serve (e non deve allargare la pagina) */
-  return <div ref={ref} className="lab-alone" data-halo="" aria-hidden="true" style={{ position: "fixed", left: 0, top: 0, width: 466, height: 466, borderRadius: "50%", pointerEvents: "none", zIndex: 0, opacity: 0, transition: "opacity 610ms", background: "radial-gradient(circle, rgba(139,92,246,.10), rgba(227,194,122,.04) 38.2%, transparent 61.8%)" }} />;
-}
-
 /* ---------- piccoli pezzi ---------- */
 function Eyebrow({ children, color = "var(--lab-oro-text)" }) {
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 13, whiteSpace: "nowrap", fontFamily: "var(--lab-font-inscription)", fontSize: 13, letterSpacing: ".18em", textTransform: "uppercase", fontWeight: 600, color, marginBottom: 13, minWidth: 0 }}>
+    <div className="lab-eb" style={{ display: "flex", alignItems: "center", gap: 13, whiteSpace: "nowrap", fontFamily: "var(--lab-font-inscription)", fontSize: 13, letterSpacing: ".18em", textTransform: "uppercase", fontWeight: 600, color, marginBottom: 13, minWidth: 0 }}>
       <span style={{ width: 34, height: 1, background: "currentColor", opacity: 0.7, flexShrink: 0 }} />
       <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{children}</span>
     </div>
@@ -212,77 +211,24 @@ function Search({ value, onChange }) {
 }
 
 function Header({ titolo, onHome, q, setQ, anno, rotta, conStrumenti, conVideo }) {
+  /* sopra la cappella la testata è trasparente; appena si scorre torna di vetro */
+  const [alta, setAlta] = useState(true);
+  useEffect(() => { const f = () => setAlta(scrollY < 55); f(); addEventListener("scroll", f, { passive: true }); return () => removeEventListener("scroll", f); }, []);
   return (
-    <header style={{ position: "sticky", top: 0, zIndex: 40, background: "color-mix(in srgb, var(--lab-bg) 80%, transparent)", backdropFilter: "saturate(160%) blur(13px)", WebkitBackdropFilter: "saturate(160%) blur(13px)", borderBottom: "1px solid var(--lab-line-soft)" }}>
+    <header className={"lab-testata" + (MUSEO ? " lab-testata--museo" : "") + (rotta === "home" ? " lab-testata--nave" : "") + (alta ? " lab-testata--alta" : "")} style={{ position: "sticky", top: 0, zIndex: 40, background: "color-mix(in srgb, var(--lab-bg) 80%, transparent)", backdropFilter: "saturate(160%) blur(13px)", WebkitBackdropFilter: "saturate(160%) blur(13px)", borderBottom: "1px solid var(--lab-line-soft)" }}>
       <div className="lab-bar" style={{ maxWidth: 1140, margin: "0 auto", padding: "0 21px", display: "flex", alignItems: "center", gap: 13, height: 68 }}>
         <Logo titolo={titolo} onHome={onHome} />
         <Search value={q} onChange={setQ} />
         <nav aria-label="Sezioni" style={{ display: "flex", gap: 5 }}>
           {conStrumenti && <NavLink href="#strumenti" className="lab-nav-opt" attivo={rotta === "strumenti"}>Strumenti</NavLink>}
           {conVideo && <NavLink href="#video" className="lab-nav-opt" attivo={rotta === "video"}>Video</NavLink>}
+          {MUSEO && <NavLink href="#museo" className="lab-nav-museo" attivo={rotta === "museo"}>Museo</NavLink>}
           <NavLink href="#verifiche" attivo={rotta === "verifiche"}>Verifiche</NavLink>
         </nav>
       </div>
       {/* continuità: il filo del colore dell'anno resta sotto la testata */}
       {anno && <span aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, bottom: -1, height: 2, background: `var(--lab-anno-${anno})`, transition: "background 377ms ease" }} />}
     </header>
-  );
-}
-
-/* ---------- rosone (vetrata) ---------- */
-const PETAL = "M0 -40 C15 -52 15 -80 0 -93 C-15 -80 -15 -52 0 -40 Z";
-const CROSS = "M-2 -12 H2 V-5 H8 V-1 H2 V12 H-2 V-1 H-8 V-5 H-2 Z";
-
-function Rosone({ anni, onYear }) {
-  const ref = useRef(null);
-  const [c, setC] = useState({ a: -90, p: 0.35, tx: 0, ty: 0 });
-  const [hi, setHi] = useState(null);
-  const [ch, setCh] = useState(false);
-  useEffect(() => {
-    if (!conMouse()) return;
-    const mv = (e) => {
-      const el = ref.current; if (!el) return;
-      const r = el.getBoundingClientRect(), x = e.clientX - (r.left + r.width / 2), y = e.clientY - (r.top + r.height / 2);
-      setC({ a: (Math.atan2(y, x) * 180) / Math.PI, p: Math.max(0.3, 1 - Math.hypot(x, y) / (r.width * 1.618)), tx: Math.max(-1, Math.min(1, x / r.width)), ty: Math.max(-1, Math.min(1, y / r.height)) });
-    };
-    addEventListener("mousemove", mv);
-    return () => removeEventListener("mousemove", mv);
-  }, []);
-  const lit = (ang) => { const d = Math.abs((((c.a - ang) % 360) + 540) % 360 - 180); return Math.pow((Math.cos((d * Math.PI) / 180) + 1) / 2, 3) * c.p; };
-  const rad = (d) => (d * Math.PI) / 180;
-  const items = Array.from({ length: 10 }, (_, i) => { const y = (i % 5) + 1, ang = -90 + i * 36, l = lit(ang); return { i, y, ang, l, op: hi === y ? 1 : 0.22 + 0.78 * l }; });
-  const info = hi ? anni.find((x) => x.year === hi) : null;
-  return (
-    <div style={{ position: "relative", maxWidth: 440, margin: "0 auto" }}>
-      <div aria-hidden="true" className="lab-rosone-luce" style={{ position: "absolute", inset: "-21%", borderRadius: "50%", pointerEvents: "none", background: `conic-gradient(from ${c.a + 90 - 13}deg, rgba(227,194,122,0) 0deg, rgba(227,194,122,${(0.26 * c.p).toFixed(3)}) 13deg, rgba(227,194,122,0) 26deg, rgba(227,194,122,0) 360deg)`, WebkitMaskImage: "radial-gradient(circle, #000 21%, transparent 70%)", maskImage: "radial-gradient(circle, #000 21%, transparent 70%)" }} />
-      <div ref={ref} style={{ position: "relative", transform: `perspective(987px) rotateX(${(-c.ty * 8).toFixed(2)}deg) rotateY(${(c.tx * 8).toFixed(2)}deg)`, transition: `transform 610ms ${EASE}`, animation: `labRise 1597ms ${EASE} 233ms both` }}>
-        <svg viewBox="-100 -100 200 200" role="img" aria-label="Rosone: scegli l'anno" style={{ width: "100%", display: "block", overflow: "visible" }} onMouseLeave={() => setHi(null)}>
-          <circle r="98" style={{ fill: "var(--lab-bg-2)", stroke: "var(--lab-oro)", strokeWidth: 1.5, strokeOpacity: 0.85 }} />
-          <circle r="94" style={{ fill: "none", stroke: "var(--lab-oro)", strokeWidth: 0.6, strokeOpacity: 0.45 }} />
-          {items.map((p) => (
-            <g key={p.i} transform={`rotate(${p.i * 36})`} onMouseEnter={() => setHi(p.y)} onClick={() => onYear(p.y)} style={{ cursor: "pointer" }}>
-              <title>{"Anno " + ROMAN[p.y]}</title>
-              <path d={PETAL} style={{ fill: `var(--lab-anno-${p.y})`, fillOpacity: p.op, stroke: "var(--lab-bg)", strokeWidth: 2.5, transition: "fill-opacity 377ms ease" }} />
-              <circle cy="-67" r="5.5" style={{ fill: "none", stroke: "var(--lab-bg)", strokeWidth: 1.6, strokeOpacity: 0.8 }} />
-              <path d="M0 -46 V-58 M0 -76 V-86" style={{ stroke: "var(--lab-bg)", strokeWidth: 1.4, strokeOpacity: 0.7 }} />
-            </g>
-          ))}
-          {items.map((p) => <circle key={"o" + p.i} cx={86 * Math.cos(rad(p.ang + 18))} cy={86 * Math.sin(rad(p.ang + 18))} r="5" style={{ fill: "var(--lab-oro)", fillOpacity: 0.35 + 0.6 * lit(p.ang + 18), transition: "fill-opacity 377ms" }} />)}
-          <circle r="37" style={{ fill: "none", stroke: "var(--lab-oro)", strokeWidth: 1, strokeOpacity: 0.8 }} />
-          {items.map((p) => <circle key={"r" + p.i} cx={28 * Math.cos(rad(p.ang + 18))} cy={28 * Math.sin(rad(p.ang + 18))} r="7.5" style={{ fill: `var(--lab-anno-${((p.i + 2) % 5) + 1})`, fillOpacity: 0.3 + 0.6 * lit(p.ang + 18), stroke: "var(--lab-bg)", strokeWidth: 2, transition: "fill-opacity 377ms" }} />)}
-          <g onMouseEnter={() => setCh(true)} onMouseLeave={() => setCh(false)} onClick={() => window.dispatchEvent(new Event("lab:amdg"))}
-            style={{ cursor: "pointer", transform: `scale(${ch ? 1.13 : 1})`, transition: `transform 610ms ${EASE}`, filter: ch ? "drop-shadow(0 0 8px rgba(227,194,122,.8))" : "none" }}>
-            <circle r="19" style={{ fill: "var(--lab-surface)", stroke: "var(--lab-oro)", strokeWidth: 1.2 }} />
-            <path d={CROSS} style={{ fill: "var(--lab-oro)" }} />
-          </g>
-        </svg>
-      </div>
-      <div style={{ textAlign: "center", marginTop: 21, minHeight: 55, fontFamily: "var(--lab-font-inscription)", fontWeight: 600, fontSize: 12.5, letterSpacing: ".18em", textTransform: "uppercase", color: info ? `var(--lab-anno-${info.year})` : "var(--lab-muted)", transition: "color 377ms" }}>
-        {info ? (
-          <>Anno {ROMAN[info.year]} · {info.nome}<div style={{ fontFamily: "var(--lab-font-body)", fontWeight: 500, textTransform: "none", letterSpacing: 0, fontSize: 13.5, color: "var(--lab-muted)", marginTop: 5 }}>{info.desc}</div></>
-        ) : conMouse() ? "Passa il cursore sulle vetrate" : "Tocca una vetrata"}
-      </div>
-    </div>
   );
 }
 
@@ -293,49 +239,6 @@ function festaOggi(festa) {
   if (!m) return false;
   const oggi = new Date();
   return oggi.getDate() === +m[1] && oggi.getMonth() + 1 === +m[2];
-}
-
-/* ---------- home ---------- */
-function Hero({ site, anni, onStart, onYear, riprendi }) {
-  const parole = String(site.sottotitolo || "Il laboratorio di Religione").trim().split(/\s+/);
-  const ultima = parole.pop();
-  const prima = usePrimaVista();
-  const patrono = String(site.patrono || "").trim();
-  const festa = patrono && festaOggi(site.patrono_festa);
-  return (
-    <section className="lab-hero" style={{ maxWidth: 1140, margin: "0 auto", padding: "89px 21px 34px", display: "flex", flexWrap: "wrap", alignItems: "center", gap: 55 }}>
-      <div style={{ flex: "1.618 1 420px", minWidth: 0 }}>
-        <div style={{ animation: entrata(prima) }}><Eyebrow>Religione Cattolica</Eyebrow></div>
-        <h1 style={{ fontSize: "clamp(42px,6.4vw,76px)", lineHeight: 1.08, letterSpacing: "-.025em", margin: "13px 0 13px" }}>
-          {parole.map((w, i) => <span key={i} style={{ display: "inline-block", marginRight: ".25em", animation: entrata(prima, 89 + i * 89) }}>{w}</span>)}
-          {parole.length > 0 && <br />}
-          <span style={{ display: "inline-block", paddingBottom: ".14em", paddingRight: ".06em", fontStyle: "italic", fontWeight: 500, animation: entrata(prima, 89 + parole.length * 89) }} className="lab-grad-text">{ultima}</span>
-        </h1>
-        {/* la "facciata": il nome del santo titolare, inciso sotto il titolo */}
-        {patrono && (
-          <div className={"lab-patrono" + (festa ? " lab-patrono--festa" : "")} style={{ display: "flex", alignItems: "center", gap: 13, margin: "0 0 21px", fontFamily: "var(--lab-font-inscription)", fontSize: 13, letterSpacing: ".18em", textTransform: "uppercase", fontWeight: 600, color: "var(--lab-oro-text)", minWidth: 0, animation: entrata(prima, 377) }}>
-            <span aria-hidden="true" style={{ width: 34, height: 1, background: "currentColor", opacity: 0.7, flexShrink: 0 }} />
-            <span style={{ textWrap: "balance" }}>{patrono} · {festa ? "oggi è la sua festa" : "patrono"}</span>
-          </div>
-        )}
-        <p style={{ fontSize: "clamp(16px,1.6vw,20.5px)", lineHeight: 1.5, color: "var(--lab-ink-soft)", maxWidth: "38ch", margin: "0 0 34px", textWrap: "pretty", animation: entrata(prima, 445) }}>
-          {site.intro}<span aria-hidden="true" style={{ color: "transparent" }}> A·M·D·G</span>
-        </p>
-        <div style={{ animation: entrata(prima, 534) }}>
-          <div style={{ display: "flex", gap: 13, flexWrap: "wrap" }}>
-            {riprendi ? (
-              <>
-                <Button href={riprendi.href}>{riprendi.etichetta}</Button>
-                <Button variant="ghost" onClick={onStart}>Inizia il percorso →</Button>
-              </>
-            ) : <Button onClick={onStart}>Inizia il percorso →</Button>}
-          </div>
-          {riprendi && <div className="lab-riprendi-nota" style={{ marginTop: 8, fontSize: 13.5, color: "var(--lab-ink-soft)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "100%" }}>{riprendi.didascalia}</div>}
-        </div>
-      </div>
-      <div style={{ flex: "1 1 320px", minWidth: 0 }}><Rosone anni={anni} onYear={onYear} /></div>
-    </section>
-  );
 }
 
 /* il finale della home: il "pensiero guida" (picco e fine) */
@@ -439,14 +342,14 @@ function calcolaRiprendi(D, ultima, set) {
     if (items.length && contaAperti(items, set) === items.length) {
       /* lezione finita: la strada continua (lezione → unità → anno), mai un pulsante che sparisce */
       const v = vicini(lez, L.titolo);
-      if (v.succ) return { href: hrefLezione(n, u.titolo, v.succ.titolo), etichetta: "Vai alla lezione successiva →", didascalia: `Dopo «${breve(pulito(L.titolo), 34)}» · Anno ${meta.rom}` };
-      return dopoUnita(D, n, u, meta, `Dopo «${breve(pulito(L.titolo), 34)}» · Anno ${meta.rom}`);
+      if (v.succ) return { href: hrefLezione(n, u.titolo, v.succ.titolo), etichetta: "Vai alla lezione successiva →", didascalia: `Dopo «${breve(pulito(L.titolo), 34)}»\u0020·\u00a0Anno\u00a0${meta.rom}` };
+      return dopoUnita(D, n, u, meta, `Dopo «${breve(pulito(L.titolo), 34)}»\u0020·\u00a0Anno\u00a0${meta.rom}`);
     }
-    return { href: hrefLezione(n, u.titolo, L.titolo), etichetta: "Riprendi la lezione →", didascalia: `Eri a «${breve(pulito(L.titolo), 34)}» · Anno ${meta.rom}` };
+    return { href: hrefLezione(n, u.titolo, L.titolo), etichetta: "Riprendi la lezione →", didascalia: `Eri a «${breve(pulito(L.titolo), 34)}»\u0020·\u00a0Anno\u00a0${meta.rom}` };
   }
   const items = itemsInUda(D, n, u.titolo);
   if (items.length && contaAperti(items, set) === items.length) return dopoUnita(D, n, u, meta, `Hai aperto tutto in «${breve(pulito(u.titolo), 34)}»`);
-  return { href: hrefUda(n, u.titolo), etichetta: "Riprendi l'unità →", didascalia: `Eri a «${breve(pulito(u.titolo), 34)}» · Anno ${meta.rom}` };
+  return { href: hrefUda(n, u.titolo), etichetta: "Riprendi l'unità →", didascalia: `Eri a «${breve(pulito(u.titolo), 34)}»\u0020·\u00a0Anno\u00a0${meta.rom}` };
 }
 function dopoUnita(D, n, u, meta, didascalia) {
   const vu = vicini(udaForYear(D, n), u.titolo);
@@ -455,32 +358,42 @@ function dopoUnita(D, n, u, meta, didascalia) {
 }
 
 function HomePage({ D, onYear }) {
-  const anniRef = useRef(null);
   const orme = usePercorsoVisibile();
-  const stretto = useStretto();
-  const anni = ANNI.map((a) => ({ year: +a.n, nome: a.nome, desc: descAnno(D, a.n), count: itemsAnno(D, a.n).length }));
+  const anni = ANNI.map((a) => ({ year: +a.n, nome: a.nome, desc: descAnno(D, a.n) }));
   const nS = D.ITEMS.filter((it) => it.kind === "strumento").length;
   const nV = D.ITEMS.filter((it) => it.kind === "video").length;
   const riprendi = useMemo(() => calcolaRiprendi(D, orme.ultima, orme.set), [D, orme]);
-  const vaiAgliAnni = () => {
-    const el = anniRef.current; if (!el) return;
-    const hdr = document.querySelector(".lab-app header");
-    const alto = hdr ? hdr.getBoundingClientRect().height : 68;
-    window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - alto, behavior: movimentoRidotto() ? "auto" : "smooth" });
+  /* una fila sola di anni, quella sotto le vetrate: si sceglie e la pagina scende finché la fila sta in alto e le unità si vedono tutte */
+  const P = useProgramma({ D, orme, aperto0: +((orme.ultima && orme.ultima.anno) || orme.anno || 1) });
+  const vaiAgliAnni = (k) => {
+    if (k) { P.anno(k); segnaAnno(k); }
+    /* la testata si misura: in LIM è più alta */
+    const fila = document.querySelector(".nave-anni"), hdr = document.querySelector(".lab-app header"), alto = hdr ? hdr.getBoundingClientRect().height : 68; if (!fila) return;
+    const t = fila.querySelector(k ? `[data-n="${k}"]` : '[aria-selected="true"]'); if (t) t.focus({ preventScroll: true });
+    window.scrollTo({ top: fila.getBoundingClientRect().top + scrollY - alto - 5, behavior: movimentoRidotto() ? "auto" : "smooth" });
   };
+  /* più alto che largo: telefono e tablet in verticale. Sotto i 480 px è sempre un telefono, anche quando la tastiera aperta gli toglie metà schermo */
+  const verticale = useMedia("(max-aspect-ratio: 1/1), (max-width: 480px)"), festa = !!String(D.SITE.patrono || "").trim() && festaOggi(D.SITE.patrono_festa);
+  const prove = Object.keys(lezioniDiProva()).map((k) => D.LEZ.find((l) => normT(`${l.anno}|${l.uda}|${l.titolo}`) === k)).filter(Boolean);
   return (
     <>
-      <Hero site={D.SITE} anni={anni} onStart={vaiAgliAnni} onYear={onYear} riprendi={riprendi} />
+      {verticale
+        ? <CasaTelefono D={D} P={P} orme={orme} riprendi={riprendi} festa={festa} />
+        : <Nave key={cappella() ? "luce" : "ferma"} site={D.SITE} anni={anni} P={P} scegli={vaiAgliAnni} riprendi={riprendi} festa={festa} />}
+      <div className={"lab-pagina lab-casa" + (MUSEO ? "" : " lab-casa--seguita")} style={{ maxWidth: 1140, margin: "0 auto", padding: "0 21px 89px" }}>
+        {!verticale && <Programma D={D} P={P} />}
+        <DomandaDiOggi D={D} />
+        {prove.length > 0 && (
+          <section aria-label="Approfondimenti da leggere qui">
+            <SectionHead eyebrow="In prova" title="Gli approfondimenti, da leggere qui" sub="Tre fascicoli diventati pagine: immagini, note, domande e una scena in 3D da provare." />
+            <div className="prove">{prove.map((l, i) => { const c = copertinaLezione(l.anno, l.uda, l.titolo), sc = scheda(l.anno, l.uda, l.titolo), intera = c.opera && (approfondimento(l.anno, l.uda, l.titolo) || {}).intera; return (
+              <Accesa as="a" key={l.titolo} href={hrefLeggi(l.anno, l.uda, l.titolo)} className="prova lab-fig" ritardo={i * 89} data-vt={"l|" + l.anno + "|" + l.titolo}>
+                <img src={intera ? urlOpera(c.opera.id) : c.src} alt="" loading="lazy" decoding="async" ref={inquadra(intera ? c.p : c.q || [50, 38])} /><span><i>Anno {annoMeta(l.anno).rom}{sc ? ` · ${sc.m} minuti` : ""}</i><b>{pulito(l.titolo)}</b></span></Accesa>); })}</div>
+          </section>
+        )}
+      </div>
+      {MUSEO && <InvitoMuseo key={opere().length} />}
       <div className="lab-pagina" style={{ maxWidth: 1140, margin: "0 auto", padding: "0 21px 89px" }}>
-        <div ref={anniRef} />
-        <SectionHead eyebrow="Percorso" title="Gli anni di corso" sub="Ogni anno ha le sue domande: entra nel tuo e trovi unità e lezioni, in ordine." />
-        <div className="lab-anni" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(199px,1fr))", gap: stretto ? 13 : 21 }}>
-          {anni.map((a, i) => (
-            <Reveal key={a.year} delay={ritardo(i)} griglia className="ds-calmo">
-              <YearCard year={a.year} name={a.nome} description={a.desc} count={a.count} href={"#anno/" + a.year} compatto={stretto} />
-            </Reveal>
-          ))}
-        </div>
         {nS + nV > 0 && (
           <>
             <SectionHead eyebrow="Per fare lezione" title={nS && nV ? "Strumenti & Video" : nS ? "Strumenti" : "Video"} sub="Risorse interattive e clip per animare le lezioni." />
@@ -496,12 +409,12 @@ function HomePage({ D, onYear }) {
 
 /* ---------- pagine interne ---------- */
 /* briciole: il filo da sinistra a destra; sul telefono un solo "‹ su" grande */
-function Briciole({ voci, su }) {
+function Briciole({ voci, su, sopra }) {
   const home = (e) => { e.preventDefault(); window.dispatchEvent(new Event("lab:home")); };
   /* sul telefono un titolo lungo non si tronca: si mostra il livello («‹ Unità», «‹ Anno IV») */
   const testoSu = su && (su.testo.length > 28 && su.livello ? su.livello : su.testo);
   return (
-    <nav aria-label="Percorso" className="lab-briciole" style={{ fontSize: 14, color: "var(--lab-muted)", margin: "34px 0 0" }}>
+    <nav aria-label="Percorso" className={"lab-briciole" + (sopra ? " lab-briciole--sopra" : "")} style={{ fontSize: 14, color: "var(--lab-muted)", margin: "34px 0 0" }}>
       <div className="lab-briciole-full" style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
         <a href="#" style={{ fontWeight: 600 }} onClick={home}>← Home</a>
         {voci.map((v, i) => (
@@ -548,7 +461,7 @@ function faiParlare(ref, testo) {
 
 /* testata colorata della pagina: il "picco" visivo (una sola figura: la mascotte).
    I colori stanno in app.css (.lab-pagina-hero--anno / --neutra, tema chiaro, LIM). */
-function PaginaHero({ color, glifo, eyebrow, titolo, desc, mascotte, compatto, neutro, saluto, mascotteRef, luce }) {
+function PaginaHero({ color, glifo, eyebrow, titolo, desc, mascotte, compatto, neutro, saluto, mascotteRef, luce, arte }) {
   const conM = !!mascotte;
   const stretto = useStretto();
   const prima = usePrimaVista();
@@ -596,21 +509,22 @@ function PaginaHero({ color, glifo, eyebrow, titolo, desc, mascotte, compatto, n
     faiParlare(mRef, clic.current === 1 ? `Ciao, sono ${I.nome}!` : I.frasi[(clic.current - 2) % I.frasi.length]);
   };
   return (
-    <div ref={radice} className={"lab-pagina-hero " + (neutro ? "lab-pagina-hero--neutra" : "lab-pagina-hero--anno")}
+    <div ref={radice} className={"lab-pagina-hero " + (arte ? "lab-pagina-hero--arte " : "") + (voce ? "lab-pagina-hero--voce " : "") + (neutro ? "lab-pagina-hero--neutra" : "lab-pagina-hero--anno")}
       onMouseMove={segui ? (e) => { const r = e.currentTarget.getBoundingClientRect(); setP({ x: (e.clientX - r.left) / r.width - 0.5, y: (e.clientY - r.top) / r.height - 0.5 }); } : undefined}
       onMouseLeave={segui ? () => setP({ x: 0, y: 0 }) : undefined}
-      style={{ "--c": color || "var(--lab-oro)", "--luce": luce || "61.8%", position: "relative", padding: "55px 34px", borderRadius: 34, margin: "21px 0 55px", animation: entrata(prima) }}>
+      style={{ "--c": color || "var(--lab-oro)", "--luce": luce || "61.8%", position: "relative", padding: "55px 34px", borderRadius: 34, margin: "21px 0 55px", animation: `labSu 610ms ${EASE} backwards` }}>
       {/* solo il grande numero romano resta ritagliato: il fumetto della mascotte deve poter uscire */}
-      <div aria-hidden="true" style={{ position: "absolute", inset: 0, borderRadius: "inherit", overflow: "hidden", pointerEvents: "none" }}>
+      <div className="lab-pagina-fondo" style={{ position: "absolute", inset: 0, borderRadius: "inherit", overflow: "hidden", pointerEvents: "none" }}>
+        {arte}
         <div className="lab-glifo" style={{ position: "absolute", right: conM ? 199 : 21, bottom: -34, fontSize: 199, fontFamily: "var(--lab-font-inscription)", fontWeight: 600, lineHeight: 1, transform: `translate(${p.x * 34}px, ${p.y * 21}px)`, transition: `transform 610ms ${EASE}` }}>{glifo}</div>
       </div>
       {/* onClickCapture: il componente ferma la propagazione del clic, la cattura arriva prima */}
       {conM && (
         <div ref={mRef} className="lab-pagina-mascotte" onClickCapture={tocca} style={{ position: "absolute", right: 34, top: 21, zIndex: 2 }}>
-          <YearMascot year={mascotte} size={stretto || lim ? 89 : 144} fumetto="sotto" speak={!stretto} />
+          <YearMascot year={mascotte} size={arte ? (stretto ? 55 : 89) : stretto || lim ? 89 : 144} fumetto={arte ? "sinistra" : "sotto"} speak={!stretto} />
         </div>
       )}
-      <div className="lab-pagina-testo" style={{ position: "relative", paddingRight: conM ? 165 : 0, minWidth: 0 }}>
+      <div className="lab-pagina-testo" style={{ position: "relative", paddingRight: conM && !arte ? 165 : undefined, minWidth: 0 }}>
         <div className="lab-pagina-eyebrow" style={{ display: "flex", alignItems: "flex-start", gap: 13, fontFamily: "var(--lab-font-inscription)", fontSize: 13, letterSpacing: ".18em", textTransform: "uppercase", fontWeight: 600, marginBottom: 13, animation: `labSu 610ms ${EASE} both` }}>
           <span style={{ width: 34, height: 1, marginTop: ".6em", background: "currentColor", opacity: 0.7, flexShrink: 0 }} />
           <span style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", minWidth: 0 }}>{eyebrow}</span>
@@ -624,56 +538,19 @@ function PaginaHero({ color, glifo, eyebrow, titolo, desc, mascotte, compatto, n
 }
 
 /* icone (stile Lucide, come nel design system) */
-const IconaCartella = () => <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" /></svg>;
-const IconaLibro = () => <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></svg>;
 const IconaGioco = () => <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 11h4M8 9v4M15 12h.01M18 10h.01" /><path d="M17.32 5H6.68a4 4 0 0 0-3.98 3.59C2.6 9.42 2 14.46 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.41-1.41A2 2 0 0 1 9.83 16h4.34a2 2 0 0 1 1.42.59L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.54-.6-6.58-.68-7.26A4 4 0 0 0 17.32 5z" /></svg>;
 
 /* il tag d'oro del "prossimo passo" (al massimo uno per vista) */
 const Tag = ({ children }) => <span className="lab-tag">{children}</span>;
-
-/* cartella (UDA o lezione): l'anello d'oro si chiude man mano che apri i materiali */
-function Cartella({ href, color, titolo, desc, count, aperti = 0, tag, icona, i, meta, anteprima }) {
-  const a = count > 0 ? Math.min(1, aperti / count) : 0;
-  const vuota = count === 0;
-  const tinta = `color-mix(in srgb, ${color} var(--lab-tinta-testo), var(--lab-ink))`;
-  const icona_ = `color-mix(in srgb, ${color} var(--lab-tinta-icona, 100%), var(--lab-ink))`;
-  return (
-    <Reveal delay={ritardo(i)} griglia className="ds-calmo" style={{ height: "100%" }}>
-      <a href={href} className="lab-fig" style={{ display: "block", textDecoration: "none", color: "inherit", height: "100%" }}>
-        <Card onClick={() => {}} tint={color} glow={`color-mix(in srgb, ${color} 22%, transparent)`} style={{ padding: "21px 21px 21px 34px", height: "100%" }}>
-          <span aria-hidden="true" style={{ position: "absolute", left: -34, top: -21, bottom: -21, width: 5, background: vuota ? `repeating-linear-gradient(to bottom, ${color} 0 5px, transparent 5px 8px)` : color, opacity: vuota ? 0.6 : 1 }} />
-          {tag && <span style={{ position: "absolute", top: 0, right: 0 }}><Tag>{tag}</Tag></span>}
-          <div style={{ display: "flex", flexDirection: "column", height: "100%", minWidth: 0 }}>
-            <span style={{ position: "relative", width: 42, height: 42, borderRadius: "50%", display: "grid", placeItems: "center", color: icona_, background: `color-mix(in srgb, ${color} 16%, transparent)`, marginBottom: 13, flexShrink: 0 }}>
-              {icona === "lezione" ? <IconaLibro /> : <IconaCartella />}
-              {a > 0 && <span className="lab-anello" aria-hidden="true" style={{ "--lz-a": a }} />}
-            </span>
-            <div style={{ display: "flex", flexDirection: "column", gap: 5, minWidth: 0 }}>
-              <h3 style={{ fontSize: 24, margin: 0, textWrap: "balance", overflowWrap: "anywhere", paddingRight: tag ? 8 : 0 }}>{pulito(titolo)}</h3>
-              {desc
-                ? <p className="lab-3righe" style={{ fontSize: 15, color: "var(--lab-ink-soft)", margin: 0, lineHeight: 1.5, textWrap: "pretty" }}>{desc}</p>
-                : anteprima ? <p className="lab-3righe lab-anteprima" style={{ fontSize: 15, color: "var(--lab-ink-soft)", margin: 0, lineHeight: 1.5 }}>{anteprima}</p> : null}
-            </div>
-            <span style={{ marginTop: "auto", paddingTop: 21, fontSize: 11.5, fontWeight: 800, letterSpacing: ".13em", textTransform: "uppercase", color: vuota ? "var(--lab-muted)" : tinta }}>
-              {vuota ? "In preparazione" : meta || plurale(count)}
-              {!vuota && aperti > 0 && (
-                a >= 1
-                  ? <span className="lab-mio" style={{ color: "var(--lab-oro-text)" }}>{count === 1 ? " · aperto ✓" : " · tutti aperti ✓"}</span>
-                  : <span className="lab-mio" style={{ color: "var(--lab-ink-soft)" }}>{" · " + aperti + (aperti === 1 ? " aperto" : " aperti")}</span>
-              )}
-            </span>
-          </div>
-        </Card>
-      </a>
-    </Reveal>
-  );
-}
 
 /* griglia che si adatta a 1–2 elementi (una scheda sola non resta "sperduta") */
 function Griglia({ n, children }) {
   const cols = n === 1 ? "minmax(0,1fr)" : n === 2 ? "repeat(auto-fit,minmax(min(288px,100%),1fr))" : "repeat(auto-fill,minmax(min(288px,100%),1fr))";
   return <div className="lab-griglia" style={{ display: "grid", gridTemplateColumns: cols, gap: 21, maxWidth: n === 1 ? 610 : undefined }}>{children}</div>;
 }
+
+/* la lezione: il testo miniato in mezzo e i materiali di lato (sul telefono: il primo materiale, il testo, gli altri) */
+const Miniata = ({ n, children }) => <div className="lab-griglia miniata" style={{ gridTemplateRows: "auto ".repeat(n - 1) + "1fr" }}>{children}</div>;
 
 /* mai una pagina vuota: chi arriva trova un volto amico e una strada */
 function Vuoto({ anno, titolo, testo, indietro, children }) {
@@ -693,14 +570,17 @@ function Vuoto({ anno, titolo, testo, indietro, children }) {
 const ETICHETTE_RIAPRI = { "Apri": "Riapri", "Apri ↗": "Riapri ↗", "Scarica": "Scarica di nuovo", "Guarda ▶": "Riguarda ▶" };
 
 /* scheda di un contenuto (come la "MatCard" del modello) */
-function MatCard({ item, color, apri, primario, tag, mascotte, contesto, aperto }) {
+function MatCard({ item, color, apri, primario, tag, mascotte, contesto, aperto, lezione }) {
   const [video, setVideo] = useState(false);
   const [appena, setAppena] = useState(false);
   const [voce, setVoce] = useState(null);
+  const Titolo = lezione ? "h2" : "h3", stretto = useStretto();
   const act = azione(item);
   const anno = annoMeta(item.anno) ? +item.anno : 0;
   const yt = item.kind === "video" ? ytId(item.youtube) : "";
-  const immagine = item.immagine ? resolvePath(item.immagine) : yt ? `https://img.youtube.com/vi/${yt}/hqdefault.jpg` : "";
+  const cop = !item.immagine && !yt && anno ? (item.lezione ? copertinaLezione(anno, item.uda, item.lezione) : item.uda ? immagineUnita(anno, item.uda) : null) : null;
+  const immagine = item.immagine ? resolvePath(item.immagine) : yt ? `https://img.youtube.com/vi/${yt}/hqdefault.jpg` : cop ? cop.src : "", ritratto = !!cop && cop.tipo === "opera";   /* un'opera: il ritaglio tiene in vista il suo punto */
+  const sch = lezione && item.lezione ? scheda(anno, item.uda, item.lezione) : null, inClasse = !!(lezione && cop && item.lezione && !(/\.pdf$/i.test(item.file || "")) && act.tipo === "visore"), fascicolo = sch && /\.pdf$/i.test(item.file || ""), daLeggere = fascicolo && approfondimento(anno, item.uda, item.lezione);
   const glifo = item.kind === "video" ? "▶" : anno ? ROMAN[anno] : "✦";
   const attivo = act.tipo !== "nessuna";
   const titolo = titoloMateriale(item.titolo || "Senza titolo", item.lezione);
@@ -738,30 +618,36 @@ function MatCard({ item, color, apri, primario, tag, mascotte, contesto, aperto 
           <iframe src={`https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&rel=0&modestbranding=1`} title={titolo || "Video"} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowFullScreen style={{ position: "absolute", inset: 0, width: "100%", height: "100%", border: 0 }} />
         </div>
       ) : (
-        <div onClick={attivo ? esegui : undefined} aria-hidden="true" className={"lab-copertina" + (immagine ? " lab-copertina--img" : "")}
-          style={{ position: "relative", height: 144, background: immagine ? `center/cover no-repeat url("${immagine.replace(/"/g, "%22")}")` : `linear-gradient(135deg, color-mix(in srgb, ${color} 61.8%, var(--lab-surface)), color-mix(in srgb, ${color} 21%, var(--lab-surface)))`, boxShadow: immagine ? "none" : "inset 0 -1px 0 color-mix(in srgb, var(--lab-oro) 35%, transparent)", display: "grid", placeItems: "center", fontFamily: "var(--lab-font-inscription)", fontWeight: 600, fontSize: 55, color: immagine ? "rgba(255,255,255,.85)" : color, opacity: 1, cursor: attivo ? "pointer" : "default" }}>
+        fascicolo ? (
+          <div onClick={esegui} aria-hidden="true" className="foglio"><div><small>Classe {ROMAN[anno]} · {pulito(item.uda)}</small><b>{pulito(item.lezione)}</b>{sch.s && <i>{sch.s}</i>}<p>{sch.i}</p></div></div>
+        ) : inClasse || (lezione && cop && stretto) ? null : <div onClick={attivo ? esegui : undefined} aria-hidden="true" className={"lab-copertina" + (immagine ? " lab-copertina--img" : "")}
+          style={{ position: "relative", height: 144, background: ritratto ? "none" : immagine ? `center 10%/cover no-repeat url("${immagine.replace(/"/g, "%22")}")` : `linear-gradient(135deg, color-mix(in srgb, ${color} 61.8%, var(--lab-surface)), color-mix(in srgb, ${color} 21%, var(--lab-surface)))`, boxShadow: immagine ? "none" : "inset 0 -1px 0 color-mix(in srgb, var(--lab-oro) 35%, transparent)", display: "grid", placeItems: "center", fontFamily: "var(--lab-font-inscription)", fontWeight: 600, fontSize: 55, color: immagine ? "rgba(255,255,255,.85)" : color, opacity: 1, cursor: attivo ? "pointer" : "default" }}>
+          {ritratto && <img src={immagine} alt="" decoding="async" ref={inquadra(cop.q || [50, 38])} style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", objectFit: "cover" }} />}
           {!immagine && <span style={{ opacity: 0.9 }}>{glifo}</span>}
           {yt && <span style={{ width: 55, height: 55, borderRadius: "50%", background: "rgba(255,255,255,.92)", boxShadow: "0 8px 21px rgba(0,0,0,.3)", display: "grid", placeItems: "center", color: "#14131F", fontSize: 21, paddingLeft: 4 }}>▶</span>}
         </div>
       )}
-      {mascotte && anno && !video ? <span className="lab-mini-mascotte" style={{ position: "absolute", right: 13, top: 127, zIndex: 2 }}><YearMascot year={anno} size={34} halo={false} still /></span> : null}
+      {mascotte && anno && !video && !immagine ? <span className="lab-mini-mascotte" style={{ position: "absolute", right: 13, top: 127, zIndex: 2 }}><YearMascot year={anno} size={34} halo={false} still /></span> : null}
       {item.in_evidenza && <span className="lab-evidenza">In evidenza</span>}
       {aperto && !video && <span className={"lab-sigillo" + (appena ? " lab-sigillo--nuovo" : "")} role="img" aria-label="già aperto"><span aria-hidden="true">✓</span></span>}
       {voce && <span key={voce.id} className="lab-sigillo-voce" role="status" style={{ "--via": `${987 + durataVoce(voce.testo)}ms` }}>{voce.testo}</span>}
-      <div style={{ padding: 21, display: "flex", flexDirection: "column", gap: 13, flex: 1, minWidth: 0 }}>
+      <div className={inClasse ? "in-classe" : undefined} style={{ padding: 21, display: "flex", flexDirection: "column", gap: 13, flex: 1, minWidth: 0 }}>
+        {inClasse && <span className="in-classe-smalto"><Smalto id={smaltoLezione(anno, item.uda, item.lezione)} n={anno} /></span>}
         <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-          <Badge variant={contesto ? varianteBadge(item) : "neutro"}>{item.tipo || "Materiale"}</Badge>
+          <Badge variant={contesto ? varianteBadge(item) : "neutro"}>{lezione ? (fascicolo ? "Per approfondire" : act.tipo === "visore" ? "In classe" : item.tipo || "Materiale") : item.tipo || "Materiale"}</Badge>
           {tag && <Tag>{tag}</Tag>}
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 5, minWidth: 0 }}>
           {contesto && <span style={{ fontSize: 12.5, fontWeight: 600, color: "var(--lab-muted)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{contesto}</span>}
-          <h3 style={{ fontSize: 24, margin: 0, textWrap: "balance", overflowWrap: "anywhere" }}>{titolo}</h3>
+          <Titolo style={{ fontSize: 24, margin: 0, textWrap: "balance", overflowWrap: "anywhere" }}>{titolo}</Titolo>
           {item.descrizione && <p style={{ fontSize: 15, lineHeight: 1.5, color: "var(--lab-ink-soft)", margin: 0, textWrap: "pretty" }}>{item.descrizione}</p>}
+          {fascicolo && <div className="dentro"><p>{sch.m} minuti di lettura · {sch.n > 0 ? `${sch.n} fonti` : "con le fonti"}{sch.d > 0 ? ` · ${sch.d === 1 ? "1 domanda" : sch.d + " domande"} per ripassare` : ""}</p></div>}
+          {lezione && !fascicolo && act.tipo === "visore" && !item.descrizione && <p className="dentro-int">Da seguire in classe o da soli: si apre qui, a tutto schermo, con attività e giochi.</p>}
         </div>
         <div ref={azioneRef} className="lab-azione" style={{ marginTop: "auto", paddingTop: 8 }}>
           {!attivo
             ? <Button size="sm" variant="ghost" disabled>{act.testo}</Button>
-            : <Button size="sm" variant={primario ? "primary" : "ghost"} onClick={esegui}>{testoBottone}</Button>}
+            : <>{daLeggere && <Button size="sm" variant={primario ? "primary" : "ghost"} href={hrefLeggi(anno, item.uda, item.lezione)}>Leggi qui →</Button>}<Button size="sm" variant={primario && !daLeggere ? "primary" : "ghost"} onClick={esegui}>{daLeggere ? "Scarica il PDF" : testoBottone}</Button></>}
         </div>
       </div>
       </div>
@@ -769,16 +655,25 @@ function MatCard({ item, color, apri, primario, tag, mascotte, contesto, aperto 
   );
 }
 
+/* l'attacco del fascicolo: frasi intere, finché stanno in poche righe */
+function attacco(t, max = 270) {
+  const f = String(t).trim().replace(/([.?!»])\s+(?=[A-ZÈÀ«])/g, "$1\n").split("\n"), o = [f[0]];   /* niente «lookbehind»: Safari lo conosce solo dal 16.4 */
+  for (let i = 1; i < f.length && (o.join(" ") + " " + f[i]).length <= max; i++) o.push(f[i]);
+  const k = o.length; if (o.join(" ").length < 60 && f[k] && !/:$/.test(f[k])) o.push(f[k]);   /* «Roma, 22 giugno 1633.» da solo è troppo poco */
+  if (o.length > 1 && /:$/.test(o[o.length - 1])) o.pop();   /* annuncia una citazione che qui non c'è («… comincia così:») */
+  return o.join(" ");
+}
+
 /* contesto di un contenuto: "Anno V › Scienza e fede › Lemaitre e Einstein" */
 const contestoDi = (m) => [annoMeta(m.anno) ? "Anno " + annoMeta(m.anno).rom : "", pulito(m.uda), pulito(m.lezione)].map((x) => String(x || "").trim()).filter(Boolean).join(" › ");
 
 /* scheda di un gioco di verifica (vedi azioneVerifica in dati.js: nuova scheda, mai il visore).
    Non lascia orme: la verifica non è un materiale da aprire ma una prova da consegnare. */
-function VerificaCard({ v, color, primario, tag, mascotte, contesto, contestoHref }) {
+function VerificaCard({ v, color, primario, tag, mascotte, contesto, contestoHref, senzaImg, smalto }) {
   const act = azioneVerifica(v);
   const anno = annoMeta(v.anno) ? +v.anno : 0;
   const attivo = act.tipo !== "nessuna";
-  const immagine = v.immagine ? resolvePath(v.immagine) : "";
+  const immagine = v.immagine ? resolvePath(v.immagine) : v.uda && anno ? immagineUnita(anno, v.uda).src : "";
   const titolo = String(v.titolo || "").replace(/\s+/g, " ").trim() || "Verifica di fine unità";
   const gioca = () => { if (attivo) window.open(act.href, "_blank", "noopener"); };
   /* senza mouse (telefono, tablet) il gioco non si comanda: il pulsante resta, con l'avviso */
@@ -786,12 +681,13 @@ function VerificaCard({ v, color, primario, tag, mascotte, contesto, contestoHre
   return (
     <Card style={{ "--c": color, padding: 0, height: "100%" }} tint={color} glow={`color-mix(in srgb, ${color} 22%, transparent)`}>
       <div style={{ display: "flex", flexDirection: "column", height: "100%" }}>
-        <div onClick={attivo ? gioca : undefined} aria-hidden="true" className={"lab-copertina" + (immagine ? " lab-copertina--img" : "")}
+        {!(senzaImg && !v.immagine) && <div onClick={attivo ? gioca : undefined} aria-hidden="true" className={"lab-copertina" + (immagine ? " lab-copertina--img" : "")}
           style={{ position: "relative", height: 144, background: immagine ? `center/cover no-repeat url("${immagine.replace(/"/g, "%22")}")` : `linear-gradient(135deg, color-mix(in srgb, ${color} 61.8%, var(--lab-surface)), color-mix(in srgb, ${color} 21%, var(--lab-surface)))`, boxShadow: immagine ? "none" : "inset 0 -1px 0 color-mix(in srgb, var(--lab-oro) 35%, transparent)", display: "grid", placeItems: "center", fontFamily: "var(--lab-font-inscription)", fontWeight: 600, fontSize: 55, color: immagine ? "rgba(255,255,255,.85)" : color, cursor: attivo ? "pointer" : "default" }}>
           {!immagine && <span style={{ opacity: 0.9 }}>{anno ? ROMAN[anno] : "✦"}</span>}
-        </div>
+        </div>}
         {mascotte && anno ? <span className="lab-mini-mascotte" style={{ position: "absolute", right: 13, top: 127, zIndex: 2 }}><YearMascot year={anno} size={34} halo={false} still /></span> : null}
-        <div style={{ padding: 21, display: "flex", flexDirection: "column", gap: 13, flex: 1, minWidth: 0 }}>
+        <div className={smalto ? "in-classe" : undefined} style={{ padding: 21, display: "flex", flexDirection: "column", gap: 13, flex: 1, minWidth: 0 }}>
+          {smalto && <span className="in-classe-smalto"><Smalto id={smalto} n={anno} /></span>}
           <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
             {v.segnaposto ? <Badge variant="neutro">In preparazione</Badge> : <Badge variant="viola">{v.tipo || "Gioco di verifica"}</Badge>}
             {tag && <Tag>{tag}</Tag>}
@@ -821,7 +717,7 @@ function VerificaCard({ v, color, primario, tag, mascotte, contesto, contestoHre
    percorso: il primo materiale non ancora aperto è il "prossimo passo"
    (l'unico pulsante pieno, con il tag d'oro); altrimenti l'unico pieno è
    il primo "in evidenza". Niente è bloccato: è solo un invito. */
-function Contenuti({ items, color, apri, percorso: inPercorso = false, mascotte = false, contesto = false }) {
+function Contenuti({ items, color, apri, percorso: inPercorso = false, mascotte = false, contesto = false, lezione = false, inserto = null }) {
   const [chip, setChip] = useState("Tutti");
   const orme = usePercorsoVisibile();
   const lista = useMemo(() => (inPercorso ? ordinaPercorso(items) : items), [items, inPercorso]);
@@ -836,6 +732,7 @@ function Contenuti({ items, color, apri, percorso: inPercorso = false, mascotte 
   const mostrati = conChip && chip !== "Tutti" ? lista.filter((m) => (m.tipo || "Materiale") === chip) : lista;
   const col = (m) => (typeof color === "function" ? color(m) : color);
   if (!items.length) return null;
+  const G = inserto ? Miniata : Griglia;
   return (
     <>
       {conChip && (
@@ -843,18 +740,21 @@ function Contenuti({ items, color, apri, percorso: inPercorso = false, mascotte 
           {["Tutti", ...tipi].map((t) => <Chip key={t} active={chip === t} onClick={() => setChip(t)}>{t}</Chip>)}
         </div>
       )}
-      <Griglia n={mostrati.length}>
+      <G n={mostrati.length}>
         {mostrati.map((m, i) => {
           const idx = lista.indexOf(m);
           return (
-            <Reveal key={chiaveItem(m)} delay={ritardo(i)} griglia className="ds-calmo" style={{ height: "100%" }}>
+            <React.Fragment key={chiaveItem(m)}>
+            <Reveal delay={ritardo(i)} griglia className="ds-calmo" style={{ height: "100%" }}>
               <div className="lab-fig" style={{ height: "100%" }}>
-                <MatCard item={m} color={col(m)} apri={apri} aperto={aperto(m)} primario={idx === p} tag={idx === p ? tag : null} mascotte={mascotte} contesto={contesto ? contestoDi(m) : ""} />
+                <MatCard item={m} color={col(m)} apri={apri} aperto={aperto(m)} primario={idx === p} tag={idx === p ? tag : null} mascotte={mascotte} contesto={contesto ? contestoDi(m) : ""} lezione={lezione} />
               </div>
             </Reveal>
+            {inserto && i === 0 && <div className="miniata-testo">{inserto}</div>}
+            </React.Fragment>
           );
         })}
-      </Griglia>
+      </G>
     </>
   );
 }
@@ -866,7 +766,8 @@ function Continua({ tiles, chiama, color, stretto }) {
   return (
     <nav aria-label="Per continuare" className="lab-continua" style={{ display: "grid", gridTemplateColumns: due ? "minmax(0,1.618fr) minmax(0,1fr)" : "minmax(0,1fr)", maxWidth: due ? undefined : 610, gap: 21, marginTop: stretto ? 13 : 55 }}>
       {tiles.map((t, i) => (
-        <a key={i} href={t.href} onClick={t.onClick} className={"lab-avanti" + (t.main ? " lab-avanti--main" : "") + (t.main && chiama ? " lab-avanti--chiama" : "")} style={{ "--c": color }}>
+        <a key={i} href={t.href} onClick={t.onClick} className={"lab-avanti" + (t.img ? " lab-avanti--img" : "") + (t.main ? " lab-avanti--main" : "") + (t.main && chiama ? " lab-avanti--chiama" : "")} style={{ "--c": color }}>
+          {t.img && <img src={t.img} alt="" loading="lazy" decoding="async" ref={t.punto ? inquadra(t.punto) : undefined} />}
           <span className="lab-avanti-eb">{t.eyebrow}</span>
           <b>{pulito(t.titolo)}</b>
           {t.meta && <span className="lab-avanti-meta">{t.meta}</span>}
@@ -929,6 +830,7 @@ function useVoceProgresso(mRef, aperti, frase) {
 }
 
 function AnnoPage({ D, n, apri }) {
+  const stretto = useStretto();
   const meta = annoMeta(n);
   const color = colore(n);
   const orme = usePercorsoVisibile();
@@ -941,23 +843,23 @@ function AnnoPage({ D, n, apri }) {
   const nVer = verificheAnno(D, n).filter(giocabile).length;
   return (
     <div className="lab-pagina" style={{ maxWidth: 1140, margin: "0 auto", padding: "0 21px 89px" }}>
-      <Briciole voci={[{ testo: "Anno " + meta.rom }]} su={{ testo: "Home" }} />
-      <PaginaHero color={color} luce={n === "5" ? "50%" : undefined} glifo={meta.rom} eyebrow={udas.length ? `Anno ${meta.rom} · ${udas.length} unità` : "Anno " + meta.rom} titolo={meta.nome} desc={descAnno(D, n)} mascotte={+n}
+      <Briciole sopra voci={[{ testo: "Anno " + meta.rom }]} su={{ testo: "Home" }} />
+      <PaginaHero color={color} luce={n === "5" ? "50%" : undefined} glifo={meta.rom} eyebrow={udas.length ? `Anno ${meta.rom} · ${quanteUnita(udas)} unità` : "Anno " + meta.rom} titolo={meta.nome} desc={descAnno(D, n)} mascotte={+n} arte={<ArteVetrata n={n} />}
         saluto={nome ? `Sono ${nome}: ti accompagno nel ${meta.nome.toLowerCase()}.` : ""} />
       {udas.length > 0 && (
         <>
           <SectionHead small eyebrow="Percorso" title="Unità di apprendimento" />
-          <Griglia n={udas.length}>
+          <div className="unita">
             {udas.map((u, i) => {
               const lez = lezioniForUda(D, n, u.titolo);
+              const pos = udas.slice(0, i + 1).filter((x) => !/^accoglienza/i.test(x.titolo)).length;
               return (
-                <Cartella key={u.titolo} i={i} href={hrefUda(n, u.titolo)} color={color} titolo={u.titolo} desc={u.descrizione}
-                  meta={lez.length ? `${lezioni(lez.length)} · ${plurale(conteggi[i].n)}` : undefined}
-                  anteprima={!u.descrizione && lez.length ? lez.slice(0, 2).map((l) => pulito(l.titolo)).join(" · ") : ""}
-                  count={conteggi[i].n} aperti={conteggi[i].a} tag={i === bersaglio ? (conteggi[i].a ? "Riprendi da qui" : "Inizia da qui") : null} />
+                <UnitaCard key={u.titolo} stretto={stretto} i={i} n={n} uda={u.titolo} color={color} titolo={u.titolo} desc={u.descrizione} lezioni={lez.length} pos={/^accoglienza/i.test(u.titolo) ? 0 : pos}
+                  anteprima={lez.slice(0, 2).map((l) => pulito(l.titolo)).join(" · ")}
+                  tot={conteggi[i].n} aperti={conteggi[i].a} tag={i === bersaglio ? (conteggi[i].a ? "Riprendi da qui" : "Inizia da qui") : null} />
               );
             })}
-          </Griglia>
+          </div>
         </>
       )}
       {loose.length > 0 && (
@@ -974,6 +876,7 @@ function AnnoPage({ D, n, apri }) {
 }
 
 function UdaPage({ D, n, uda, apri }) {
+  const stretto = useStretto();
   const meta = annoMeta(n);
   const color = colore(n);
   const orme = usePercorsoVisibile();
@@ -1004,34 +907,29 @@ function UdaPage({ D, n, uda, apri }) {
 
   const udas = udaForYear(D, n);
   const v = vicini(udas, u.titolo);
-  const tornaAnno = { eyebrow: "Torna all'anno", titolo: meta.nome, meta: `${udas.length} unità`, href: "#anno/" + n, indietro: true };
+  const tornaAnno = { eyebrow: "Torna all'anno", titolo: meta.nome, meta: `${quanteUnita(udas)} unità`, href: "#anno/" + n, indietro: true };
   const tiles = v.succ
-    ? [{ main: true, eyebrow: "Unità successiva", titolo: v.succ.titolo, meta: metaConteggio(itemsInUda(D, n, v.succ.titolo).length), href: hrefUda(n, v.succ.titolo) }, tornaAnno]
+    ? [{ main: true, eyebrow: "Unità successiva", titolo: v.succ.titolo, meta: metaConteggio(itemsInUda(D, n, v.succ.titolo).length), href: hrefUda(n, v.succ.titolo), img: immagineUnita(n, v.succ.titolo).src }, tornaAnno]
     : [{ ...tornaAnno, main: true }];
 
   /* un indirizzo che non corrisponde a nulla nei dati: lo si dice, senza fingere "in preparazione" */
   const esiste = D.UDA.some((x) => String(x.anno) === String(n) && normT(x.titolo) === normT(uda)) || tutti.length > 0 || lez.length > 0;
   if (!esiste) return <NonTrovata n={n} meta={meta} />;
 
+  /* l'Accoglienza apre l'anno ma non è una delle unità numerate */
+  const numerate = udas.filter((x) => !/^accoglienza/i.test(x.titolo)), posN = numerate.findIndex((x) => normT(x.titolo) === normT(u.titolo)) + 1;
   const numero = titoloPulito(u.titolo).numero;
-  const eyebrow = `Anno ${meta.rom} · Unità ${numero != null ? numero : v.pos}${v.tot >= 2 && numero == null ? ` di ${v.tot}` : ""}`;
+  const eyebrow = posN || numero != null ? `Anno ${meta.rom} · Unità ${numero != null ? numero : posN}${numerate.length >= 2 && numero == null ? ` di ${numerate.length}` : ""}` : `Anno ${meta.rom} · Per cominciare`;
   return (
     <div className="lab-pagina" style={{ maxWidth: 1140, margin: "0 auto", padding: "0 21px 89px" }}>
-      <Briciole voci={[{ testo: "Anno " + meta.rom, href: "#anno/" + n }, { testo: u.titolo }]} su={{ testo: "Anno " + meta.rom, href: "#anno/" + n }} />
-      <PaginaHero color={color} luce={n === "5" ? "50%" : undefined} glifo={meta.rom} eyebrow={eyebrow} titolo={u.titolo} desc={u.descrizione} mascotte={+n} compatto saluto={saluto} mascotteRef={mRef} />
+      <Briciole sopra voci={[{ testo: "Anno " + meta.rom, href: "#anno/" + n }, { testo: u.titolo }]} su={{ testo: "Anno " + meta.rom, href: "#anno/" + n }} />
+      <PaginaHero color={color} luce={n === "5" ? "50%" : undefined} glifo={meta.rom} eyebrow={eyebrow} titolo={u.titolo} desc={u.descrizione} mascotte={+n} compatto saluto={saluto} mascotteRef={mRef} arte={<ArteOggetto n={n} uda={u.titolo} />} />
       {lez.length > 0 && (
         <>
           <SectionHead small eyebrow="Percorso" title="Lezioni" />
-          <Griglia n={lez.length}>
-            {lez.map((l, i) => {
-              const tipi = [...new Set(ordinaPercorso(itemsInLezione(D, n, uda, l.titolo)).map((m) => titoloMateriale(m.titolo, l.titolo)))];
-              return (
-                <Cartella key={l.titolo} i={i} icona="lezione" href={hrefLezione(n, uda, l.titolo)} color={color} titolo={l.titolo} desc={l.descrizione}
-                  anteprima={!l.descrizione && tipi.length ? tipi.slice(0, 3).join(" · ") : ""}
-                  count={conteggi[i].n} aperti={conteggi[i].a} tag={i === bersaglio ? (conteggi[i].a ? "Riprendi da qui" : "Inizia da qui") : null} />
-              );
-            })}
-          </Griglia>
+          <ol className="tappe" role="list">
+            {lez.map((l, i) => <LezioneRiga key={l.titolo} stretto={stretto} n={n} uda={uda} l={l} i={i} tot={conteggi[i].n} aperti={conteggi[i].a} color={color} tag={i === bersaglio ? (conteggi[i].a ? "Riprendi da qui" : "Inizia da qui") : null} />)}
+          </ol>
         </>
       )}
       {loose.length > 0 && (
@@ -1046,16 +944,19 @@ function UdaPage({ D, n, uda, apri }) {
           (l'unico pulsante pieno, e la strada avanti non "chiama"); un gioco senza file ancora non lo è */}
       {ver.length > 0 && (
         <>
+          <Tralcio />
+          <div className="fine-unita">
           <SectionHead small eyebrow="Fine unità" title={ver.length === 1 ? "Verifica" : "Verifiche"} sub={<>Si gioca al computer, in una nuova scheda, fino alla fine; poi si consegna il rapporto al docente. <a href={hrefVerificheAnno(n)}>Come funziona →</a></>} />
           <Griglia n={ver.length}>
             {ver.map((x, i) => (
               <Reveal key={chiaveItem(x)} delay={ritardo(i)} griglia className="ds-calmo" style={{ height: "100%" }}>
                 <div className="lab-fig" style={{ height: "100%" }}>
-                  <VerificaCard v={x} color={color} primario={completa && x === verAttive[0]} tag={completa && x === verAttive[0] ? "Ora la verifica" : null} />
+                  <VerificaCard v={x} senzaImg smalto={x.immagine ? null : smaltoUnita(n, u.titolo)} color={color} primario={completa && x === verAttive[0]} tag={completa && x === verAttive[0] ? "Ora la verifica" : null} />
                 </div>
               </Reveal>
             ))}
           </Griglia>
+          </div>
         </>
       )}
       <Continua tiles={tiles} chiama={chiama && !verAttive.length} color={color} stretto={completa && !verAttive.length} />
@@ -1080,6 +981,7 @@ function NonTrovata({ n, meta }) {
 }
 
 function LezionePage({ D, n, uda, lezione, apri }) {
+  const stretto = useStretto();
   const meta = annoMeta(n);
   const color = colore(n);
   const orme = usePercorsoVisibile();
@@ -1107,26 +1009,39 @@ function LezionePage({ D, n, uda, lezione, apri }) {
   const vu = vicini(udas, u.titolo);
   const tornaUnita = { eyebrow: "Torna all'unità", titolo: u.titolo, meta: lez.length ? lezioni(lez.length) : "", href: hrefUda(n, u.titolo), indietro: true };
   let tiles;
-  if (v.succ) tiles = [{ main: true, eyebrow: "Prossima lezione", titolo: v.succ.titolo, meta: metaConteggio(itemsInLezione(D, n, uda, v.succ.titolo).length), href: hrefLezione(n, uda, v.succ.titolo) }, tornaUnita];
-  else if (vu.succ) tiles = [{ main: true, eyebrow: "Unità successiva", titolo: vu.succ.titolo, meta: metaConteggio(itemsInUda(D, n, vu.succ.titolo).length), href: hrefUda(n, vu.succ.titolo) }, tornaUnita];
-  else tiles = [{ ...tornaUnita, main: true }, { eyebrow: "Torna all'anno", titolo: meta.nome, meta: `${udas.length} unità`, href: "#anno/" + n, indietro: true }];
+  if (v.succ) { const c = copertinaLezione(n, u.titolo, v.succ.titolo); tiles = [{ main: true, eyebrow: "Prossima lezione", titolo: v.succ.titolo, meta: metaConteggio(itemsInLezione(D, n, uda, v.succ.titolo).length), href: hrefLezione(n, uda, v.succ.titolo), img: c.src, punto: c.tipo === "opera" ? c.q || [50, 38] : null }, tornaUnita]; }
+  else if (vu.succ) tiles = [{ main: true, eyebrow: "Unità successiva", titolo: vu.succ.titolo, meta: metaConteggio(itemsInUda(D, n, vu.succ.titolo).length), href: hrefUda(n, vu.succ.titolo), img: immagineUnita(n, vu.succ.titolo).src }, tornaUnita];
+  else tiles = [{ ...tornaUnita, main: true }, { eyebrow: "Torna all'anno", titolo: meta.nome, meta: `${quanteUnita(udas)} unità`, href: "#anno/" + n, indietro: true }];
 
   /* lezione che non esiste nei dati (né come scheda né come materiali): si dice */
   const esiste = D.LEZ.some((x) => String(x.anno) === String(n) && normT(x.uda) === normT(uda) && normT(x.titolo) === normT(lezione)) || items.length > 0;
   if (!esiste) return <NonTrovata n={n} meta={meta} />;
 
+  const sch = scheda(n, u.titolo, L.titolo);
   const eyebrow = `${v.tot >= 2 && v.pos > 0 ? `Lezione ${v.pos} di ${v.tot}` : "Lezione"}${items.length ? ` · ${materiali(items.length)}` : ""}`;
   return (
     <div className="lab-pagina" style={{ maxWidth: 1140, margin: "0 auto", padding: "0 21px 89px" }}>
-      <Briciole voci={[{ testo: "Anno " + meta.rom, href: "#anno/" + n }, { testo: u.titolo, href: hrefUda(n, u.titolo) }, { testo: L.titolo }]} su={{ testo: u.titolo, livello: "Unità", href: hrefUda(n, u.titolo) }} />
-      <PaginaHero color={color} luce={n === "5" ? "50%" : undefined} glifo={meta.rom} eyebrow={eyebrow} titolo={L.titolo} desc={L.descrizione} mascotte={+n} compatto saluto={saluto} mascotteRef={mRef} />
+      <Briciole sopra voci={[{ testo: "Anno " + meta.rom, href: "#anno/" + n }, { testo: u.titolo, href: hrefUda(n, u.titolo) }, { testo: L.titolo }]} su={{ testo: u.titolo, livello: "Unità", href: hrefUda(n, u.titolo) }} />
+      <PaginaHero color={color} luce={n === "5" ? "50%" : undefined} glifo={meta.rom} eyebrow={eyebrow} titolo={L.titolo} desc={L.descrizione || (sch && sch.s)} mascotte={+n} compatto saluto={saluto} mascotteRef={mRef} arte={<ArteLezione n={n} uda={u.titolo} lezione={L.titolo} />} />
       {items.length
-        ? <Contenuti items={items} color={color} apri={apri} percorso />
+        ? <Contenuti items={items} color={color} apri={apri} percorso lezione inserto={sch && sch.i && <><Apertura testo={attacco(sch.i, stretto ? 270 : 520)} n={n} />{sch.c.length > 1 && <><Tralcio /><h2 className="miniata-h">I capitoli</h2><Capitoli sch={sch} n={n} uda={u.titolo} lezione={L.titolo} stretto={stretto} /></>}</>} />
         : <Vuoto anno={+n} titolo="Questa lezione è in preparazione" testo="I materiali arriveranno presto. Intanto puoi tornare all'unità." indietro={{ testo: "← Torna all'unità", href: hrefUda(n, u.titolo) }} />}
+      <Striscia n={n} uda={u.titolo} lezione={L.titolo} />
       {completa && <Fine>{v.succ || vu.succ ? "Qui hai aperto tutto. La strada continua qui sotto." : "Qui hai aperto tutto. Quando vuoi, torna all'unità per vedere il quadro."}</Fine>}
       <Continua tiles={tiles} chiama={chiama} color={color} stretto={completa} />
     </div>
   );
+}
+
+/* l'approfondimento letto qui vale come il fascicolo scaricato: stesse orme, stesso sigillo,
+   stesso «Riprendi». In LIM non si segna niente (se ne occupano segnaUltima e segnaAperto). */
+function LeggiPage({ D, n, uda, lezione }) {
+  useEffect(() => {
+    const u = trovaUda(D, n, uda).titolo, l = trovaLezione(D, n, uda, lezione).titolo, items = itemsInLezione(D, n, uda, lezione);
+    if (contaAperti(items, new Set(percorso().aperti)) < items.length) segnaUltima({ hash: hrefLezione(n, u, l), anno: n, uda: u, lezione: l, titolo: l });
+    const fascicolo = items.find((m) => /\.pdf$/i.test(m.file || "")); if (fascicolo) segnaAperto(fascicolo);
+  }, []);
+  return <Lettore n={n} uda={uda} lezione={lezione} />;
 }
 
 function ListaPage({ D, tipo, apri }) {
@@ -1229,8 +1144,8 @@ function VerifichePage({ D }) {
   const tot = anni.reduce((n, x) => n + x.lista.length, 0);
   return (
     <div className="lab-pagina" style={{ maxWidth: 1140, margin: "0 auto", padding: "0 21px 89px" }}>
-      <Briciole voci={[{ testo: "Verifiche" }]} su={{ testo: "Home" }} />
-      <PaginaHero neutro glifo="✓" eyebrow={tot ? `Fine unità · ${contaVerifiche(tot)}` : "Fine unità"} titolo="Verifiche"
+      <Briciole sopra voci={[{ testo: "Verifiche" }]} su={{ testo: "Home" }} />
+      <PaginaHero neutro glifo="✓" eyebrow={tot ? `Fine unità · ${contaVerifiche(tot)}` : "Fine unità"} titolo="Verifiche" arte={<ArteRosone />}
         desc="Al termine di ogni unità c'è un gioco: si gioca fino in fondo, si risponde alle domande e alla fine si consegna il rapporto al docente." />
       <PortaVerifiche>
       {D.NOTA_VER && <Reveal><p className="lab-nota-ver">{D.NOTA_VER}</p></Reveal>}
@@ -1267,14 +1182,14 @@ function VerificheAnnoPage({ D, n }) {
   const nReali = schede.filter((s) => !s.v.segnaposto).length;
   const udas = udaForYear(D, n);
   const tiles = [
-    { main: true, eyebrow: "Le lezioni dell'anno", titolo: meta.nome, meta: udas.length ? `${udas.length} unità` : "", href: "#anno/" + n },
+    { main: true, eyebrow: "Le lezioni dell'anno", titolo: meta.nome, meta: udas.length ? `${quanteUnita(udas)} unità` : "", href: "#anno/" + n },
     { eyebrow: "Torna alle verifiche", titolo: "Tutti gli anni", href: "#verifiche", indietro: true },
   ];
   return (
     <div className="lab-pagina" style={{ maxWidth: 1140, margin: "0 auto", padding: "0 21px 89px" }}>
       <Briciole voci={[{ testo: "Verifiche", href: "#verifiche" }, { testo: "Anno " + meta.rom }]} su={{ testo: "Verifiche", href: "#verifiche" }} />
       <PaginaHero color={color} luce={n === "5" ? "50%" : undefined} glifo={meta.rom} eyebrow={`Verifiche · Anno ${meta.rom}${nGiochi ? " · " + contaVerifiche(nGiochi) : ""}`} titolo={meta.nome}
-        desc="Un gioco al termine di ogni unità, in ordine di corso: si gioca fino alla fine e si consegna il rapporto al docente." mascotte={+n} compatto />
+        desc="Un gioco al termine di ogni unità, in ordine di corso: si gioca fino alla fine e si consegna il rapporto al docente." mascotte={+n} compatto arte={<ArteVetrata n={n} />} />
       <PortaVerifiche>
       {nReali > 0 && <ComeSiGioca nota={D.NOTA_VER} />}
       {schede.length > 0 && (
@@ -1326,8 +1241,8 @@ function RicercaPage({ D, q, apri, setQ }) {
           {righe.map((c, i) => {
             const col = colore(c.anno);
             return (
-              <a key={c.href + "|" + i} href={c.href} className="lab-riga" onClick={() => setQ("")}>
-                <span aria-hidden="true" style={{ width: 34, height: 34, borderRadius: "50%", display: "grid", placeItems: "center", color: `color-mix(in srgb, ${col} var(--lab-tinta-icona, 100%), var(--lab-ink))`, background: `color-mix(in srgb, ${col} 16%, transparent)` }}>{c.tipo === "lezione" ? <IconaLibro /> : c.tipo === "verifica" ? <IconaGioco /> : <IconaCartella />}</span>
+              <a key={c.href + "|" + i} href={c.href} className={"lab-riga" + (c.tipo === "verifica" ? "" : " lab-riga--img")} onClick={() => setQ("")}>
+                {c.tipo === "verifica" ? <span aria-hidden="true" style={{ width: 34, height: 34, borderRadius: "50%", display: "grid", placeItems: "center", color: `color-mix(in srgb, ${col} var(--lab-tinta-icona, 100%), var(--lab-ink))`, background: `color-mix(in srgb, ${col} 16%, transparent)` }}><IconaGioco /></span> : <img className="riga-img" src={(c.tipo === "lezione" ? copertinaLezione(c.anno, c.uda, c.titolo) : immagineUnita(c.anno, c.titolo)).src} alt="" loading="lazy" decoding="async" />}
                 <span style={{ minWidth: 0, display: "flex", flexDirection: "column", gap: 2 }}>
                   <b style={{ fontSize: 16, color: "var(--lab-ink)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{pulito(c.titolo)}</b>
                   <span style={{ fontSize: 13.5, color: "var(--lab-ink-soft)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>Anno {annoMeta(c.anno).rom} · {c.tipo === "lezione" ? "Lezione · " + pulito(c.uda) : c.tipo === "verifica" ? "Verifica di fine unità · " + pulito(c.uda) : "Unità di apprendimento"}</span>
@@ -1400,8 +1315,8 @@ function VociTrovate({ voci, I, setQ }) {
               const [a, u, t, soloUda] = I.lezioni[li];
               const col = colore(a);
               return (
-                <a key={li} href={soloUda ? hrefUda(a, u) : hrefLezione(a, u, t)} className="lab-riga" onClick={() => setQ("")}>
-                  <span aria-hidden="true" style={{ width: 34, height: 34, borderRadius: "50%", display: "grid", placeItems: "center", color: `color-mix(in srgb, ${col} var(--lab-tinta-icona, 100%), var(--lab-ink))`, background: `color-mix(in srgb, ${col} 16%, transparent)` }}><IconaLibro /></span>
+                <a key={li} href={soloUda ? hrefUda(a, u) : hrefLezione(a, u, t)} className="lab-riga lab-riga--img" onClick={() => setQ("")}>
+                  <img className="riga-img" src={(soloUda ? immagineUnita(a, u) : copertinaLezione(a, u, t)).src} alt="" loading="lazy" decoding="async" />
                   <span style={{ minWidth: 0, display: "flex", flexDirection: "column", gap: 2 }}>
                     <b style={{ fontSize: 16, color: "var(--lab-ink)" }}>{pulito(t)}</b>
                     <span style={{ fontSize: 13.5, color: "var(--lab-ink-soft)" }}>Anno {annoMeta(a).rom} · {pulito(u)} · {volte(n)}</span>
@@ -1432,8 +1347,8 @@ function NelTesto({ ris, parole, setQ }) {
         const altre = [...new Set(g.pagine.filter((x) => x.pdf && x.p !== m.p).map((x) => x.p))].sort((x, y) => x - y).slice(0, 6);
         return (
           <div key={g.a + g.u + g.l + (g.t || "")} className="lab-trovato">
-            <a href={g.l ? hrefLezione(g.a, g.u, g.l) : hrefUda(g.a, g.u)} className="lab-riga" onClick={() => setQ("")}>
-              <span aria-hidden="true" style={{ width: 34, height: 34, borderRadius: "50%", display: "grid", placeItems: "center", color: `color-mix(in srgb, ${col} var(--lab-tinta-icona, 100%), var(--lab-ink))`, background: `color-mix(in srgb, ${col} 16%, transparent)` }}><IconaLibro /></span>
+            <a href={g.l ? hrefLezione(g.a, g.u, g.l) : hrefUda(g.a, g.u)} className="lab-riga lab-riga--img" onClick={() => setQ("")}>
+              <img className="riga-img" src={(g.l ? copertinaLezione(g.a, g.u, g.l) : immagineUnita(g.a, g.u)).src} alt="" loading="lazy" decoding="async" />
               <span style={{ minWidth: 0, display: "flex", flexDirection: "column", gap: 2 }}>
                 <b style={{ fontSize: 16, color: "var(--lab-ink)" }}>{pulito(g.l || g.t)}</b>
                 <span style={{ fontSize: 13.5, color: "var(--lab-ink-soft)" }}>Anno {annoMeta(g.a).rom} · {pulito(g.u)} · {volte(g.nf || g.n)}</span>
@@ -1547,9 +1462,9 @@ const leggiScuro = () => document.documentElement.dataset.tema !== "chiaro";
 const iscriviTema = (f) => { addEventListener("lab:tema", f); return () => removeEventListener("lab:tema", f); };
 function cambiaTema() {
   const next = leggiScuro() ? "chiaro" : "scuro";
-  conTransizione(() => { document.documentElement.dataset.tema = next; });
+  /* l'avviso parte insieme al cambio, dentro la dissolvenza: prima arrivava in anticipo e la cappella restava di notte */
+  conTransizione(() => { document.documentElement.dataset.tema = next; window.dispatchEvent(new Event("lab:tema")); });
   try { localStorage.setItem("tema_lab", next); } catch (e) {}
-  window.dispatchEvent(new Event("lab:tema"));
 }
 /* sul desktop è fisso in basso a destra; sul telefono sta nel footer
    (fisso copriva la mascotte delle schede e i tag: vedi app.css) */
@@ -1618,7 +1533,7 @@ function Footer({ autore, iscrizione, festa }) {
         <a href="privacy.html" style={{ color: "var(--lab-ink-soft)", textDecoration: "underline", textUnderlineOffset: 3 }}>Privacy e cookie</a>
       </span>
       <Amdg />
-      <span style={{ justifySelf: "end", display: "flex", alignItems: "center", gap: 13 }}>
+      <span className="lab-footer-link" style={{ justifySelf: "end", display: "flex", alignItems: "center", gap: 13 }}>
         {/* l'indice statico delle lezioni (pagine per Google, generate da seo/genera.py) */}
         <a href="lezioni/" style={{ whiteSpace: "nowrap", color: "var(--lab-muted)" }}>Indice delle lezioni</a>
         <a href="indice/" style={{ whiteSpace: "nowrap", color: "var(--lab-muted)" }}>Indice dei nomi</a>
@@ -1633,12 +1548,39 @@ function Footer({ autore, iscrizione, festa }) {
   );
 }
 
-/* ---------- navigazione (indirizzi #anno/1/uda/…, come prima) ---------- */
+/* ---------- navigazione (indirizzi #anno/1/uda/…, come prima) ----------
+   Dove il browser lo sa fare (View Transitions) l'immagine della scheda toccata
+   diventa l'immagine in testa alla pagina, e tornando indietro rientra al suo posto. */
+let schedaToccata = null, daCapo = false;   /* daCapo: si va alla home dal logo o da «← Home», quindi in cima */
+addEventListener("click", (e) => {
+  if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;   /* si apre altrove: qui non si va da nessuna parte */
+  const a = e.target.closest && e.target.closest("a[href^='#']"); if (!a) return;
+  const v = a.closest("[data-vt]") || a; schedaToccata = v.dataset && v.dataset.vt ? v.dataset.vt : null;
+}, true);
+/* tornando indietro Chrome rimette da sé lo scorrimento, ma la pagina è cambiata e sbaglia punto: per pochi fotogrammi lo si tiene fermo */
+const tieni = (y) => { let n = 8; const f = () => { if (Math.abs(scrollY - y) > 1) vaiA(y); if (--n) requestAnimationFrame(f); }; requestAnimationFrame(f); };
+const nomina = (el) => { if (el) el.style.viewTransitionName = "immagine"; return el; };
+const imgScheda = (k) => { if (!k) return null; const v = document.querySelector(`[data-vt="${CSS.escape(k)}"]`); const i = v && (v.querySelector("img") || (v.closest(".domanda") && v.closest(".domanda").querySelector("img")) || (v.closest(".prog") && v.closest(".prog").querySelector(".prog-img .su"))); if (!i) return null; const r = i.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight ? i : null; };
+const imgTesta = () => { const i = document.querySelector("main [data-hero]"); if (!i) return null; const r = i.getBoundingClientRect(); return r.bottom > 40 ? i.closest(".arte") || i : null; };
 function useHash() {
   const leggi = () => location.hash.replace(/^#/, "");
   const [h, setH] = useState(leggi);
   useEffect(() => {
-    const f = () => setH(leggi());
+    let ultimaScheda = null; const posizioni = {}; let prima = leggi();
+    const f = () => {
+      const dopo = leggi(); const k = schedaToccata, su = daCapo; schedaToccata = null; daCapo = false;
+      const indietro = !k && prima.startsWith(dopo) && dopo.length < prima.length;
+      posizioni[prima] = scrollY; const y = indietro && !su ? posizioni[dopo] || 0 : 0;
+      if (!document.startViewTransition || movimentoRidotto() || document.hidden) { setH(dopo); if (y) tieni(y); if (k) ultimaScheda = k; prima = dopo; return; }
+      const vecchia = nomina(k ? imgScheda(k) : indietro ? imgTesta() : null); let nuova = null;
+      const t = document.startViewTransition(() => {
+        flushSync(() => setH(dopo)); if (vecchia) vecchia.style.viewTransitionName = "";
+        if (y) { vaiA(y); tieni(y); }
+        if (vecchia) nuova = nomina(k ? imgTesta() : imgScheda(ultimaScheda));
+        if (k) ultimaScheda = k; prima = dopo;
+      });
+      t.finished.finally(() => { if (nuova) nuova.style.viewTransitionName = ""; });
+    };
     addEventListener("hashchange", f);
     return () => removeEventListener("hashchange", f);
   }, []);
@@ -1689,7 +1631,9 @@ function App() {
   const openerRef = useRef(null);
 
   useEffect(() => {
-    caricaDati().then((d) => {
+    /* le immagini sono un di più: dopo quattro secondi si parte lo stesso, e quando arrivano la pagina si aggiorna */
+    const immagini = caricaImmagini(() => setD((d) => (d ? { ...d } : d)));
+    Promise.all([caricaDati(), Promise.race([immagini, new Promise((r) => setTimeout(r, 4000))])]).then(([d]) => {
       setD(d);
       const md = document.querySelector('meta[name="description"]');
       if (md && d.SITE.intro) md.setAttribute("content", d.SITE.intro);
@@ -1712,7 +1656,7 @@ function App() {
   /* cambio pagina: si riparte dall'alto; dalla seconda pagina in poi l'entrata è breve */
   const primo = useRef(true);
   const [primaVista, setPrimaVista] = useState(true);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (primo.current) { primo.current = false; return; }
     vaiA(0);
     setPrimaVista(false);
@@ -1771,7 +1715,7 @@ function App() {
     }
   }, [visore]);
 
-  const home = () => { setQ(""); if (location.hash) location.hash = ""; else window.scrollTo({ top: 0, behavior: movimentoRidotto() ? "auto" : "smooth" }); };
+  const home = () => { setQ(""); if (location.hash) { daCapo = true; location.hash = ""; } else window.scrollTo({ top: 0, behavior: movimentoRidotto() ? "auto" : "smooth" }); };
   useEffect(() => {
     addEventListener("lab:home", home);
     return () => removeEventListener("lab:home", home);
@@ -1791,7 +1735,7 @@ function App() {
     const udaRaw = dec(parti[3]), udaR = risolviUda(D, annoRotta, udaRaw);
     const lezRaw = parti[4] === "lezione" && parti[5] ? dec(parti[5]) : "";
     const lezR = lezRaw ? risolviLezione(D, annoRotta, udaR, lezRaw) : "";
-    if (udaR !== udaRaw || lezR !== lezRaw) location.replace(lezR ? hrefLezione(annoRotta, udaR, lezR) : hrefUda(annoRotta, udaR));
+    if (udaR !== udaRaw || lezR !== lezRaw) location.replace(lezR ? hrefLezione(annoRotta, udaR, lezR) + (parti[6] === "leggi" ? "/leggi" : "") : hrefUda(annoRotta, udaR));
   }, [D, hash]);
 
   /* titolo della scheda del browser: dove sono */
@@ -1808,7 +1752,8 @@ function App() {
         const lezOk = !lez || (udaOk && (D.LEZ.some((x) => String(x.anno) === String(annoRotta) && normT(x.uda) === normT(uda) && normT(x.titolo) === normT(lez)) || itemsInLezione(D, annoRotta, uda, lez).length > 0));
         t = udaOk && lezOk ? `${pulito(lez || uda)} · Anno ${m.rom} · ${sito}` : `Pagina non trovata · ${sito}`;
       } else t = `${m.nome} · ${sito}`;
-    } else if (hash === "strumenti") t = "Strumenti · " + sito;
+    } else if (MUSEO && parti[0] === "museo") t = "Il museo del Lab · " + sito;
+    else if (hash === "strumenti") t = "Strumenti · " + sito;
     else if (hash === "video") t = "Video · " + sito;
     else if (annoVerifiche) t = `Verifiche · Anno ${annoMeta(annoVerifiche).rom} · ${sito}`;
     else if (verificheRotta) t = "Verifiche · " + sito;
@@ -1818,15 +1763,18 @@ function App() {
   if (!D) return <Carico />;
 
   let pagina, rotta = "";
+  const leggo = annoRotta && parti[2] === "uda" && parti[3] && parti[4] === "lezione" && parti[5] && parti[6] === "leggi" && approfondimento(parti[1], dec(parti[3]), dec(parti[5]));
   if (cercaQ.length > 1) { pagina = <RicercaPage D={D} q={cercaQ} apri={apri} setQ={setQ} />; rotta = "ricerca"; }
   else if (annoRotta) {
     if (parti[2] === "uda" && parti[3]) {
-      pagina = parti[4] === "lezione" && parti[5]
+      pagina = leggo ? <LeggiPage key={hash} D={D} n={parti[1]} uda={dec(parti[3])} lezione={dec(parti[5])} />
+        : parti[4] === "lezione" && parti[5]
         ? <LezionePage key={hash} D={D} n={parti[1]} uda={dec(parti[3])} lezione={dec(parti[5])} apri={apri} />
         : <UdaPage key={hash} D={D} n={parti[1]} uda={dec(parti[3])} apri={apri} />;
     } else pagina = <AnnoPage key={hash} D={D} n={parti[1]} apri={apri} />;
     rotta = "anno";
   } else if (hash === "strumenti" || hash === "video") { pagina = <ListaPage key={hash} D={D} tipo={hash} apri={apri} />; rotta = hash; }
+  else if (MUSEO && parti[0] === "museo") { pagina = <MuseoPage key={"museo" + opere().length} />; rotta = "museo"; }
   else if (annoVerifiche) { pagina = <VerificheAnnoPage key={hash} D={D} n={annoVerifiche} />; rotta = "verifiche"; }
   else if (verificheRotta) { pagina = <VerifichePage key={hash} D={D} />; rotta = "verifiche"; }   /* anche un indirizzo sbagliato (#verifiche/anno/9) porta all'archivio */
   else { pagina = <HomePage D={D} onYear={vaiAnno} />; rotta = "home"; }
@@ -1836,7 +1784,7 @@ function App() {
 
   return (
     <PrimaVista.Provider value={primaVista}>
-      {rotta === "home" && <CursorHalo />}
+      <Visione />
       <div className="lab-app" style={{ position: "relative", zIndex: 1, minHeight: "100vh" }}>
         <Header titolo={D.SITE.titolo} onHome={home} q={q} setQ={setQ} anno={rotta === "anno" ? annoRotta : rotta === "verifiche" ? annoVerifiche : null} rotta={rotta} conStrumenti={nS} conVideo={nV} />
         <main>{pagina}</main>

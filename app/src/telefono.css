@@ -1,0 +1,81 @@
+/* =====================================================================
+   La home sugli schermi in verticale: il rosone, il titolo, i cinque anni.
+   Tutto qui dentro vale solo per .tel, che si disegna soltanto quando lo
+   schermo è più alto che largo (telefono.jsx). Il computer non lo vede.
+   ===================================================================== */
+
+/* ---------- la prima schermata: rosone, titolo e fila dei numeri, larghi uguale (85,5 centesimi dello schermo) ---------- */
+.tel{ --pollice:82px; position:relative; display:flex; flex-direction:column; margin-top:-69px; }   /* --pollice: quanto è alta la fila dei numeri */
+.tel-nave{ position:relative; isolation:isolate; display:flex; flex-direction:column; box-sizing:border-box; height:100svh; min-height:400px; padding:69px 21px var(--pollice); overflow:hidden; background:#0c0b14; }
+html[data-tema="chiaro"] .tel-nave{ background:#cfc8ba; }
+.tel-scena, .tel-scena > canvas{ position:absolute; inset:0; width:100%; height:100%; } .tel-scena{ z-index:-2; overflow:hidden; } .tel-scena > img{ position:absolute; max-width:none; pointer-events:none; opacity:0; transition:opacity 610ms ease; } .tel-scena > .arrivata{ opacity:1; }
+.tel-scena > canvas{ opacity:0; transition:opacity 987ms ease; } .tel-scena--viva > canvas{ opacity:1; }
+.tel-croce{ position:absolute; width:48px; height:48px; border-radius:50%; }
+.tel-velo{ position:absolute; inset:0; z-index:-1; pointer-events:none; background:linear-gradient(180deg, rgba(12,11,20,.5), transparent 13%), linear-gradient(0deg, var(--lab-bg) calc(var(--pollice) - 14px), transparent 38%); }
+html[data-tema="chiaro"] .tel-velo{ background:linear-gradient(180deg, rgba(250,247,241,.7), transparent 14%), linear-gradient(0deg, var(--lab-bg) calc(var(--pollice) - 14px), transparent 38%); }
+.tel-posto{ flex:1 1 0; min-height:0; margin:8px -21px 0; pointer-events:none; }   /* il posto del rosone: tutto quello che il testo lascia libero */
+.tel-testo{ flex:none; text-align:center; animation:labSu 987ms var(--lab-ease-out) both; }
+.tel h1{ margin:0; font-size:min(9.3vw,64px); line-height:1.1; letter-spacing:-.02em; } .tel h1 em{ display:inline-block; padding:0 .06em .1em 0; font-weight:500; }
+html:not([data-tema="chiaro"]) .tel h1 em{ background-image:linear-gradient(100deg,#c4adff,#7fdcf5); } html[data-tema="chiaro"] .tel h1 em{ background-image:linear-gradient(100deg,#5A2FCB,#0B6178); }
+.tel-patrono{ margin:4px 0 0; font-size:11.5px; letter-spacing:.14em; } html[data-tema="chiaro"] .tel-patrono{ color:#664710 !important; }
+.tel-testo--invito{ padding-bottom:44px; }   /* il posto dell'invito, che sta con i numeri: scende con loro e svanisce quando arrivano le unità */
+.tel-invito{ position:absolute; left:0; right:0; bottom:calc(100% - 5px); text-align:center; font-size:16px; line-height:1.4; font-weight:600; color:var(--lab-ink); transition:opacity 377ms ease; } .tel-anni--barra .tel-invito, .tel-anni--via .tel-invito{ opacity:0; }
+.tel-riprendi{ margin:21px 0 0; } .tel-riprendi p{ margin:8px 0 0; font-size:14px; line-height:1.4; color:var(--lab-ink-soft); text-wrap:balance; }
+
+/* ---------- i cinque anni: tondi come i medaglioni del rosone. Restano in basso, sotto il pollice, finché c'è l'elenco ---------- */
+.tel-anni{ order:3; position:sticky; bottom:0; z-index:20; box-sizing:content-box; height:var(--pollice); padding-bottom:env(safe-area-inset-bottom,0px); display:grid; grid-auto-flow:column; align-items:center; justify-content:center; gap:3.3vw; pointer-events:none; }
+/* il fondo è dello stesso colore della pagina: sotto il rosone non si vede, sopra le righe le nasconde */
+.tel-anni::before{ content:""; position:absolute; inset:16px 0 0; z-index:-1; pointer-events:auto; border-top:1px solid transparent; background:var(--lab-bg); transition:border-color 233ms ease; } .tel-anni--barra::before{ border-top-color:var(--lab-line); }
+.tel-anni button::after{ content:""; position:absolute; inset:-9px -1.65vw; }   /* si tocca tutta la colonna, anche quando il tondo si fa piccolo */
+.tel-anni button{ position:relative; pointer-events:auto; width:clamp(48px,14.4vw,68px); height:clamp(48px,14.4vw,68px); padding:0; border-radius:50%; border:1.5px solid color-mix(in srgb, var(--c) 78%, transparent); background:color-mix(in srgb, var(--c) 20%, color-mix(in srgb, var(--lab-bg) 78%, transparent)); color:var(--lab-ink); font:600 clamp(20px,5.8vw,23px)/1 var(--lab-font-inscription); cursor:pointer; transition:color 233ms, background 233ms, border-color 233ms, box-shadow 233ms, transform 377ms var(--lab-ease-out); }
+.tel-anni--barra button{ transform:translateY(8px) scale(.84); }   /* sopra le righe la fila si fa più bassa: più posto all'elenco */
+.tel-anni .passa{ background:color-mix(in srgb, var(--c) 34%, var(--lab-bg)); border-color:var(--c); box-shadow:0 0 21px color-mix(in srgb, var(--c) 45%, transparent); }
+.tel-anni .su{ color:#14131F; background:var(--c); border-color:var(--c); box-shadow:0 0 21px color-mix(in srgb, var(--c) 38%, transparent); }
+html[data-tema="chiaro"] .tel-anni .su:not([data-n="1"]):not([data-n="5"]){ color:#fff; }   /* nel tema chiaro blu, viola e magenta sono scuri: il numero va in bianco */
+
+/* ---------- le unità: ogni riga è un oggetto e il suo nome, senza riquadri ---------- */
+.tel-elenco{ order:2; position:relative; box-sizing:border-box; width:100%; max-width:1140px; margin:-48px auto 0; padding:34px 21px 8px; }   /* comincia dietro la fila dei numeri: scorrendo non resta un vuoto */
+.tel-elenco a{ scroll-margin-bottom:98px; }   /* con la tastiera, la riga che ha il fuoco non finisce sotto la fila dei numeri */
+.tel-anno{ animation:labSu 610ms var(--lab-ease-out) both; }
+.tel-elenco::before{ content:""; position:absolute; z-index:-1; left:0; right:0; top:0; height:260px; pointer-events:none; background:linear-gradient(180deg, transparent, color-mix(in srgb, var(--c) 15%, transparent) 26%, transparent); }   /* la luce dell'anno scelto scende sull'elenco */
+.tel-elenco{ isolation:isolate; }
+.tel-capo{ display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:0 13px; margin-bottom:4px; } .tel-capo span{ font-size:14px; color:var(--lab-ink-soft); }
+.tel h2{ margin:0; font-size:min(7.7vw,40px); line-height:1.1; } .tel-desc{ margin:0 0 13px; font-size:16px; line-height:1.45; }
+.tel ul{ list-style:none; margin:0; padding:0; }
+.tel li{ position:relative; } .tel li + li::before{ content:""; position:absolute; left:117px; right:0; top:0; height:1px; background:var(--lab-line-soft); }
+.tel li a{ display:grid; grid-template-columns:100px minmax(0,1fr); align-items:center; gap:0 17px; min-height:104px; padding:6px 0; color:var(--lab-ink); text-decoration:none; }
+.tel li img{ display:block; width:100px; height:auto; background:radial-gradient(closest-side, color-mix(in srgb, var(--c) 22%, transparent), transparent); }   /* di notte, dietro l'oggetto, la luce del suo anno: stacca dal fondo anche quelli scuri */
+html[data-tema="chiaro"] .tel li img{ background:none; filter:drop-shadow(0 0 .6px rgba(88,58,14,.85)) drop-shadow(0 6px 7px rgba(70,48,20,.26)); }   /* di giorno, invece, un contorno sottile (stelle e pagine sono bianche) e l'ombra */
+.tel li img.piena{ width:76px; height:76px; margin:0 auto; object-fit:cover; border-radius:50%; filter:none; }   /* un'unità nuova che non ha ancora il suo oggetto: un tondo di vetro del suo anno */
+.tel li b{ display:block; font:600 22px/1.14 var(--lab-font-display); font-variant-numeric:lining-nums; text-wrap:balance; overflow-wrap:anywhere; } .tel li i{ display:block; margin-top:5px; font-style:normal; font-size:14px; line-height:1.35; color:var(--lab-ink-soft); } .tel li em{ display:inline; font-style:normal; color:var(--lab-oro-text); } .tel li em::before{ content:" · "; }
+.tel-piede{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; margin-top:8px; font-size:14px; color:var(--lab-ink-soft); } .tel-piede a{ display:inline-flex; align-items:center; margin-right:17px; font-weight:600; color:var(--lab-ink); }
+
+/* telefoni molto stretti: l'oggetto cede un po' di posto al nome */
+@media (max-width:340px){ .tel li a{ grid-template-columns:80px minmax(0,1fr); gap:0 13px; } .tel li img{ width:80px; } .tel li + li::before{ left:93px; } .tel li b{ font-size:20px; text-wrap:wrap; } }
+
+/* ---------- tablet: due colonne, tutto l'anno in una schermata ---------- */
+@media (min-width:620px){
+  .tel{ --pollice:96px; } .tel-anni{ gap:min(7.6vw,68px); } .tel-anni button{ font-size:24px; } .tel-patrono{ font-size:14px; } .tel-invito{ font-size:19px; } .tel-elenco{ padding-top:55px; }
+  .tel-capo{ justify-content:flex-start; gap:0 21px; } .tel-capo span{ font-size:16px; } .tel-desc{ font-size:18px; margin-bottom:21px; }
+  .tel ul{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 34px; } .tel li a{ grid-template-columns:128px minmax(0,1fr); min-height:144px; } .tel li img{ width:128px; } .tel li img.piena{ width:96px; height:96px; } .tel li b{ font-size:24px; } .tel li + li::before{ left:145px; } .tel li:nth-child(2)::before{ display:none; }
+}
+
+/* ---------- la testata sopra il rosone è leggera: la casella «Cerca…» lascia vedere la pietra ---------- */
+@media (max-aspect-ratio:1/1), (max-height:480px){
+  .lab-testata--nave.lab-testata--alta .lab-search:not(:focus-within){ background:color-mix(in srgb, var(--lab-bg) 34%, transparent) !important; border-color:color-mix(in srgb, var(--lab-ink) 20%, transparent) !important; }
+  .lab-testata--nave.lab-testata--alta .lab-search input::placeholder{ color:var(--lab-ink-soft); opacity:1; }
+}
+
+/* ---------- il resto della pagina: solo gli spazi ---------- */
+.tel ~ .lab-casa .domanda{ margin-top:21px; }
+@media (max-width:720px){ .tel ~ .lab-pagina .lab-about{ margin-top:34px !important; } .tel ~ .lab-pagina .lab-pensiero{ margin-top:21px !important; } }
+
+/* schermo grande in verticale con la modalità LIM: la pagina è ingrandita 1,618 volte */
+@media (min-width:1100px){ html[data-lim] .tel-nave{ height:calc(100svh / 1.618); } }
+/* senza svh (Safari prima della 15.4) 100vh conta anche la barra del browser: l'invito finirebbe sotto i numeri */
+@supports not (height:1svh){ .tel-nave{ height:88vh; } }
+/* senza color-mix (Safari prima della 16.2): vedi la nota in luce.css */
+@supports not (color:color-mix(in srgb, red, blue)){
+  .tel-anni button{ border:1.5px solid var(--c); background:var(--lab-bg); } .tel-anni .passa{ background:var(--lab-surface-2); } .tel-anni .su{ background:var(--c); } .tel li img{ background:none; }
+  .lab-testata--nave.lab-testata--alta .lab-search:not(:focus-within){ background:transparent !important; border-color:var(--lab-muted) !important; }
+}
