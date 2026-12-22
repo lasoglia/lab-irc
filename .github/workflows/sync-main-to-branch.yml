@@ -13,6 +13,9 @@ name: Sincronizza contenuti su branch verifiche
 # data/seo.json, solo sul branch verifiche (da cui si pubblica il sito),
 # più l'indice dei nomi (indice/, data/indice-uso.json) e il testo per la
 # ricerca del sito (data/testi.json): vedi seo/indice.py.
+# Prima ancora aggiorna copertine, museo e schede dei fascicoli (seo/immagini.py):
+# un file rotto si salta con un avviso giallo in cima alla pagina dell'Action; se lo
+# script si ferma, restano i file di prima.
 # Con il secret ANTHROPIC_API_KEY i titoli e le descrizioni li scrive
 # Claude; senza, lo script li ricava dai dati del sito. Non modifica mai
 # i file in uploads/ (--no-artefatti), così le unioni da main restano
@@ -70,6 +73,26 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+
+      - name: Immagini e schede del sito
+        if: steps.check.outputs.esiste == 'true' && hashFiles('seo/immagini.py') != ''
+        continue-on-error: true
+        run: |
+          # copertine, opere del museo, schede dei fascicoli e testi da leggere nel sito: senza IA, legge i file delle lezioni
+          if pip install --quiet pillow pdfminer.six && python seo/immagini.py; then
+            git add assets/opere assets/copertine data/immagini.json data/schede.json data/approfondimenti.json
+            if git diff --cached --quiet; then
+              echo "Immagini già aggiornate: niente da salvare."
+            else
+              git commit -m "Immagini: aggiornate copertine, museo e schede"
+              git push origin claude/lab-irc-exam-platform-v2-712y8s
+            fi
+          else
+            # si torna ai file di prima: niente deve finire a metà nel commit del passo dopo
+            git reset --quiet --hard
+            git clean -fdq assets data
+            echo "::warning title=Immagini non aggiornate::Copertine, museo e schede sono rimasti quelli di prima. Il motivo è nelle righe di questo passo; le lezioni sono comunque sincronizzate."
+          fi
 
       - name: Pagine per Google (SEO)
         if: steps.check.outputs.esiste == 'true' && hashFiles('seo/genera.py') != ''

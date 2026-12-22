@@ -24,6 +24,17 @@ Il repository è pubblico: non scrivere mai qui dati personali, chiavi o nomi di
 - `seo/indexnow.py` avvisa Bing delle pagine cambiate (codice pubblico in `indexnow.txt`). La ricerca è anche
   un indirizzo: `www.labirc.it/?q=parola`.
 
+## Grafica del sito (dal 22/12/2026)
+- Il codice sta in `app/src/` e si costruisce con `npm run build` in `app/` (scrive `assets/app.js`, `app.css`, `scena3d.js`).
+- Ogni livello ha il suo materiale: cappella (home), vetrata (anno), oggetto 3D (unità), oro e smalto (lezione). Una vetrata
+  si vede una volta sola per pagina: le ripetizioni non piacciono a Matteo.
+- Home: `nave.jsx` per computer e LIM, `telefono.jsx` per gli schermi in verticale. La fila degli anni è una sola.
+- Il museo è in pausa (`MUSEO` in `app/src/immagini.js`): le opere si vedono nelle lezioni.
+- Copertine, opere e schede dei fascicoli le aggiorna la sincronizzazione con `seo/immagini.py`, senza IA. Vetrate, oggetti e
+  smalti nascono in `grafica/`: istruzioni in `grafica/README.md`. Una lezione nuova riceve da sola copertina e smalti.
+- Nelle figure mai simboli che si prestino a equivoci (compasso, squadra, mazzuolo, chiave di volta, colonna spezzata, occhi,
+  piramidi, triangoli raggiati) e mai volti sacri disegnati: ci sono oggetti e luoghi.
+
 ## Social
 - **Dal 21 novembre 2026 i social non passano più da questo repository** (decisione di Matteo): le Action
   social sono state tolte, la cartella `promozione/` è stata tolta dal sito e dalla storia e da qui non si
