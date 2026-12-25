@@ -2427,6 +2427,20 @@
           "in_evidenza": false
         }
       ]
+    },
+    {
+      "titolo": "Chi ha vestito di rosso Babbo Natale",
+      "anno": "1",
+      "uda": "Speciale Natale",
+      "ordine": 1,
+      "materiali": [
+        {
+          "file": "/uploads/i-natale-nicola-artefatto.html",
+          "titolo": "Lezione interattiva",
+          "tipo": "Artefatto interattivo",
+          "in_evidenza": false
+        }
+      ]
     }
   ]
 }
