@@ -2469,6 +2469,34 @@
           "in_evidenza": false
         }
       ]
+    },
+    {
+      "titolo": "Perché il 25 dicembre",
+      "anno": "5",
+      "uda": "Speciale Natale",
+      "ordine": 1,
+      "materiali": [
+        {
+          "file": "/uploads/v-natale-dicembre-artefatto.html",
+          "titolo": "Lezione interattiva",
+          "tipo": "Artefatto interattivo",
+          "in_evidenza": false
+        }
+      ]
+    },
+    {
+      "titolo": "Chi sorvegliava gli abeti",
+      "anno": "4",
+      "uda": "Speciale Natale",
+      "ordine": 1,
+      "materiali": [
+        {
+          "file": "/uploads/iv-natale-abete-artefatto.html",
+          "titolo": "Lezione interattiva",
+          "tipo": "Artefatto interattivo",
+          "in_evidenza": false
+        }
+      ]
     }
   ]
 }
