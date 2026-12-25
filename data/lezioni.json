@@ -658,7 +658,7 @@
       "titolo": "Genesi vuole spiegare un meccanismo? Arte, fede e scienza su Gen 1",
       "anno": "1",
       "uda": "La Bibbia si impara a leggere",
-      "ordine": 1,
+      "ordine": 2,
       "materiali": [
         {
           "file": "/uploads/i-3-2-genesi-arte-fede-scienza-artefatto.html",
@@ -678,7 +678,7 @@
       "titolo": "Un libro o una biblioteca? Una Bibbia, molti canoni",
       "anno": "1",
       "uda": "La Bibbia si impara a leggere",
-      "ordine": 2,
+      "ordine": 1,
       "materiali": [
         {
           "file": "/uploads/i-3-1-bibbia-molti-canoni-artefatto.html",
@@ -798,7 +798,7 @@
       "titolo": "Se è un dono, perché impegnarsi? La grazia a caro prezzo",
       "anno": "4",
       "uda": "Devo meritarmi tutto",
-      "ordine": 3,
+      "ordine": 4,
       "materiali": [
         {
           "file": "/uploads/iv-2-4-grazia-a-caro-prezzo-artefatto.html",
@@ -818,7 +818,7 @@
       "titolo": "Sola fide? La giustificazione nel suo orizzonte",
       "anno": "4",
       "uda": "Devo meritarmi tutto",
-      "ordine": 4,
+      "ordine": 3,
       "materiali": [
         {
           "file": "/uploads/iv-2-3-sola-fide-giustificazione-artefatto.html",
@@ -838,7 +838,7 @@
       "titolo": "Cambiare il modo di leggere e di partecipare",
       "anno": "5",
       "uda": "Una Chiesa dentro la storia",
-      "ordine": 3,
+      "ordine": 4,
       "materiali": [
         {
           "file": "/uploads/v-2-3-cambiare-modo-leggere-partecipare-artefatto.html",
@@ -858,7 +858,7 @@
       "titolo": "Davanti ai totalitarismi: che cosa fece la Chiesa?",
       "anno": "5",
       "uda": "Una Chiesa dentro la storia",
-      "ordine": 4,
+      "ordine": 3,
       "materiali": [
         {
           "file": "/uploads/v-2-4-chiesa-e-totalitarismi-artefatto.html",
@@ -992,7 +992,7 @@
       "titolo": "Mettere in comune",
       "anno": "2",
       "uda": "Una comunità che sa riparare",
-      "ordine": 1,
+      "ordine": 2,
       "materiali": [
         {
           "file": "/uploads/ii-3-2-mettere-comune-artefatto.html",
@@ -1012,7 +1012,7 @@
       "titolo": "Beati chi? Le regole di una comunità nuova",
       "anno": "2",
       "uda": "Una comunità che sa riparare",
-      "ordine": 2,
+      "ordine": 1,
       "materiali": [
         {
           "file": "/uploads/ii-3-1-beati-regole-comunita-nuova-artefatto.html",
@@ -1249,7 +1249,7 @@
       ]
     },
     {
-      "titolo": "Anche per i pagani",
+      "titolo": "Anche per i pagani?",
       "anno": "2",
       "uda": "Una comunità che sa riparare",
       "ordine": 4,
@@ -1369,7 +1369,7 @@
       ]
     },
     {
-      "titolo": "Si può mettere la fede in discussione",
+      "titolo": "Si può mettere la fede in discussione?",
       "anno": "3",
       "uda": "Credere, ragionare, obbedire",
       "ordine": 2,
