@@ -2441,6 +2441,20 @@
           "in_evidenza": false
         }
       ]
+    },
+    {
+      "titolo": "Chi ha messo la corona ai Magi",
+      "anno": "2",
+      "uda": "Speciale Natale",
+      "ordine": 1,
+      "materiali": [
+        {
+          "file": "/uploads/ii-natale-magi-artefatto.html",
+          "titolo": "Lezione interattiva",
+          "tipo": "Artefatto interattivo",
+          "in_evidenza": false
+        }
+      ]
     }
   ]
 }
