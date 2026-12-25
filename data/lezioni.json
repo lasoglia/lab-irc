@@ -2455,6 +2455,20 @@
           "in_evidenza": false
         }
       ]
+    },
+    {
+      "titolo": "Una mangiatoia senza bambino",
+      "anno": "3",
+      "uda": "Speciale Natale",
+      "ordine": 1,
+      "materiali": [
+        {
+          "file": "/uploads/iii-natale-greccio-artefatto.html",
+          "titolo": "Lezione interattiva",
+          "tipo": "Artefatto interattivo",
+          "in_evidenza": false
+        }
+      ]
     }
   ]
 }
