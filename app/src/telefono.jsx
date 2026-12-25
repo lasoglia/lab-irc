@@ -69,7 +69,7 @@ function Rosone({ posto, acceso, preme, tocca, onViva }) {
 }
 
 let passata = false, giaScelto = false;   /* in questa visita: la luce ha già fatto il suo giro; un anno è già stato scelto (allora resta acceso anche tornando in cima) */
-export function CasaTelefono({ D, P, orme, riprendi, festa }) {
+export function CasaTelefono({ D, P, orme, riprendi, festa, invito }) {
   const { anni, A, n, nl, anno, tasti, linguette } = P;
   const posto = useRef(null), elenco = useRef(null), [barra, setBarra] = useState(false), [dentro, setDentro] = useState(false), [scelto, setScelto] = useState(giaScelto || !!orme.anno), [giro, setGiro] = useState(0), [premuto, setPremuto] = useState(0);
   const parole = String(D.SITE.sottotitolo || "Il laboratorio di Religione").trim().split(/\s+/), ultima = parole.pop(), patrono = String(D.SITE.patrono || "").trim();
@@ -112,6 +112,7 @@ export function CasaTelefono({ D, P, orme, riprendi, festa }) {
           <h1>{parole.join(" ")} <em className="lab-grad-text">{ultima}</em></h1>
           {patrono && <p className={"nave-eb tel-patrono" + (festa ? " lab-patrono--festa" : "")}>{patrono} · {festa ? "oggi è la sua festa" : "patrono"}</p>}
           {riprendi && <div className="tel-riprendi"><Button href={riprendi.href}>{riprendi.etichetta}</Button><p>{riprendi.didascalia}</p></div>}
+          {invito && <div className="tel-natale">{invito}</div>}
         </div>
       </section>
       <div className={"tel-anni" + (barra ? " tel-anni--barra" : "") + (dentro ? " tel-anni--via" : "")} role="tablist" {...(riprendi ? { "aria-label": "Scegli l'anno" } : { "aria-labelledby": "tel-invito" })} ref={linguette} onKeyDown={tasti}>

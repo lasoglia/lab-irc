@@ -213,7 +213,7 @@ function migraChiave(k) {
 }
 
 export async function caricaDati() {
-  const [site, anni, mat, str, vid, uda, lez, ver] = await Promise.all([
+  const [site, anni, mat, str, vid, uda, lez, ver, nat] = await Promise.all([
     load("data/site.json", SAMPLE.site),
     load("data/anni.json", SAMPLE.anni),
     load("data/materiali.json", SAMPLE.materiali),
@@ -222,12 +222,17 @@ export async function caricaDati() {
     load("data/uda.json", []),
     load("data/lezioni.json", []),
     load("data/verifiche.json", []),
+    load("data/natale.json", []),
   ]);
   const MAT = pickArr(mat, "materiali");
   const STR = pickArr(str, "strumenti");
   const VID = pickArr(vid, "video");
-  const UDA = pickArr(uda, "uda");
-  const LEZ = pickArr(lez, "lezioni");
+  /* lo Speciale Natale sta per conto suo (natale.jsx): non è tra le lezioni e non conta da nessuna parte. Se una delle cinque
+     finisce tra le unità (caricata da una pagina Importa rimasta aperta da prima), si riconosce dal nome del file e torna qui */
+  const NAT = pickArr(nat, "lezioni");
+  const diNatale = (l) => (Array.isArray(l.materiali) ? l.materiali : []).some((m) => { const x = m && NAT.find((y) => y.nome === String(m.file || "").split("/").pop()); if (x && !x.file) x.file = m.file; return !!x; });
+  const LEZ = pickArr(lez, "lezioni").filter((l) => !diNatale(l));
+  const UDA = pickArr(uda, "uda").filter((u) => normT(u.titolo) !== "speciale natale" || LEZ.some((l) => String(l.anno) === String(u.anno) && normT(l.uda) === normT(u.titolo)));
 
   /* i file caricati dentro una lezione ("File della lezione") diventano
      materiali di quella lezione: anno e UDA sono quelli della lezione */
@@ -278,7 +283,13 @@ export async function caricaDati() {
     .filter((v) => { const k = chiaveItem(v); if (vistiVer.has(k)) return false; vistiVer.add(k); return true; });   /* la stessa voce due volte conta una */
   const NOTA_VER = ver && !Array.isArray(ver) && ver.nota ? String(ver.nota).trim() : "";
 
-  return { SITE: { ...SAMPLE.site, ...(site || {}) }, ANNIDESC: anni || {}, UDA, LEZ, ITEMS: UNICI, VER, NOTA_VER };
+  /* senza file la lezione di Natale non c'è ancora */
+  const NATALE = NAT
+    .filter((l) => l && annoMeta(l.anno) && l.titolo && l.file)
+    .map((l) => ({ ...l, anno: String(l.anno), opera: l.opera || { t: l.titolo, a: "", lic: "" } }))
+    .sort((a, b) => a.anno - b.anno);
+
+  return { SITE: { ...SAMPLE.site, ...(site || {}) }, ANNIDESC: anni || {}, UDA, LEZ, ITEMS: UNICI, VER, NOTA_VER, NATALE };
 }
 
 export const matchAnno = (item, n) => String(item.anno) === String(n);

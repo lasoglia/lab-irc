@@ -111,7 +111,7 @@ function Cappella({ anni, hi, acceso, setHi, scegli }) {
 }
 
 let sceltoOra = false;   /* in questa visita un anno è già stato scelto: la sua vetrata resta accesa */
-export function Nave({ site, anni, P, scegli, riprendi, festa }) {
+export function Nave({ site, anni, P, scegli, riprendi, festa, invito }) {
   const [hi, setHi] = useState(0), [vista, setVista] = useState(false), [scelto, setScelto] = useState(sceltoOra);
   /* la fila sotto le vetrate è l'unica fila di anni: finché le unità non si vedono è un invito, poi si accende il numero scelto */
   useEffect(() => {
@@ -136,6 +136,7 @@ export function Nave({ site, anni, P, scegli, riprendi, festa }) {
           <p className="nave-intro">{site.intro}<span aria-hidden="true" style={{ color: "transparent" }}> A·M·D·G</span></p>
           <div className="nave-cta">
             {riprendi ? <><Button href={riprendi.href}>{riprendi.etichetta}</Button><Button variant="ghost" onClick={() => scegli(0)}>Scegli l'anno</Button></> : <Button onClick={() => scegli(0)}>Scegli il tuo anno →</Button>}
+            {invito}
           </div>
           {riprendi && <p className="nave-nota">{riprendi.didascalia}</p>}
         </div>

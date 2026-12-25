@@ -48,11 +48,13 @@ import { CasaTelefono } from "./telefono.jsx";
 import { Visione, Striscia, MuseoPage } from "./opere.jsx";
 import { ArteVetrata, ArteRosone, ArteOggetto, ArteLezione, UnitaCard, LezioneRiga, Accesa } from "./arte.jsx";
 import { Lettore, hrefLeggi } from "./lettore.jsx";
+import { useNatale, cercaNatale, hrefNatale, imgNatale, SpecialeNatale, InvitoNatale, FasciaNatale, ArteNatale, ApriNatale, DopoNatale } from "./natale.jsx";
 
 import "./app.css";
 import "./luce.css";
 import "./telefono.css";
 import "./miniata.css";
+import "./natale.css";
 import "./stampa.css";
 
 const EASE = "cubic-bezier(.16,1,.3,1)";
@@ -376,19 +378,23 @@ function HomePage({ D, onYear }) {
   };
   /* più alto che largo: telefono e tablet in verticale. Sotto i 480 px è sempre un telefono, anche quando la tastiera aperta gli toglie metà schermo */
   const verticale = useMedia("(max-aspect-ratio: 1/1), (max-width: 480px)"), festa = !!String(D.SITE.patrono || "").trim() && festaOggi(D.SITE.patrono_festa);
+  const invito = useNatale() && D.NATALE.length > 0 ? <InvitoNatale /> : null;   /* solo a dicembre */
   const prove = Object.keys(lezioniDiProva()).map((k) => D.LEZ.find((l) => normT(`${l.anno}|${l.uda}|${l.titolo}`) === k)).filter(Boolean);
+  /* i testi in prova sono quelli che ci sono: se cambia il fascicolo, il suo testo si toglie da solo (seo/immagini.py) e qui il conto torna sempre */
+  const una = prove.length === 1, quanti = ["", "Un fascicolo diventato pagina", "Due fascicoli diventati pagine", "Tre fascicoli diventati pagine"][prove.length] || "Fascicoli diventati pagine";
   return (
     <>
       {verticale
-        ? <CasaTelefono D={D} P={P} orme={orme} riprendi={riprendi} festa={festa} />
-        : <Nave key={cappella() ? "luce" : "ferma"} site={D.SITE} anni={anni} P={P} scegli={vaiAgliAnni} riprendi={riprendi} festa={festa} />}
+        ? <CasaTelefono D={D} P={P} orme={orme} riprendi={riprendi} festa={festa} invito={invito} />
+        : <Nave key={cappella() ? "luce" : "ferma"} site={D.SITE} anni={anni} P={P} scegli={vaiAgliAnni} riprendi={riprendi} festa={festa} invito={invito} />}
       <div className={"lab-pagina lab-casa" + (MUSEO ? "" : " lab-casa--seguita")} style={{ maxWidth: 1140, margin: "0 auto", padding: "0 21px 89px" }}>
         {!verticale && <Programma D={D} P={P} />}
+        <SpecialeNatale lista={D.NATALE} />
         <DomandaDiOggi D={D} />
         {prove.length > 0 && (
           <section aria-label="Approfondimenti da leggere qui">
-            <SectionHead eyebrow="In prova" title="Gli approfondimenti, da leggere qui" sub="Tre fascicoli diventati pagine: immagini, note, domande e una scena in 3D da provare." />
-            <div className="prove">{prove.map((l, i) => { const c = copertinaLezione(l.anno, l.uda, l.titolo), sc = scheda(l.anno, l.uda, l.titolo), intera = c.opera && (approfondimento(l.anno, l.uda, l.titolo) || {}).intera; return (
+            <SectionHead eyebrow="In prova" title={una ? "Un approfondimento, da leggere qui" : "Gli approfondimenti, da leggere qui"} sub={quanti + ": immagini, note, domande e una scena in 3D da provare."} />
+            <div className="prove" data-n={Math.min(prove.length, 3)}>{prove.map((l, i) => { const c = copertinaLezione(l.anno, l.uda, l.titolo), sc = scheda(l.anno, l.uda, l.titolo), intera = c.opera && (una || (approfondimento(l.anno, l.uda, l.titolo) || {}).intera); return (
               <Accesa as="a" key={l.titolo} href={hrefLeggi(l.anno, l.uda, l.titolo)} className="prova lab-fig" ritardo={i * 89} data-vt={"l|" + l.anno + "|" + l.titolo}>
                 <img src={intera ? urlOpera(c.opera.id) : c.src} alt="" loading="lazy" decoding="async" ref={inquadra(intera ? c.p : c.q || [50, 38])} /><span><i>Anno {annoMeta(l.anno).rom}{sc ? ` · ${sc.m} minuti` : ""}</i><b>{pulito(l.titolo)}</b></span></Accesa>); })}</div>
           </section>
@@ -465,7 +471,7 @@ function faiParlare(ref, testo) {
 
 /* testata colorata della pagina: il "picco" visivo (una sola figura: la mascotte).
    I colori stanno in app.css (.lab-pagina-hero--anno / --neutra, tema chiaro, LIM). */
-function PaginaHero({ color, glifo, eyebrow, titolo, desc, mascotte, compatto, neutro, saluto, mascotteRef, luce, arte, lezione }) {
+function PaginaHero({ color, glifo, eyebrow, titolo, desc, mascotte, compatto, neutro, saluto, mascotteRef, luce, arte, lezione, children }) {
   const conM = !!mascotte;
   const stretto = useStretto();
   const prima = usePrimaVista();
@@ -535,6 +541,7 @@ function PaginaHero({ color, glifo, eyebrow, titolo, desc, mascotte, compatto, n
         </div>
         <h1 style={{ fontSize: compatto ? "clamp(26px,4vw,42px)" : "clamp(33px,5vw,55px)", margin: "0 0 8px", textWrap: "balance", overflowWrap: "anywhere", animation: `labSu 610ms ${EASE} 89ms both` }}>{pulito(titolo)}</h1>
         {desc && <p style={{ margin: 0, fontSize: 17, lineHeight: 1.5, maxWidth: "46ch", textWrap: "pretty", animation: `labSu 610ms ${EASE} 178ms both` }}>{desc}</p>}
+        {children}
       </div>
       {voce && <span key={voce.id} className={"lab-voce" + (voce.via ? " via" : "")} role="status">{voce.testo}</span>}
     </div>
@@ -850,6 +857,7 @@ function AnnoPage({ D, n, apri }) {
       <Briciole sopra voci={[{ testo: "Anno " + meta.rom }]} su={{ testo: "Home" }} />
       <PaginaHero color={color} luce={n === "5" ? "50%" : undefined} glifo={meta.rom} eyebrow={udas.length ? `Anno ${meta.rom} · ${quanteUnita(udas)} unità` : "Anno " + meta.rom} titolo={meta.nome} desc={descAnno(D, n)} mascotte={+n} arte={<ArteVetrata n={n} />}
         saluto={nome ? `Sono ${nome}: ti accompagno nel ${meta.nome.toLowerCase()}.` : ""} />
+      <FasciaNatale lista={D.NATALE} n={n} />
       {udas.length > 0 && (
         <>
           <SectionHead small eyebrow="Percorso" title="Unità di apprendimento" />
@@ -1035,6 +1043,21 @@ function LezionePage({ D, n, uda, lezione, apri }) {
       <Striscia n={n} uda={u.titolo} lezione={L.titolo} />
       {completa && <Fine>{v.succ || vu.succ ? "Qui hai aperto tutto. La strada continua qui sotto." : "Qui hai aperto tutto. Quando vuoi, torna all'unità per vedere il quadro."}</Fine>}
       <Continua tiles={tiles} chiama={chiama} color={color} stretto={completa} />
+    </div>
+  );
+}
+
+/* una lezione dello Speciale Natale (#natale/1 … #natale/5): fuori dalle unità, senza orme. Si apre in ogni mese */
+function NatalePage({ D, n, apri }) {
+  const meta = annoMeta(n), color = colore(n), l = D.NATALE.find((x) => x.anno === n);
+  return (
+    <div className="lab-pagina" style={{ maxWidth: 1140, margin: "0 auto", padding: "0 21px 89px" }}>
+      <Briciole sopra voci={[{ testo: "Anno " + meta.rom, href: "#anno/" + n }, { testo: "Speciale Natale" }]} su={{ testo: meta.nome, href: "#anno/" + n }} />
+      <PaginaHero color={color} luce={n === "5" ? "50%" : undefined} glifo={meta.rom} eyebrow={`Speciale Natale · Anno ${meta.rom}`} titolo={l.titolo} desc={l.descrizione} mascotte={+n} compatto saluto="Si comincia dalla lezione interattiva." lezione arte={<ArteNatale l={l} />}>
+        <ApriNatale l={l} apri={apri} />
+      </PaginaHero>
+      <DopoNatale lista={D.NATALE} l={l} />
+      <Continua tiles={[{ main: true, eyebrow: "Torna all'anno", titolo: meta.nome, meta: `${quanteUnita(udaForYear(D, n))} unità`, href: "#anno/" + n, indietro: true }]} color={color} />
     </div>
   );
 }
@@ -1232,14 +1255,30 @@ function RicercaPage({ D, q, apri, setQ }) {
   const testo = useMemo(() => (T && qd.length >= 3 ? cercaNeiTesti(T, qd) : []), [T, qd]);
   const voci = useMemo(() => (I ? cercaNellIndice(I, qd) : []), [I, qd]);
   const caricando = lunga && (T === undefined || qd !== q);
-  const tot = cartelle.length + items.length + testo.length + voci.length;
+  const natale = useNatale() ? cercaNatale(D.NATALE, q) : [];   /* solo a dicembre */
+  const tot = cartelle.length + items.length + testo.length + voci.length + natale.length;
   const righe = tutte ? cartelle : cartelle.slice(0, 4);
   const conVer = cartelle.some((c) => c.tipo === "verifica");
-  const sub = [cartelle.length && `${cartelle.length} tra unità${conVer ? ", lezioni e verifiche" : " e lezioni"}`, testo.length && `${testo.length === 1 ? "1 lezione ne parla" : testo.length + " lezioni ne parlano"} nel testo`, items.length && materiali(items.length)].filter(Boolean).join(" · ");
+  const sub = [natale.length && `${natale.length} nello Speciale Natale`, cartelle.length && `${cartelle.length} tra unità${conVer ? ", lezioni e verifiche" : " e lezioni"}`, testo.length && `${testo.length === 1 ? "1 lezione ne parla" : testo.length + " lezioni ne parlano"} nel testo`, items.length && materiali(items.length)].filter(Boolean).join(" · ");
   return (
     <div className="lab-pagina" style={{ maxWidth: 1140, margin: "0 auto", padding: "0 21px 89px" }}>
       <Briciole voci={[{ testo: "Ricerca" }]} su={{ testo: "Home" }} />
       <SectionHead small h1 eyebrow="Ricerca" title={tot ? `Risultati per «${q}»` : caricando ? `Cerco «${q}»…` : `Niente per «${q}»`} sub={sub} />
+      {natale.length > 0 && (
+        <div className="lab-regione" style={{ padding: 21, borderRadius: "var(--lab-radius)", border: "1px solid color-mix(in srgb, var(--lab-oro) 42%, var(--lab-line))", background: "var(--lab-surface)", marginBottom: 21 }}>
+          <Eyebrow>Speciale Natale</Eyebrow>
+          {natale.map((l) => (
+            <a key={l.anno} href={hrefNatale(l.anno)} className="lab-riga lab-riga--img">
+              <img className="riga-img" src={imgNatale(l, true)} alt="" loading="lazy" decoding="async" />
+              <span style={{ minWidth: 0, display: "flex", flexDirection: "column", gap: 2 }}>
+                <b style={{ fontSize: 16, color: "var(--lab-ink)" }}>{l.titolo}</b>
+                <span style={{ fontSize: 13.5, color: "var(--lab-ink-soft)" }}>Anno {annoMeta(l.anno).rom} · Lezione interattiva</span>
+              </span>
+              <span aria-hidden="true" style={{ color: "var(--lab-oro)" }}>→</span>
+            </a>
+          ))}
+        </div>
+      )}
       {voci.length > 0 && <VociTrovate voci={voci} I={I} setQ={setQ} />}
       {cartelle.length > 0 && (
         <div className="lab-regione" style={{ padding: 21, borderRadius: "var(--lab-radius)", border: "1px solid var(--lab-line)", background: "var(--lab-surface)", marginBottom: 21 }}>
@@ -1779,6 +1818,8 @@ function App() {
   /* l'archivio delle verifiche: #verifiche e #verifiche/anno/<n> */
   const verificheRotta = parti[0] === "verifiche";
   const annoVerifiche = verificheRotta && parti[1] === "anno" && annoMeta(parti[2]) ? parti[2] : null;
+  /* lo Speciale Natale: #natale/<n>. Senza il numero, o se la lezione non è ancora caricata, si va in home */
+  const diNatale = D && parti[0] === "natale" ? D.NATALE.find((l) => l.anno === parti[1]) : null;
 
   /* link con i vecchi titoli (già condivisi): la pagina è già quella di oggi, e anche l'indirizzo passa in silenzio al titolo nuovo */
   useEffect(() => { if (hash !== hashScritto) location.replace("#" + hash); }, [hash, hashScritto]);
@@ -1797,7 +1838,8 @@ function App() {
         const lezOk = !lez || (udaOk && (D.LEZ.some((x) => String(x.anno) === String(annoRotta) && normT(x.uda) === normT(uda) && normT(x.titolo) === normT(lez)) || itemsInLezione(D, annoRotta, uda, lez).length > 0));
         t = udaOk && lezOk ? `${pulito(lez || uda)} · Anno ${m.rom} · ${sito}` : `Pagina non trovata · ${sito}`;
       } else t = `${m.nome} · ${sito}`;
-    } else if (MUSEO && parti[0] === "museo") t = "Il museo del Lab · " + sito;
+    } else if (diNatale) t = `${diNatale.titolo} · Speciale Natale · ${sito}`;
+    else if (MUSEO && parti[0] === "museo") t = "Il museo del Lab · " + sito;
     else if (hash === "strumenti") t = "Strumenti · " + sito;
     else if (hash === "video") t = "Video · " + sito;
     else if (annoVerifiche) t = `Verifiche · Anno ${annoMeta(annoVerifiche).rom} · ${sito}`;
@@ -1818,7 +1860,8 @@ function App() {
         : <UdaPage key={hash} D={D} n={parti[1]} uda={dec(parti[3])} apri={apri} />;
     } else pagina = <AnnoPage key={hash} D={D} n={parti[1]} apri={apri} />;
     rotta = "anno";
-  } else if (hash === "strumenti" || hash === "video") { pagina = <ListaPage key={hash} D={D} tipo={hash} apri={apri} />; rotta = hash; }
+  } else if (diNatale) { pagina = <NatalePage key={hash} D={D} n={diNatale.anno} apri={apri} />; rotta = "natale"; }
+  else if (hash === "strumenti" || hash === "video") { pagina = <ListaPage key={hash} D={D} tipo={hash} apri={apri} />; rotta = hash; }
   else if (MUSEO && parti[0] === "museo") { pagina = <MuseoPage key={"museo" + opere().length} />; rotta = "museo"; }
   else if (annoVerifiche) { pagina = <VerificheAnnoPage key={hash} D={D} n={annoVerifiche} />; rotta = "verifiche"; }
   else if (verificheRotta) { pagina = <VerifichePage key={hash} D={D} />; rotta = "verifiche"; }   /* anche un indirizzo sbagliato (#verifiche/anno/9) porta all'archivio */
@@ -1831,7 +1874,7 @@ function App() {
     <PrimaVista.Provider value={primaVista}>
       <Visione />
       <div className="lab-app" style={{ position: "relative", zIndex: 1, minHeight: "100vh" }}>
-        <Header titolo={D.SITE.titolo} onHome={home} q={q} setQ={scriveNellaCasella} anno={rotta === "anno" ? annoRotta : rotta === "verifiche" ? annoVerifiche : null} rotta={rotta} conStrumenti={nS} conVideo={nV} />
+        <Header titolo={D.SITE.titolo} onHome={home} q={q} setQ={scriveNellaCasella} anno={rotta === "anno" ? annoRotta : rotta === "natale" ? diNatale.anno : rotta === "verifiche" ? annoVerifiche : null} rotta={rotta} conStrumenti={nS} conVideo={nV} />
         <main>{pagina}</main>
         <Footer autore={D.SITE.autore || ""} iscrizione={D.SITE.iscrizione || D.SITE.dedica} festa={!!String(D.SITE.patrono || "").trim() && festaOggi(D.SITE.patrono_festa)} />
       </div>

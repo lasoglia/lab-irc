@@ -1,0 +1,63 @@
+/* =====================================================================
+   Speciale Natale (natale.jsx). Si vede solo a dicembre: una cornice d'oro
+   leggera, le opere, le domande. Come il resto del sito: niente vetrate,
+   che stanno una volta sola nella cappella.
+   ===================================================================== */
+
+/* ---------- il riquadro in home ---------- */
+.natale{ position:relative; isolation:isolate; overflow:hidden; margin:89px 0 0; padding:34px 34px 26px; border-radius:34px; border:1px solid color-mix(in srgb, var(--lab-oro) 46%, var(--lab-line)); background:radial-gradient(76% 62% at 50% -8%, color-mix(in srgb, var(--lab-oro) 24%, transparent), transparent 72%), var(--lab-surface); }
+/* poche stelle ferme, sopra il titolo */
+.natale::before{ content:""; position:absolute; z-index:-1; inset:0 0 auto; height:150px; pointer-events:none; opacity:.8;
+  background:radial-gradient(1.6px 1.6px at 31% 24%, var(--lab-oro), transparent), radial-gradient(1.2px 1.2px at 38% 62%, var(--lab-oro), transparent), radial-gradient(2px 2px at 46% 18%, var(--lab-oro), transparent), radial-gradient(1.2px 1.2px at 53% 44%, var(--lab-oro), transparent), radial-gradient(1.6px 1.6px at 62% 14%, var(--lab-oro), transparent), radial-gradient(1.2px 1.2px at 74% 20%, var(--lab-oro), transparent), radial-gradient(1.8px 1.8px at 86% 12%, var(--lab-oro), transparent), radial-gradient(1.2px 1.2px at 95% 34%, var(--lab-oro), transparent); }
+.natale-capo{ display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:5px 34px; margin-bottom:21px; }
+.natale h2{ margin:5px 0 0; font-size:clamp(32px,3.9vw,52px); line-height:1.06; letter-spacing:-.015em; }
+.natale-capo > p{ margin:0 0 5px; max-width:34ch; font-size:17px; line-height:1.45; color:var(--lab-ink-soft); text-wrap:pretty; }
+.natale-fila{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(var(--n,5),minmax(0,1fr)); gap:13px; } .natale-fila li{ display:flex; min-width:0; }
+.natale-p{ position:relative; display:flex; flex-direction:column; width:100%; min-width:0; overflow:hidden; border-radius:21px; background:#100e17; color:#f3ead6; text-decoration:none; box-shadow:inset 0 0 0 1px rgba(227,194,122,.26), inset 0 -4px 0 var(--c); }   /* il filo in basso ha il colore dell'anno */
+.natale-p:hover{ color:#f3ead6; }
+.natale-img{ aspect-ratio:10/9; } .natale-img img{ -webkit-mask:linear-gradient(180deg,#000 72%,transparent) no-repeat; mask:linear-gradient(180deg,#000 72%,transparent) no-repeat; }
+.natale-testo{ position:relative; z-index:2; display:flex; flex-direction:column; gap:6px; padding:3px 16px 23px; }
+.natale-testo i, .natale-fascia-testo i{ font:600 12.5px/1.3 var(--lab-font-inscription); letter-spacing:.14em; text-transform:uppercase; color:#E3C27A; }
+.natale-testo b{ font:600 23px/1.13 var(--lab-font-display); font-variant-numeric:lining-nums; text-wrap:balance; }
+.natale-riga{ font-size:14.5px; line-height:1.42; text-wrap:pretty; } .natale-p .natale-riga{ color:#cdc4b2; }
+.natale-crediti{ margin:13px 0 0; font-size:12.5px; line-height:1.4; color:var(--lab-ink-soft); } .natale-crediti a{ color:inherit; text-decoration:underline; text-underline-offset:2px; white-space:nowrap; }
+@media (hover:hover){ .natale-p:hover .natale-img img, .natale-fascia:hover .natale-fascia-img img{ transform:scale(1.045); } .natale-p:hover{ box-shadow:inset 0 0 0 1px #E3C27A, inset 0 -4px 0 var(--c); } }
+.natale-p:focus-visible, .natale-fascia:focus-visible{ outline:3px solid var(--lab-oro); outline-offset:3px; }
+
+/* ---------- l'invito nella prima schermata: porta al riquadro ---------- */
+.natale-invito{ display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 17px; border-radius:999px; border:1px solid color-mix(in srgb, var(--lab-oro) 62%, transparent); background:color-mix(in srgb, var(--lab-bg) 62%, transparent); color:var(--lab-ink); font:600 15px/1 var(--lab-font-body); white-space:nowrap; cursor:pointer; transition:border-color 233ms, background 233ms; }
+.natale-invito span{ color:var(--lab-oro-text); } .natale-invito:hover{ border-color:var(--lab-oro); background:color-mix(in srgb, var(--lab-oro) 16%, color-mix(in srgb, var(--lab-bg) 70%, transparent)); }
+.tel-natale{ margin-top:13px; } .tel-natale + *{ margin-top:13px; }
+
+/* ---------- la fascia nella pagina dell'anno, prima delle unità ---------- */
+.natale-fascia{ position:relative; display:grid; grid-template-columns:minmax(0,36%) minmax(0,1fr); min-height:210px; margin:-21px 0 0; overflow:hidden; border-radius:var(--lab-radius); border:1px solid color-mix(in srgb, var(--lab-oro) 46%, var(--lab-line)); background:radial-gradient(70% 130% at 34% 0%, color-mix(in srgb, var(--lab-oro) 20%, transparent), transparent 74%), var(--lab-surface); color:var(--lab-ink); text-decoration:none; box-shadow:var(--lab-shadow); }
+.natale-fascia:hover{ color:var(--lab-ink); border-color:var(--lab-oro); }
+.accesa .natale-fascia-img{ aspect-ratio:auto; height:100%; } .natale-fascia-img img{ position:absolute; inset:0; }
+.natale-fascia-testo{ align-self:center; display:flex; flex-direction:column; gap:6px; padding:21px 34px 21px 26px; } .natale-fascia-testo i{ color:var(--lab-oro-text); }
+.natale-fascia-testo b{ font:600 clamp(26px,2.9vw,36px)/1.1 var(--lab-font-display); font-variant-numeric:lining-nums; text-wrap:balance; } .natale-fascia .natale-riga{ max-width:60ch; font-size:16.5px; color:var(--lab-ink-soft); }
+.natale-entra{ margin-top:5px; font-size:14px; font-weight:600; color:var(--lab-ink-soft); }
+
+/* ---------- la pagina della lezione ---------- */
+.natale-apri{ display:flex; flex-wrap:wrap; align-items:center; gap:10px 17px; margin-top:17px; } .natale-apri > span{ font-size:14.5px; opacity:.86; }
+.natale-crediti--pagina{ margin:-21px 0 0; } .natale--altre{ margin-top:34px; } .natale--altre h2{ margin:0; font-size:clamp(26px,3vw,36px); } .natale--altre::before{ display:none; }
+
+/* ---------- schermi stretti: una riga per ogni domanda, come le unità ---------- */
+@media (max-width:960px){
+  .natale{ margin-top:55px; padding:26px 26px 21px; }
+  .natale-fila{ grid-template-columns:minmax(0,1fr); gap:0; } .natale-fila li + li{ border-top:1px solid var(--lab-line-soft); }
+  .natale-p{ display:grid; grid-template-columns:150px minmax(0,1fr); gap:0 21px; align-items:center; padding:13px 0; overflow:visible; border-radius:0; background:none; box-shadow:none !important; color:var(--lab-ink); } .natale-p:hover{ color:var(--lab-ink); }
+  .natale-img{ width:150px; height:124px; aspect-ratio:auto; border-radius:15px; } .natale-img img{ -webkit-mask:none; mask:none; }
+  .natale-testo{ padding:0; } .natale-testo i{ color:color-mix(in srgb, var(--c) var(--lab-tinta-testo), var(--lab-ink)); } .natale-testo b{ font-size:25px; } .natale-p .natale-riga{ font-size:15.5px; color:var(--lab-ink-soft); }
+}
+@media (max-width:720px){
+  .natale{ margin-top:34px; padding:21px 17px 13px; border-radius:26px; } .tel ~ .lab-casa .natale{ margin-top:21px; }
+  .natale-capo{ margin-bottom:8px; } .natale-capo > p{ font-size:16px; } .natale h2{ font-size:34px; }
+  .natale-p{ grid-template-columns:104px minmax(0,1fr); gap:0 15px; padding:11px 0; } .natale-img{ width:104px; height:88px; }
+  .natale-testo{ gap:3px; } .natale-testo i{ font-size:11.5px; letter-spacing:.1em; } .natale-testo b{ font-size:21px; } .natale-p .natale-riga{ display:none; }   /* la riga si legge aprendo la domanda */
+  .natale-crediti{ margin-top:8px; }
+  .natale-fascia{ grid-template-columns:104px minmax(0,1fr); gap:0 15px; min-height:0; margin:8px 0 0; padding:13px; border-radius:21px; } .accesa .natale-fascia-img{ align-self:start; width:104px; height:88px; border-radius:13px; }
+  .natale-fascia-testo{ padding:0; gap:3px; } .natale-fascia-testo i{ font-size:11.5px; letter-spacing:.1em; } .natale-fascia-testo b{ font-size:21px; line-height:1.14; } .natale-fascia .natale-riga{ font-size:14.5px; line-height:1.38; } .natale-entra{ display:none; }
+  .natale-fascia + .lab-shead{ margin:26px 0 5px !important; } .natale-fascia + .lab-shead .lab-eb{ display:none !important; }   /* come quando le unità seguono subito la testata */
+  .natale-crediti--pagina{ margin-top:-13px; } .natale--altre{ margin-top:26px; } .natale--altre h2{ font-size:26px; }
+}
+@media (max-width:340px){ .natale-p, .natale-fascia{ grid-template-columns:78px minmax(0,1fr); gap:0 12px; } .natale-img, .accesa .natale-fascia-img{ width:78px; height:66px; } .natale-testo b, .natale-fascia-testo b{ font-size:19px; } }

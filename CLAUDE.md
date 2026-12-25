@@ -40,6 +40,13 @@ Il repository è pubblico: non scrivere mai qui dati personali, chiavi o nomi di
 - Nelle figure mai simboli che si prestino a equivoci (compasso, squadra, mazzuolo, chiave di volta, colonna spezzata, occhi,
   piramidi, triangoli raggiati) e mai volti sacri disegnati: ci sono oggetti e luoghi.
 
+## Speciale Natale
+- Cinque lezioni, una per anno, fuori dalle unità: si vedono da sole dal 1° al 31 dicembre, ora italiana, ogni anno (la data si guarda
+  nel browser: `app/src/natale.jsx`). Non c'è niente da accendere o spegnere. Fuori stagione si rivedono con `www.labirc.it/?natale=1`.
+- L'elenco è `data/natale.json`, separato da lezioni e unità: così non entrano nel conto, nell'avanzamento, negli indici e nella sitemap.
+  Non spostarle in `data/lezioni.json`. Le immagini sono in `assets/natale/` (`N.webp` l'opera, `N-m.webp` la scheda).
+- I file si caricano da Importa, che li riconosce dal nome (`i-natale-…`, `ii-natale-…`): il nome non cambia mai.
+
 ## Social
 - **Dal 21 novembre 2026 i social non passano più da questo repository** (decisione di Matteo): le Action
   social sono state tolte, la cartella `promozione/` è stata tolta dal sito e dalla storia e da qui non si

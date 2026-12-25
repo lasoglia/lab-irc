@@ -127,7 +127,7 @@ td.stretta{width:1%;white-space:nowrap}
     <span class="n" aria-hidden="true">2</span>
     <h2>Scegli le cartelle</h2>
     <p>Struttura consigliata: una cartella per unità, dentro una cartella per lezione, dentro i file (slide, PDF, artefatti <code>.html</code>). Vanno bene anche file sciolti: li sistemi nella tabella.</p>
-    <p class="hint">Dall'archivio delle lezioni: trascina la cartella <code>da-caricare</code> preparata dallo script, oppure direttamente le cartelle delle lezioni. Le cartelle <code>docente</code> e <code>sorgenti</code> vengono ignorate, <code>pubblica</code> non conta come livello; un file con lo stesso nome di uno già sul sito lo <b>sostituisce</b>, senza creare doppioni.</p>
+    <p class="hint">Dall'archivio delle lezioni: trascina la cartella <code>da-caricare</code> preparata dallo script, oppure direttamente le cartelle delle lezioni. Le cartelle <code>docente</code> e <code>sorgenti</code> vengono ignorate, <code>pubblica</code> non conta come livello; un file con lo stesso nome di uno già sul sito lo <b>sostituisce</b>, senza creare doppioni. Le lezioni dello <b>Speciale Natale</b> (<code>i-natale-…</code>) si riconoscono dal nome, in qualunque cartella stiano: non creano unità e si vedono solo a dicembre.</p>
     <div class="riga" style="margin-top:13px">
       <label for="anno" style="font-weight:600">Anno di corso</label>
       <select id="anno">
@@ -219,6 +219,9 @@ td.stretta{width:1%;white-space:nowrap}
   var $ = function (s) { return document.querySelector(s); };
   var el = function (tag, attrs, kids) { var e = document.createElement(tag); Object.keys(attrs || {}).forEach(function (k) { if (k === 'text') e.textContent = attrs[k]; else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), attrs[k]); else e.setAttribute(k, attrs[k]); }); (kids || []).forEach(function (c) { e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); }); return e; };
   var norm = function (s) { return String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^\p{L}\p{N}\s]+/gu, ' ').trim().replace(/\s+/g, ' '); };
+  /* le lezioni dello Speciale Natale si riconoscono dal nome («i-natale-nicola-artefatto.html»), in qualunque cartella stiano:
+     vanno in data/natale.json e il sito le mostra solo a dicembre. Mai in un'unità: si vedrebbero tutto l'anno. */
+  var NATALE = /^(i|ii|iii|iv|v)-natale-.+\.html?$/;
   var PUBBLICABILI = /\.(html?|pdf|pptx?|odp|key|png|jpe?g|gif|webp|svg)$/i;
   var ignorati = {};   /* file dell'archivio che non vanno sul sito (guide del docente, sorgenti, testi), contati una volta */
 
@@ -265,13 +268,17 @@ td.stretta{width:1%;white-space:nowrap}
   function caricaDati() {
     return Promise.all([leggiJson('data/uda.json'), leggiJson('data/lezioni.json'), leggiJson('data/materiali.json'),
       leggiJsonFacoltativo('data/verifiche.json', { verifiche: [] }),
+      leggiJsonFacoltativo('data/natale.json', { lezioni: [] }),
       gh('/repos/' + OWNER + '/' + REPO + '/contents/uploads?ref=' + RAMO).catch(function () { return []; })])
       .then(function (r) {
         dati.uda = (r[0] && r[0].uda) || []; dati.lezioni = (r[1] && r[1].lezioni) || []; dati.materiali = (r[2] && r[2].materiali) || [];
         dati.verifiche = r[3] && typeof r[3] === 'object' && !Array.isArray(r[3]) ? r[3] : { verifiche: [] };   /* tutto il file: la «nota» resta com'è */
         if (!Array.isArray(dati.verifiche.verifiche)) dati.verifiche.verifiche = [];
-        dati.uploads = Array.isArray(r[4]) ? r[4].map(function (f) { return f.name; }) : [];
+        var primaVolta = !dati.natale;
+        dati.natale = r[4] && Array.isArray(r[4].lezioni) ? r[4] : { lezioni: [] };
+        dati.uploads = Array.isArray(r[5]) ? r[5].map(function (f) { return f.name; }) : [];
         mostraOrfani();
+        if (primaVolta && righe.some(function (x) { return x.natale; })) disegna();   /* file trascinati prima che l'elenco arrivasse */
       });
   }
 
@@ -423,6 +430,13 @@ td.stretta{width:1%;white-space:nowrap}
          griglie, soluzioni, copertine e appunti restano sul computer */
       if (parti.some(function (c) { return /^(verifiche|giochi)$/i.test(c); }) && !GIOCO_FINE.test(nome)) { ignorati[x.rel || nome] = 1; return; }
       parti = parti.filter(function (c) { return !/^(pubblica|da-caricare)$/i.test(c); });
+      var chiaveNatale = slugFile(nome), diNatale = NATALE.exec(chiaveNatale);
+      if (diNatale) {   /* niente unità e niente lezione: conta solo il nome. Lo stesso file trascinato di nuovo prende il posto di prima */
+        if (f.size > MAX) { alert('«' + nome + '» supera i 95 MB: GitHub non lo accetta. Carica un file più leggero.'); return; }
+        righe = righe.filter(function (r) { return !(r.natale && r._nome === chiaveNatale); });
+        righe.push({ file: f, nome: nome, _nome: chiaveNatale, anno: ROM[diNatale[1]], uda: '', lezione: '', tipo: 'Artefatto interattivo', titolo: '', evidenza: false, esistente: false, cartella: '', dalSito: false, gioco: false, natale: true });
+        return;
+      }
       if (righe.some(function (r) { return r.file && r.file.name === f.name && r.file.size === f.size; })) return;
       var cartelle = parti.slice();
       /* la prima cartella è spesso quella trascinata: se non è un'UDA conosciuta e ci sono altri livelli, la si salta */
@@ -462,7 +476,7 @@ td.stretta{width:1%;white-space:nowrap}
     dati.materiali.forEach(function (m) { if (m.file) usati[m.file.replace(/^\/?uploads\//, '')] = 1; });
     dati.lezioni.forEach(function (l) { (l.materiali || []).forEach(function (m) { if (m.file) usati[m.file.replace(/^\/?uploads\//, '')] = 1; }); });
     dati.verifiche.verifiche.forEach(function (v) { if (v && v.file) usati[v.file.replace(/^\/?uploads\//, '')] = 1; });
-    var orfani = dati.uploads.filter(function (n) { return !usati[n] && !/\.(jpe?g|png|gif|webp|svg)$/i.test(n) && !righe.some(function (r) { return r.esistente && r.nome === n; }); });
+    var orfani = dati.uploads.filter(function (n) { return !usati[n] && !NATALE.test(n) && !/\.(jpe?g|png|gif|webp|svg)$/i.test(n) && !righe.some(function (r) { return r.esistente && r.nome === n; }); });
     $('#orfani').hidden = !orfani.length;
     var ul = $('#lista-orfani'); ul.innerHTML = '';
     orfani.forEach(function (n) {
@@ -495,22 +509,33 @@ td.stretta{width:1%;white-space:nowrap}
     i.addEventListener('change', function () { r[chiave] = pulisci(i.value); if (chiave === 'uda') { var U = trovaUda(r.uda, r.anno); if (U && !r.anno) r.anno = String(U.anno); } disegna(); });
     return i;
   }
+  function togli(r) { return el('td', { class: 'stretta' }, [el('button', { class: 'x', type: 'button', 'aria-label': 'Togli ' + r.nome, text: '×', onclick: function () { righe.splice(righe.indexOf(r), 1); disegna(); mostraOrfani(); } })]); }
+  /* la lezione di Natale con quel nome di file, nell'elenco del sito (data/natale.json) */
+  function voceNatale(r) { return ((dati.natale && dati.natale.lezioni) || []).find(function (l) { return l && l.nome === r._nome; }); }
   function disegna() {
     var tb = $('#tab tbody'); tb.innerHTML = '';
     $('#p3').hidden = !righe.length;
     $('#p4').hidden = !righe.length && $('#esito').hidden;   /* dopo la pubblicazione l'esito resta visibile */
     if (!righe.length) { $('#riassunto').textContent = ''; $('#pubblica').disabled = true; return; }
     /* raggruppate per anno → UDA → lezione, nell'ordine di arrivo */
-    var chiave = function (r) { return r.anno + '|' + norm(r.uda) + '|' + (r.gioco ? 'zzz verifica' : norm(r.lezione)); };   /* il gioco in fondo alla sua unità */
+    var chiave = function (r) { return r.natale ? 'natale|' + r.anno : r.anno + '|' + norm(r.uda) + '|' + (r.gioco ? 'zzz verifica' : norm(r.lezione)); };   /* il gioco in fondo alla sua unità */
     var ordinate = righe.slice().sort(function (a, b) { return chiave(a).localeCompare(chiave(b)) || righe.indexOf(a) - righe.indexOf(b); });
     var gruppo = null;
     ordinate.forEach(function (r) {
-      var g = (r.anno ? ANNI[r.anno] : 'Anno da scegliere') + ' › ' + (r.uda || 'Unità da scegliere') + (r.gioco ? ' › Verifica di fine unità' : r.lezione && r.lezione !== '—' ? ' › ' + r.lezione : '');
+      var g = r.natale ? 'Speciale Natale › si vede solo a dicembre, fuori dalle unità' : (r.anno ? ANNI[r.anno] : 'Anno da scegliere') + ' › ' + (r.uda || 'Unità da scegliere') + (r.gioco ? ' › Verifica di fine unità' : r.lezione && r.lezione !== '—' ? ' › ' + r.lezione : '');
       if (g !== gruppo) { gruppo = g; tb.appendChild(el('tr', { class: 'gruppo' }, [el('td', { colspan: 8, text: g })])); }
       var tr = el('tr');
       r._peso = r.esistente ? '' : (r.file.size / 1024 / 1024 >= 1 ? (r.file.size / 1024 / 1024).toFixed(1) + ' MB' : Math.max(1, Math.round(r.file.size / 1024)) + ' KB');
       r._dove = el('small', { text: r.esistente ? 'già su GitHub' : r._peso + doveTesto(r) });
       tr.appendChild(el('td', {}, [el('div', { class: 'file' }, [el('b', { text: r.nome, title: r.nome }), r._dove])]));
+      if (r.natale) {   /* tutto fisso: anno e titolo vengono dal sito */
+        var fisso = 'color:var(--lab-ink-soft)', N = voceNatale(r);
+        tr.appendChild(el('td', { class: 'stretta', style: fisso + ';white-space:nowrap', text: ANNI[r.anno] }));
+        tr.appendChild(el('td', { colspan: 3, style: fisso, text: 'Speciale Natale' }));
+        tr.appendChild(el('td', { colspan: 2 }, [el('b', { text: N ? N.titolo : '—' })]));
+        tr.appendChild(togli(r)); tb.appendChild(tr);
+        return;
+      }
       tr.appendChild(el('td', { class: 'stretta' }, [selectAnno(r)]));
       var udas = dati.uda.filter(function (u) { return !r.anno || String(u.anno) === r.anno; }).map(function (u) { return u.titolo.trim(); });
       righe.forEach(function (x) { if (x.uda && x.anno === r.anno && udas.indexOf(x.uda) < 0) udas.push(x.uda); });
@@ -533,7 +558,7 @@ td.stretta{width:1%;white-space:nowrap}
         var ev = el('input', { type: 'checkbox', 'aria-label': 'In evidenza' }); ev.checked = r.evidenza; ev.addEventListener('change', function () { r.evidenza = ev.checked; });
         tr.appendChild(el('td', { class: 'stretta' }, [ev]));
       }
-      tr.appendChild(el('td', { class: 'stretta' }, [el('button', { class: 'x', type: 'button', 'aria-label': 'Togli ' + r.nome, text: '×', onclick: function () { righe.splice(righe.indexOf(r), 1); disegna(); mostraOrfani(); } })]));
+      tr.appendChild(togli(r));
       tb.appendChild(tr);
     });
     riassumi();
@@ -616,6 +641,7 @@ td.stretta{width:1%;white-space:nowrap}
   }
   function nomeFinale(r) {
     if (r.esistente) return r.nome;
+    if (r.natale) return r._nome;   /* il nome è la chiave: non cambia mai */
     if (giaSulSito(r)) { r._nome = nomeSulSito(r.nome); return r._nome; }
     var s = slugFile(r.nome), base = s.replace(/\.[^.]+$/, ''), ext = s.slice(base.length), n = 1, out = s;
     var occupati = dati.uploads.concat(righe.filter(function (x) { return x !== r && !x.esistente; }).map(function (x) { return x._nome || ''; }));
@@ -624,8 +650,13 @@ td.stretta{width:1%;white-space:nowrap}
   }
   function piano() {
     /* che cosa cambia nei dati: UDA nuove, lezioni nuove, file per lezione, file fuori dalle lezioni */
-    var udaNuove = [], lezNuove = [], perLez = {}, sciolti = [], verifiche = [], errori = [];
+    var udaNuove = [], lezNuove = [], perLez = {}, sciolti = [], verifiche = [], natale = [], errori = [];
     righe.forEach(function (r) {
+      if (r.natale) {
+        if (voceNatale(r)) natale.push(r);
+        else errori.push('«' + r.nome + '»: ' + (dati.natale ? 'non è tra le lezioni dello Speciale Natale che il sito conosce' + (dati.natale.lezioni.length ? ' (' + dati.natale.lezioni.map(function (l) { return l.nome; }).join(', ') + ')' : '') + '. Controlla il nome del file, oppure toglilo con ×.' : 'leggo l\'elenco delle lezioni di Natale…'));
+        return;
+      }
       if (!r.anno) errori.push('«' + r.nome + '»: manca l\'anno.');
       if (!r.uda) errori.push('«' + r.nome + '»: manca l\'unità' + (r.gioco ? ' di cui è la verifica' : '') + '.');
       if (!r.anno || !r.uda) return;
@@ -647,7 +678,7 @@ td.stretta{width:1%;white-space:nowrap}
         (perLez[k] = perLez[k] || { anno: r.anno, uda: r.uda, lez: lez, file: [] }).file.push(r);
       } else sciolti.push(r);
     });
-    return { udaNuove: udaNuove, lezNuove: lezNuove, perLez: perLez, sciolti: sciolti, verifiche: verifiche, errori: errori };
+    return { udaNuove: udaNuove, lezNuove: lezNuove, perLez: perLez, sciolti: sciolti, verifiche: verifiche, natale: natale, errori: errori };
   }
   function riassumi() {
     var p = piano(), box = $('#riassunto'), nF = righe.filter(function (r) { return !r.esistente && r.cloud !== 'ok'; }).length;
@@ -666,6 +697,7 @@ td.stretta{width:1%;white-space:nowrap}
     var nLez = Object.keys(p.perLez).length; if (nLez) voci.push(nLez + (nLez === 1 ? ' lezione riceve file' : ' lezioni ricevono file'));
     if (p.sciolti.length) voci.push(p.sciolti.length + (p.sciolti.length === 1 ? ' file resta' : ' file restano') + ' fuori dalle lezioni, dentro l\'unità');
     if (p.verifiche.length) voci.push(p.verifiche.length === 1 ? 'Gioco di verifica di fine unità: «' + (p.verifiche[0].titolo || p.verifiche[0].nome) + '» (' + p.verifiche[0].uda + ')' : p.verifiche.length + ' giochi di verifica di fine unità: ' + p.verifiche.map(function (r) { return '«' + (r.titolo || r.nome) + '»'; }).join(', '));
+    if (p.natale.length) voci.push('Speciale Natale: ' + (p.natale.length === 1 ? '1 lezione' : p.natale.length + ' lezioni') + '. Si vedono solo a dicembre, ogni anno, e non creano unità nuove');
     box.appendChild(el('b', { text: p.errori.length ? 'Manca qualcosa' : 'Pronto da pubblicare' }));
     var ul = el('ul'); (p.errori.length ? p.errori : voci).forEach(function (v) { ul.appendChild(el('li', { text: v })); }); box.appendChild(ul);
     $('#pubblica').disabled = !!p.errori.length;
@@ -786,7 +818,17 @@ td.stretta{width:1%;white-space:nowrap}
       if (V) { V.anno = r.anno; V.uda = r.uda; if (!V.titolo && r.titolo) V.titolo = r.titolo; return; }
       ver.verifiche.push({ titolo: r.titolo || '', anno: r.anno, uda: r.uda, descrizione: '', file: percorso });
     });
-    return { uda: { uda: uda }, lezioni: { lezioni: lez }, materiali: { materiali: mat }, verifiche: ver };
+    var d = { uda: { uda: uda }, lezioni: { lezioni: lez }, materiali: { materiali: mat }, verifiche: ver };
+    if (p.natale.length) {   /* lo Speciale Natale: si scrive solo dove sta il file, il resto è già pronto */
+      d.natale = JSON.parse(JSON.stringify(dati.natale));
+      p.natale.forEach(function (r) {
+        var qui = '/uploads/' + r._nome; d.natale.lezioni.find(function (l) { return l.nome === r._nome; }).file = qui;
+        /* se la stessa lezione era finita tra le unità, da lì si toglie; l'unità «Speciale Natale» rimasta vuota va via con lei */
+        lez = d.lezioni.lezioni = lez.filter(function (l) { return !(l.materiali || []).length || !l.materiali.every(function (m) { return m && m.file === qui; }); });
+      });
+      d.uda.uda = uda.filter(function (u) { return norm(u.titolo) !== 'speciale natale' || lez.some(function (l) { return String(l.anno) === String(u.anno) && norm(l.uda) === norm(u.titolo); }); });
+    }
+    return d;
   }
   function avanz(f, testo) { var b = $('#barra'); b.hidden = false; b.querySelector('i').style.width = Math.round(f * 100) + '%'; var s = $('#stato-pub'); s.hidden = false; s.className = 'stato'; s.textContent = testo; }
   $('#pubblica').addEventListener('click', function () {
@@ -824,14 +866,14 @@ td.stretta{width:1%;white-space:nowrap}
       .then(function (testa) {
         avanz(0.85, 'Aggiorno le lezioni…');
         var d = datiNuovi();
-        ['uda', 'lezioni', 'materiali', 'verifiche'].forEach(function (k) { albero.push({ path: 'data/' + k + '.json', mode: '100644', type: 'blob', content: JSON.stringify(d[k], null, 2) + '\n' }); });
+        Object.keys(d).forEach(function (k) { albero.push({ path: 'data/' + k + '.json', mode: '100644', type: 'blob', content: JSON.stringify(d[k], null, 2) + '\n' }); });
         /* con un gioco nuovo si rinnova anche la porta della pagina Verifiche */
         var porta = giochi ? LabLucchetto.verificatore(segreto).then(function (j) { albero.push({ path: 'data/lucchetto.json', mode: '100644', type: 'blob', content: j }); }) : Promise.resolve();
         return porta.then(function () { return gh(base + 'trees', { method: 'POST', body: { base_tree: testa.tree, tree: albero } }); }).then(function (t) { return { testa: testa, tree: t.sha }; });
       })
       .then(function (x) {
         avanz(0.92, 'Salvo…');
-        var p = piano(), msg = 'Importati ' + nuovi.length + ' file' + (p.lezNuove.length ? ', ' + p.lezNuove.length + (p.lezNuove.length === 1 ? ' lezione nuova' : ' lezioni nuove') : '') + (p.udaNuove.length ? ', ' + p.udaNuove.length + (p.udaNuove.length === 1 ? ' unità nuova' : ' unità nuove') : '') + (p.verifiche.length ? ', ' + p.verifiche.length + (p.verifiche.length === 1 ? ' verifica di fine unità' : ' verifiche di fine unità') : '') + ' (importazione rapida)';
+        var p = piano(), msg = 'Importati ' + nuovi.length + ' file' + (p.lezNuove.length ? ', ' + p.lezNuove.length + (p.lezNuove.length === 1 ? ' lezione nuova' : ' lezioni nuove') : '') + (p.udaNuove.length ? ', ' + p.udaNuove.length + (p.udaNuove.length === 1 ? ' unità nuova' : ' unità nuove') : '') + (p.verifiche.length ? ', ' + p.verifiche.length + (p.verifiche.length === 1 ? ' verifica di fine unità' : ' verifiche di fine unità') : '') + (p.natale.length ? ', Speciale Natale' : '') + ' (importazione rapida)';
         return gh(base + 'commits', { method: 'POST', body: { message: msg, tree: x.tree, parents: [x.testa.sha] } });
       })
       .then(function (c) { return gh(base + 'refs/heads/' + RAMO, { method: 'PATCH', body: { sha: c.sha, force: false } }).then(function () { return c; }); })

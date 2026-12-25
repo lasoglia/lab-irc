@@ -62,14 +62,17 @@ export function copertinaLezione(n, uda, lez) {
   if (!c) return { ...immagineUnita(n, uda), tipo: "oggetto" };
   return { src: resolvePath("assets/" + c.f), tipo: c.o ? "opera" : "oggetto", opera: c.o ? { id: c.o, ...IMM.opere[c.o] } : null, p: c.p || [50, 50], q: c.q || null, y: 50 };
 }
-export const urlOpera = (id, piccola) => resolvePath(`assets/opere/${piccola ? "m/" : ""}${id}.webp`);
+/* le opere dello Speciale Natale: si guardano da vicino come le altre, ma non entrano nella raccolta (natale.jsx) */
+const STAGIONE = {};
+export const operaDiStagione = (id, o) => { STAGIONE[id] = o; };
+export const urlOpera = (id, piccola) => (STAGIONE[id] ? STAGIONE[id].src : resolvePath(`assets/opere/${piccola ? "m/" : ""}${id}.webp`));
 const tutte = () => Object.entries(IMM.opere).map(([id, o]) => ({ id, ...o }));
 /* il museo è in pausa (scelta di Matteo, 22/12/2026): niente voce in alto, niente invito in home e #museo porta alla home.
    Le opere restano nelle lezioni. Per riaccenderlo: scrivere true e rifare npm run build in app/ */
 export const MUSEO = false;
 /* le opere del museo: quelle con «solo» si vedono soltanto nella loro lezione */
 export const opere = () => tutte().filter((o) => !o.solo);
-export const opera = (id) => (IMM.opere[id] ? { id, ...IMM.opere[id] } : null);
+export const opera = (id) => { const o = IMM.opere[id] || STAGIONE[id]; return o ? { id, ...o } : null; };
 export const opereLezione = (n, uda, lez) => { const k = kL(n, uda, lez); return tutte().filter((o) => o.l.some((x) => kL(x[0], x[1], x[2]) === k)); };
 
 /* licenze in italiano, come si leggono in una didascalia */

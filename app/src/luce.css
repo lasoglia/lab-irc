@@ -202,8 +202,9 @@ html:not([data-tema="chiaro"]) .lab-pagina-hero--arte.lab-pagina-hero--anno{ bac
 
 /* ---------- le tre prove ---------- */
 .prove{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:21px; } .prova{ aspect-ratio:4/5; border-radius:var(--lab-radius); color:#fff; text-decoration:none; background:#0b0a12; } .prova img{ height:calc(100% - 1px); }   /* un pixel in meno: sul bordo in basso resta il fondo scuro, non un filo d'immagine */ .prova:hover{ color:#fff; }
+.prove[data-n="1"]{ grid-template-columns:minmax(0,1fr); } .prove[data-n="2"]{ grid-template-columns:repeat(2,minmax(0,1fr)); } .prove[data-n="1"] .prova{ aspect-ratio:auto; height:377px; } .prove[data-n="2"] .prova{ aspect-ratio:3/2; }   /* se ce n'è una sola, tutta la riga */
 .prova > span{ position:absolute; z-index:2; left:-1px; right:-1px; bottom:-2px; padding:89px 22px 23px; background:linear-gradient(0deg, rgba(10,9,16,.96) 45%, rgba(10,9,16,.72) 72%, transparent); } .prova i{ display:block; font:600 12.5px/1.4 var(--lab-font-inscription); letter-spacing:.12em; text-transform:uppercase; color:#E3C27A; } .prova b{ font:600 26px/1.12 var(--lab-font-display); }
-@media (max-width:800px){ .prove{ display:flex; overflow-x:auto; scroll-snap-type:x mandatory; margin:0 -21px; padding:0 21px 8px; gap:13px; } .prova{ flex:0 0 74%; scroll-snap-align:center; } }
+@media (max-width:800px){ .prove{ display:flex; overflow-x:auto; scroll-snap-type:x mandatory; margin:0 -21px; padding:0 21px 8px; gap:13px; } .prova{ flex:0 0 74%; scroll-snap-align:center; } .prove[data-n="1"] .prova{ flex-basis:100%; height:auto; aspect-ratio:1/1; } .prove[data-n="2"] .prova{ aspect-ratio:4/5; } }
 
 /* ---------- invito al museo ---------- */
 .invito{ position:relative; overflow:hidden; margin:34px 0; min-height:560px; display:grid; align-items:center; background:var(--lab-bg-2); --s:0; }
