@@ -1,0 +1,97 @@
+{
+  "nota": "Speciale Natale: si vede solo a dicembre (app/src/natale.jsx). Una lezione compare quando «file» è pieno: lo scrive la pagina Importa, che la riconosce dal «nome» del file. Il nome non cambia mai.",
+  "lezioni": [
+    {
+      "anno": "1",
+      "titolo": "Chi ha vestito di rosso Babbo Natale?",
+      "descrizione": "Un vestito, una slitta, un nome e un dono: quattro pezzi nati in secoli diversi. Qual è il più antico?",
+      "nome": "i-natale-nicola-artefatto.html",
+      "file": "/uploads/i-natale-nicola-artefatto.html",
+      "opera": {
+        "t": "La festa di san Nicola",
+        "a": "Jan Steen, Rijksmuseum, Amsterdam",
+        "lic": "Public domain",
+        "u": "https://commons.wikimedia.org/wiki/File:Het_Sint-Nicolaasfeest_Rijksmuseum_SK-A-385.jpeg",
+        "alt": "Una famiglia olandese del Seicento la mattina di san Nicola: una bambina stringe la sua bambola, un ragazzo piange, gli altri sorridono.",
+        "p": [
+          50,
+          46
+        ]
+      }
+    },
+    {
+      "anno": "2",
+      "titolo": "Chi ha messo la corona ai Magi?",
+      "descrizione": "Il Vangelo di Matteo non li chiama re e non dice nemmeno quanti sono. Eppure nel presepe portano la corona.",
+      "nome": "ii-natale-magi-artefatto.html",
+      "file": "/uploads/ii-natale-magi-artefatto.html",
+      "opera": {
+        "t": "I Magi, mosaico di Sant'Apollinare Nuovo, Ravenna",
+        "a": "foto di Sharon Mollerus (ritagliata)",
+        "foto": "i Magi di Ravenna, Sharon Mollerus",
+        "lic": "CC BY 2.0",
+        "u": "https://commons.wikimedia.org/wiki/File:Mosaic_of_the_Three_Magi,_Basilica_of_Sant%27Apollinare_Nuovo,_Ravenna,_Italy_(6125333736).jpg",
+        "alt": "Mosaico: i tre Magi, con mantelli e berretti rossi, camminano verso destra portando i doni; sopra di loro i nomi Balthassar, Melchior, Gaspar e una stella.",
+        "p": [
+          56,
+          50
+        ]
+      }
+    },
+    {
+      "anno": "3",
+      "titolo": "Una mangiatoia senza bambino?",
+      "descrizione": "Greccio, Natale del 1223: Francesco chiede una mangiatoia, del fieno, un bue e un asino. E nessun bambino.",
+      "nome": "iii-natale-greccio-artefatto.html",
+      "file": "/uploads/iii-natale-greccio-artefatto.html",
+      "opera": {
+        "t": "Il presepe di Greccio",
+        "a": "attribuito a Giotto, Basilica superiore di San Francesco, Assisi",
+        "lic": "Public domain",
+        "u": "https://commons.wikimedia.org/wiki/File:Giotto_di_Bondone_-_Legend_of_St_Francis_-_13._Institution_of_the_Crib_at_Greccio_-_WGA09135.jpg",
+        "alt": "Affresco: in una chiesa affollata Francesco, in ginocchio, tiene un bambino sopra la mangiatoia; accanto ci sono il bue e l'asino, dietro i frati cantano.",
+        "p": [
+          66,
+          78
+        ]
+      }
+    },
+    {
+      "anno": "4",
+      "titolo": "Chi sorvegliava gli abeti?",
+      "descrizione": "Dicembre 1521: una città dell'Alsazia paga quattro scellini perché si sorveglino gli alberi. Che cosa c'entra con il Natale?",
+      "nome": "iv-natale-abete-artefatto.html",
+      "file": "/uploads/iv-natale-abete-artefatto.html",
+      "opera": {
+        "t": "L'albero di Natale al castello di Windsor",
+        "a": "J. L. Williams, The Illustrated London News, 1848",
+        "lic": "Public domain",
+        "u": "https://commons.wikimedia.org/wiki/File:The_Christmas_Tree_at_Windsor_Castle,_by_J._L._Williams_-_ILN_1848_(cropped).jpg",
+        "alt": "Incisione: la regina Vittoria, il principe Alberto e i loro figli intorno a un abete carico di candele, dolci e giochi.",
+        "p": [
+          50,
+          44
+        ]
+      }
+    },
+    {
+      "anno": "5",
+      "titolo": "Perché il 25 dicembre?",
+      "descrizione": "Il giorno più corto dell'anno è di solito il 21. Perché allora il Natale è il 25? Si comincia da un calendario romano.",
+      "nome": "v-natale-dicembre-artefatto.html",
+      "file": "/uploads/v-natale-dicembre-artefatto.html",
+      "opera": {
+        "t": "L'obelisco di Montecitorio, Roma",
+        "a": "foto di Andy Montgomery (ritagliata)",
+        "foto": "l'obelisco di Montecitorio, Andy Montgomery",
+        "lic": "CC BY-SA 2.0",
+        "u": "https://commons.wikimedia.org/wiki/File:Solare,_Obelisk_of_Montecitorio,_Rome_(26458018951).jpg",
+        "alt": "L'obelisco di Montecitorio contro un cielo di nuvole, tra i palazzi della piazza.",
+        "p": [
+          50,
+          30
+        ]
+      }
+    }
+  ]
+}
