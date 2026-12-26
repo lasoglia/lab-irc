@@ -52,7 +52,7 @@
   .nave-dentro{ height:auto !important; padding:0 !important; } .nave-testo{ max-width:none; margin:13px 0; } .nave h1, .tel h1{ font-size:42px; } .tel-testo{ padding:0 !important; } .tel-elenco{ margin:0; } .tel-elenco::before{ display:none; }
   .lab-grad-text{ background:none !important; color:var(--lab-viola) !important; -webkit-text-fill-color:currentColor !important; }
   /* lo Speciale Natale: schede chiare e intere, senza cornice, stelle e pulsanti */
-  .natale-invito, .natale-apri button, .natale-entra, .natale::before{ display:none !important; }
+  .natale-invito, .natale-apri button, .natale-entra, .natale::before, .nicola, .nicola-b{ display:none !important; }
   .natale, .natale-fascia{ background:none !important; box-shadow:none !important; break-inside:avoid; page-break-inside:avoid; } .natale{ margin-top:26px; padding:17px; } .natale-fascia{ margin:0; }
   .natale-fila{ grid-template-columns:minmax(0,1fr) !important; gap:0 !important; } .natale-fila li{ break-inside:avoid; page-break-inside:avoid; }
   .natale-p, .natale-p:hover{ display:grid; grid-template-columns:120px minmax(0,1fr); gap:0 17px; align-items:center; padding:8px 0; overflow:visible; border-radius:0; background:none !important; color:var(--lab-ink) !important; box-shadow:none !important; }

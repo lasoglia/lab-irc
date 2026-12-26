@@ -6,6 +6,15 @@ Cartella da copiare nel repo `lasoglia/lab-irc` come `assets/mascotte/`.
 - `lab-mascotte.js` — web component animato (occhi che seguono il cursore, battito di ciglia, frasi al clic; A·M·D·G al 7° clic tolto su richiesta). Nessuna dipendenza.
 - `svg/1-semino.svg` … `svg/5-terra.svg` — versioni statiche (favicon, PDF, slide, stampa).
 
+## Stile (dal 26/12/2026): smalto e filo d'oro
+Le stesse mascotte di sempre (forme, visi, proporzioni, colore dell'anno), rivestite come gli smalti delle lezioni: filo d'oro,
+smalto lucido più fondo contro il filo, luce dall'alto a sinistra. Solo sfumature SVG, niente immagini e niente filtri: restano
+nitide a ogni misura, leggere sul telefono e si stampano bene. Sotto i 45 px i dettagli fini (`data-fine`) spariscono da soli.
+
+Se cambia `lab-mascotte.js`: copiarlo uguale in `design-system/assets/mascotte/` e in
+`design-system/assets/artefatti/skill-lezione/assets/mascotte/`, rifare il sito (`npm run build` in `app/`) e le versioni statiche
+(qui in `svg/` e nella `svg/` della skill): ogni file è la stringa di `LabMascotte.svg(N, { uid: 'nome-' })`.
+
 ## Come è collegato nel sito
 - sito (React): `YearMascot` del design system disegna `<lab-mascotte>`; lo script è incluso in `assets/app.js`
 - artefatti: `design-system/assets/artefatti/lab-artefatto.js` carica questo file da solo

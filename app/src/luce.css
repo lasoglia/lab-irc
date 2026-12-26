@@ -115,7 +115,8 @@ html[data-tema="chiaro"] .accesa .u-img::after, html[data-tema="chiaro"] .accesa
 .accesa--si .u-img::after, .accesa--si .tappa-img::after, .accesa--si.prova::after{ opacity:0; }
 .accesa .u-img::before, .accesa .tappa-img::before, .prova::before{ content:""; position:absolute; z-index:1; top:-20%; bottom:-20%; left:-70%; width:55%; pointer-events:none; background:linear-gradient(100deg, transparent, rgba(255,236,200,.30), transparent); transform:skewX(-18deg); }
 .accesa--si .u-img::before, .accesa--si .tappa-img::before, .accesa--si.prova::before{ animation:raggio 1597ms var(--lab-ease-out) calc(var(--rit,0ms) + 144ms) both; }
-@keyframes raggio{ to{ left:130%; } }
+@keyframes raggio{ to{ transform:translateX(363.64%) skewX(-18deg); } }   /* due larghezze della scheda. Con «left» la pagina intera si rimisurava a ogni fotogramma */
+.accesa--ferma .u-img::before, .accesa--ferma .tappa-img::before, .accesa--ferma.prova::before{ animation:none !important; } .accesa--ferma .u-img::after, .accesa--ferma .tappa-img::after, .accesa--ferma.prova::after{ transition:none !important; }
 
 /* ---------- le unità dell'anno ---------- */
 .unita{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:21px; }
@@ -150,7 +151,7 @@ html[data-tema="chiaro"] .accesa .u-img::after, html[data-tema="chiaro"] .accesa
 .lab-pagina-hero--arte .lab-pagina-testo{ z-index:1; width:47%; } .lab-pagina-hero--arte .lab-glifo{ display:none; }
 .lab-pagina-hero--arte .lab-pagina-mascotte{ top:auto !important; bottom:13px; right:21px !important; }
 /* la mascotte ha un suo medaglione scuro: così resta staccata da qualunque oggetto o quadro le capiti dietro */
-.lab-pagina-hero--arte .lab-pagina-mascotte::before{ content:""; position:absolute; z-index:-1; inset:-2px; border-radius:50%; background:rgba(16,14,24,.74); box-shadow:inset 0 0 0 1px rgba(227,194,122,.45), 0 5px 21px rgba(0,0,0,.34); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
+.lab-pagina-hero--arte .lab-pagina-mascotte::before{ content:""; position:absolute; z-index:-1; inset:-2px; border-radius:50%; background:rgba(16,14,24,.88); box-shadow:inset 0 0 0 1px rgba(227,194,122,.45), 0 5px 21px rgba(0,0,0,.34); }
 .arte{ position:absolute; top:0; right:0; bottom:0; width:60%; container-type:size; -webkit-mask:linear-gradient(90deg, transparent, #000 40%); mask:linear-gradient(90deg, transparent, #000 40%); }
 .arte-riquadro{ position:absolute; inset:0; } .arte-riquadro img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
 .arte--oggetto .arte-riquadro{ inset:auto; top:50%; left:50%; width:100%; height:100%; transform:translate(-50%,-50%); } @supports (width:1cqw){ .arte--oggetto .arte-riquadro{ width:max(100cqw,150cqh); height:auto; aspect-ratio:3/2; } }   /* senza container query la misura la fa arte.jsx */

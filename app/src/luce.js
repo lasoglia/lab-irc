@@ -8,14 +8,18 @@
    Niente librerie: un solo rettangolo e uno shader.
    ===================================================================== */
 const VERT = `attribute vec2 p; varying vec2 v; void main(){ v = p*.5+.5; gl_Position = vec4(p,0.,1.); }`;
+/* SOLA: il telefono, dove c'è solo il rosone. Niente vetrate e niente profondità (non c'è il mouse a spostare la scena): meno della metà dei conti per ogni punto, stessa immagine */
 const FRAG = `
 precision highp float;
 varying vec2 v;
-uniform sampler2D t0,t1,t2,t3,t4,t5,t6,t7;   /* 0 pietra · 1–5 vetrate · 6 rosone · 7 profondità */
+uniform sampler2D t0,t1,t6;                  /* 0 pietra · 1 prima vetrata, o il vetro fitto del rosone · 6 rosone */
+#ifndef SOLA
+uniform sampler2D t2,t3,t4,t5,t7;            /* 2–5 le altre vetrate · 7 profondità */
+#endif
 uniform float s[7], w[7], tempo, polvere;
 uniform vec2 k, o, par, ris;
 uniform vec3 sole;
-uniform vec4 vetro; uniform float forma;     /* il disco del rosone disegnato fitto: centro, raggio (in larghezza), guadagno. Raggio zero: non c'è */
+uniform vec4 vetro; uniform float forma;     /* solo per SOLA. Il disco del rosone disegnato fitto: centro, raggio (in larghezza), guadagno */
 uniform float petali[5]; uniform vec3 tinta; /* i dieci petali hanno i colori dei cinque anni, due per anno: quanto brilla ogni coppia, e di che colore è allora la luce sul muro */
 vec3 L(sampler2D t, vec2 u, float q){ vec3 c = texture2D(t,u).rgb; return pow(c, vec3(2.2))*q; }
 float h(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
@@ -28,18 +32,26 @@ float granelli(vec2 u, float n, float vel, float seme){
 void main(){
   vec2 a = vec2(v.x, 1.-v.y);
   vec2 u = a*k+o;
+#ifndef SOLA
   float d = texture2D(t7, u).r;
   u -= par*(d-.24);                              /* il muro di fondo resta fermo, il pavimento scorre */
+#endif
   u = clamp(u, .001, .999);
   vec3 c6 = L(t6,u,s[6]);
-  if (vetro.z > 0.) {
-    vec2 g = vec2(u.x-vetro.x, (u.y-vetro.y)/forma)/vetro.z; float r = length(g), giro = atan(g.x,-g.y)/.6283185, n = floor(giro+.5), a = (giro-n)*.6283185, su = 0., tutti = 0.;
-    n = mod(n+10., 5.); for (int i=0; i<5; i++) { tutti = max(tutti, petali[i]); if (abs(n-float(i)) < .5) su = petali[i]; }   /* in senso orario dall'alto: I, II, III, IV, V e di nuovo da capo */
+#ifdef SOLA
+  vec2 g = vec2(u.x-vetro.x, (u.y-vetro.y)/forma)/vetro.z; float r = length(g), tutti = max(max(max(petali[0],petali[1]),max(petali[2],petali[3])),petali[4]);
+  vec3 muro = c6*mix(vec3(1.), tinta, tutti)*(1.+(.9-.5*tutti)*smoothstep(1.15,2.1,r));
+  if (r < .995) {                                                                                 /* il vetro si calcola solo dov'è: tre punti su dieci */
+    float giro = atan(g.x,-g.y)/.6283185, n = floor(giro+.5), a = (giro-n)*.6283185, su = 0.;
+    n = mod(n+10., 5.); for (int i=0; i<5; i++) { if (abs(n-float(i)) < .5) su = petali[i]; }     /* in senso orario dall'alto: I, II, III, IV, V e di nuovo da capo */
     su *= 1.-smoothstep(.335,.36,length(vec2(r*cos(a)-.665, abs(r*sin(a))+.226)));                /* la mandorla del petalo */
     vec3 fitto = mix(L(t1,g*.5+.5,vetro.w), c6*(vetro.w/s[6]), .28);                              /* un po' del vetro calcolato resta: è la luce che sborda sui piombi */
-    c6 = mix(fitto*(1.-.42*tutti+1.5*su), c6*mix(vec3(1.), tinta, tutti)*(1.+(.9-.5*tutti)*smoothstep(1.15,2.1,r)), smoothstep(.975,.995,r));
-  }
+    c6 = mix(fitto*(1.-.42*tutti+1.5*su), muro, smoothstep(.975,.995,r));
+  } else c6 = muro;
+  vec3 c1 = c6*w[6];
+#else
   vec3 c1 = L(t1,u,s[1])*w[1]+L(t2,u,s[2])*w[2]+L(t3,u,s[3])*w[3]+L(t4,u,s[4])*w[4]+L(t5,u,s[5])*w[5]+c6*w[6];
+#endif
   vec3 x = L(t0,u,s[0])*w[0] + c1*sole;
   if (polvere > 0.) {
     float lum = clamp(dot(c1,vec3(.33))*3.2, 0., 1.);
@@ -88,14 +100,17 @@ export function luceDellOra(data = new Date()) {
    «taglio»: chi vuole mettere una parte precisa dell'immagine in un punto preciso del riquadro (il rosone del telefono) dà lui il ritaglio
    «vetro»: { src, x, y, r, q } il rosone disegnato fitto, al posto di quello dell'immagine: grande quasi quanto lo schermo, quello sarebbe sgranato
    «forza»: quanto pesano la pietra e il rosone
+     Con il «vetro» la scena è quella del telefono, e lì la scheda grafica serve prima di tutto a scorrere: la luce si ferma mentre la pagina si muove,
+     un tocco qualunque non la risveglia, si disegna al massimo quaranta volte al secondo e, se il telefono non ce la fa, con meno punti finché si muove
    «onPerso»: il sistema si è ripreso la memoria grafica (sul telefono capita tornando da un'altra app): chi usa la scena rimette l'immagine ferma */
 export function accendiCappella(canvas, { base, scale, img, fuoco, giorno, fermo, nitida, taglio, vetro, forza, onPronta, onPerso }) {
+  const sola = !!vetro;
   const gl = canvas.getContext("webgl", { alpha: false, antialias: false, depth: false, powerPreference: "low-power" });
   if (!gl) return null;
   const sh = (t, src) => { const x = gl.createShader(t); gl.shaderSource(x, src); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; };
   let P;
   try {
-    P = gl.createProgram(); gl.attachShader(P, sh(gl.VERTEX_SHADER, VERT)); gl.attachShader(P, sh(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(P);
+    P = gl.createProgram(); gl.attachShader(P, sh(gl.VERTEX_SHADER, VERT)); gl.attachShader(P, sh(gl.FRAGMENT_SHADER, (sola ? "#define SOLA\n" : "") + FRAG)); gl.linkProgram(P);
     if (!gl.getProgramParameter(P, gl.LINK_STATUS)) return null;
   } catch (e) { return null; }
   gl.useProgram(P);
@@ -112,24 +127,29 @@ export function accendiCappella(canvas, { base, scale, img, fuoco, giorno, fermo
   /* niente si muove da solo per più di cinque secondi: poi respiro e polvere si spengono piano (vita va a 0),
      il giro di disegno si ferma e riparte quando qualcuno muove il mouse o tocca */
   let vita = 0, veglia = 0;
+  const FITTA = nitida ? 2.5 : 1.75; let fitta = FITTA, lenti = 0, ripresa = 0;   /* quanti punti per pixel; quanti fotogrammi in ritardo; l'attesa che lo scorrimento finisca */
   const sveglia = () => { veglia = performance.now() + 3700; avvia(); };
 
   const nero = new Uint8Array([0, 0, 0]);
+  /* le immagini si aprono fuori dal filo della pagina (createImageBitmap): aprirle qui la bloccava proprio mentre si comincia a scorrere */
+  const immagine = (src) => new Promise((ok, no) => { const im = new Image(); im.decoding = "async"; im.onload = () => ok(im); im.onerror = no; im.src = src; });
+  const apri = (src) => (window.createImageBitmap && window.fetch ? fetch(src).then((r) => (r.ok ? r.blob() : Promise.reject())).then((b) => createImageBitmap(b, { premultiplyAlpha: "none", colorSpaceConversion: "none" })).catch(() => immagine(src)) : immagine(src));
   const carica = (n, i) => new Promise((ok, no) => {
     const metti = (im) => {
       if (!vivo) return ok();
       const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t);
-      if (im) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); else { gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, nero); }
+      if (im) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); im.close && im.close(); } else { gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, nero); }
       [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(([p, q]) => gl.texParameteri(gl.TEXTURE_2D, p, q));
       gl.uniform1i(gl.getUniformLocation(P, "t" + i), i); ok();
     };
     const conVetro = vetro && i === 1;   /* il posto della prima vetrata, che col rosone da solo non c'è */
+    if (sola && i !== 0 && i !== 1 && i !== 6) return ok();
     if (i < 7 && !scale[n] && !conVetro) return metti(null);
-    const im = new Image(); im.decoding = "async"; im.onload = () => metti(im); im.onerror = no; im.src = conVetro ? vetro.src : base + n + ".webp";
+    apri(conVetro ? vetro.src : base + n + ".webp").then(metti, no);
   });
 
   function misura() {
-    const r = canvas.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, nitida ? 2.5 : 1.75);
+    const r = canvas.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, fitta);
     const w = Math.max(2, Math.min(2200, Math.round(r.width * d))), h = Math.max(2, Math.round(r.height * d * (w / Math.max(1, Math.round(r.width * d)))));
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
     const c = (taglio && taglio()) || copri(w, h, img[0], img[1], fuoco[0], fuoco[1]);
@@ -166,13 +186,23 @@ export function accendiCappella(canvas, { base, scale, img, fuoco, giorno, fermo
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   const quieto = (t) => t >= veglia && vita < .004 && Math.abs(mx - px) < .002 && Math.abs(my - py) < .002 && peso.every((p, i) => Math.abs(meta[i] - p) < .002) && petali.every((p, i) => Math.abs((i === petalo - 1 ? 1 : 0) - p) < .004);
-  const giro = (t) => { raf = 0; if (!vivo || !visibile || document.hidden) return; disegna(t); if (!quieto(t)) raf = requestAnimationFrame(giro); };
-  const avvia = () => { if (!vivo || !pronta) return; if (fermo) disegna(performance.now()); else if (!raf) { ultimo = performance.now(); raf = requestAnimationFrame(giro); } };
+  const giro = (t) => {
+    raf = 0; if (!vivo || !visibile || document.hidden) return;
+    if (sola) {
+      const dt = t - ultimo; if (dt < 22) { raf = requestAnimationFrame(giro); return; }
+      if (dt > 58 && ++lenti > 5 && fitta > 1.3) { lenti = 0; fitta = Math.max(1.25, fitta * .7); misura(); }   /* un telefono in affanno: meno punti finché la luce si muove */
+    }
+    disegna(t); if (!quieto(t)) { raf = requestAnimationFrame(giro); return; }
+    if (fitta < FITTA) { const f = fitta; fitta = FITTA; misura(); disegna(t); fitta = f; ridotta = true; }   /* da ferma è di nuovo nitida */
+  };
+  let ridotta = false;
+  const avvia = () => { if (!vivo || !pronta || ripresa) return; if (fermo) disegna(performance.now()); else if (!raf) { if (ridotta) { ridotta = false; misura(); } ultimo = performance.now(); raf = requestAnimationFrame(giro); } };
+  const scorre = () => { if (raf) { cancelAnimationFrame(raf); raf = 0; } else if (!ripresa) return; clearTimeout(ripresa); ripresa = setTimeout(() => { ripresa = 0; avvia(); }, 160); };   /* mentre la pagina scorre la luce aspetta */
   const io = "IntersectionObserver" in window ? new IntersectionObserver((es) => { visibile = es[es.length - 1].isIntersecting; avvia(); }) : null;
   const ro = "ResizeObserver" in window ? new ResizeObserver(() => { if (pronta) { misura(); disegna(performance.now()); } }) : null;
   const vis = () => avvia();
   if (onPerso) canvas.addEventListener("webglcontextlost", () => vivo && onPerso());
-  document.addEventListener("visibilitychange", vis); addEventListener("pointerdown", sveglia, { passive: true });
+  document.addEventListener("visibilitychange", vis); sola ? addEventListener("scroll", scorre, { passive: true }) : addEventListener("pointerdown", sveglia, { passive: true });
 
   Promise.all(nomi.map(carica)).then(() => {
     if (!vivo) return;
@@ -188,7 +218,7 @@ export function accendiCappella(canvas, { base, scale, img, fuoco, giorno, fermo
     rimisura() { if (pronta) { misura(); avvia(); } },
     ora(l) { sole = l.colore.map((c) => c * l.forza); avvia(); },
     spegni() {
-      vivo = false; cancelAnimationFrame(raf); io && io.disconnect(); ro && ro.disconnect(); document.removeEventListener("visibilitychange", vis); removeEventListener("pointerdown", sveglia);
+      vivo = false; cancelAnimationFrame(raf); io && io.disconnect(); ro && ro.disconnect(); document.removeEventListener("visibilitychange", vis); removeEventListener("pointerdown", sveglia); removeEventListener("scroll", scorre); clearTimeout(ripresa);
       const e = gl.getExtension("WEBGL_lose_context"); e && e.loseContext();
     },
   };

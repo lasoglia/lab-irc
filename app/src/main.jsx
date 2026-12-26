@@ -55,6 +55,7 @@ import "./luce.css";
 import "./telefono.css";
 import "./miniata.css";
 import "./natale.css";
+import "./leggero.css";
 import "./stampa.css";
 
 const EASE = "cubic-bezier(.16,1,.3,1)";
@@ -120,6 +121,8 @@ function usePercorsoVisibile() {
 }
 
 /* ---------- aiuti di movimento (dal modello) ---------- */
+/* telefoni, tablet e LIM: le comparse non sfocano (vedi leggero.css) */
+const leggero = () => !!(window.matchMedia && matchMedia("(pointer: coarse), (max-width: 720px)").matches);
 /* griglia: entrata insieme ("destino comune"), sfalsata di 55ms, senza sfocatura */
 function Reveal({ children, delay = 0, style, className, griglia }) {
   const ref = useRef(null);
@@ -141,6 +144,8 @@ function Reveal({ children, delay = 0, style, className, griglia }) {
   }, [on]);
   const st = griglia
     ? { opacity: on ? 1 : 0, transform: on ? "none" : "translateY(13px)", transition: `opacity 610ms ${EASE} ${delay}ms, transform 610ms ${EASE} ${delay}ms` }
+    : leggero()
+    ? { opacity: on ? 1 : 0, transform: on ? "none" : "translateY(21px)", transition: `opacity 610ms ${EASE} ${delay}ms, transform 610ms ${EASE} ${delay}ms` }
     : { opacity: on ? 1 : 0, transform: on ? "none" : "translateY(21px)", filter: on ? "none" : "blur(6px)", transition: `opacity 987ms ${EASE} ${delay}ms, transform 987ms ${EASE} ${delay}ms, filter 987ms ${EASE} ${delay}ms` };
   return <div ref={ref} className={className} style={{ ...st, ...style }}>{children}</div>;
 }
@@ -378,7 +383,7 @@ function HomePage({ D, onYear }) {
   };
   /* più alto che largo: telefono e tablet in verticale. Sotto i 480 px è sempre un telefono, anche quando la tastiera aperta gli toglie metà schermo */
   const verticale = useMedia("(max-aspect-ratio: 1/1), (max-width: 480px)"), festa = !!String(D.SITE.patrono || "").trim() && festaOggi(D.SITE.patrono_festa);
-  const invito = useNatale() && D.NATALE.length > 0 ? <InvitoNatale /> : null;   /* solo a dicembre */
+  const invito = useNatale() && D.NATALE.length > 0 ? <InvitoNatale /> : null;   /* dal 6 dicembre al 6 gennaio */
   const prove = Object.keys(lezioniDiProva()).map((k) => D.LEZ.find((l) => normT(`${l.anno}|${l.uda}|${l.titolo}`) === k)).filter(Boolean);
   /* i testi in prova sono quelli che ci sono: se cambia il fascicolo, il suo testo si toglie da solo (seo/immagini.py) e qui il conto torna sempre */
   const una = prove.length === 1, quanti = ["", "Un fascicolo diventato pagina", "Due fascicoli diventati pagine", "Tre fascicoli diventati pagine"][prove.length] || "Fascicoli diventati pagine";
@@ -1255,7 +1260,7 @@ function RicercaPage({ D, q, apri, setQ }) {
   const testo = useMemo(() => (T && qd.length >= 3 ? cercaNeiTesti(T, qd) : []), [T, qd]);
   const voci = useMemo(() => (I ? cercaNellIndice(I, qd) : []), [I, qd]);
   const caricando = lunga && (T === undefined || qd !== q);
-  const natale = useNatale() ? cercaNatale(D.NATALE, q) : [];   /* solo a dicembre */
+  const natale = useNatale() ? cercaNatale(D.NATALE, q) : [];   /* dal 6 dicembre al 6 gennaio */
   const tot = cartelle.length + items.length + testo.length + voci.length + natale.length;
   const righe = tutte ? cartelle : cartelle.slice(0, 4);
   const conVer = cartelle.some((c) => c.tipo === "verifica");

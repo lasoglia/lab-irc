@@ -13,15 +13,15 @@ const pulito = (t) => titoloPulito(t).titolo;
 const fermo = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const conMouse = () => matchMedia("(hover: hover) and (pointer: fine)").matches;
 
-/* la luce si accende quando l'immagine entra nello schermo (una volta sola) */
+/* la luce si accende quando l'immagine entra nello schermo (una volta sola). Quelle più in basso, dopo due secondi e mezzo, sono già accese: senza animazione, tanto non si vedono */
 export function Accesa({ as: T = "span", className = "", ritardo = 0, children, ...r }) {
   const ref = useRef(null); const [on, setOn] = useState(false);
   useEffect(() => {
     if (fermo() || !("IntersectionObserver" in window)) { setOn(true); return; }
-    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { setOn(true); io.disconnect(); } }, { threshold: .18 });
-    io.observe(ref.current); const t = setTimeout(() => setOn(true), 2618); return () => { io.disconnect(); clearTimeout(t); };
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { setOn((x) => x || true); io.disconnect(); } }, { threshold: .18 });
+    io.observe(ref.current); const t = setTimeout(() => setOn((x) => x || "ferma"), 2618); return () => { io.disconnect(); clearTimeout(t); };
   }, []);
-  return <T ref={ref} className={"accesa " + (on ? "accesa--si " : "") + className} style={{ "--rit": ritardo + "ms" }} {...r}>{children}</T>;
+  return <T ref={ref} className={"accesa " + (on ? "accesa--si " : "") + (on === "ferma" ? "accesa--ferma " : "") + className} style={{ "--rit": ritardo + "ms" }} {...r}>{children}</T>;
 }
 
 /* ---------- la vetrata dell'anno: una sola, con un raggio di luce accanto (senza ripetere il disegno) ---------- */
