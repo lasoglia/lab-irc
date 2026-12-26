@@ -37,14 +37,13 @@ export const ArteRosone = () => <div className="arte arte--rosone" aria-hidden="
 export function ArteOggetto({ n, uda }) {
   const id = oggettoUnita(n, uda), im = immagineUnita(n, uda, true); const el = useRef(null), m = useRef(null), partito = useRef(false);
   const [st, setSt] = useState("ferma"), [nic, setNic] = useState(false);
-  const base = id && id[0] === "0" ? "0-1" : id;
   const accendi = () => {
     if (partito.current || !id || !el.current) return; partito.current = true; setSt("carico");   /* una scena sola, anche se il clic arriva prima del timer */
     const cam = camera(id); if (!cam) { setSt("no"); return; }
     /* si torna all'immagine ferma: «no» se il 3D non va, «ferma» se il dispositivo si è ripreso la memoria grafica (si può riaccendere) */
     let mia = true; const torna = (s) => { if (!mia) return; mia = false; partito.current = false; const x = m.current; m.current = null; x && x.spegni(); setSt(s); };
     scena3d().then((S) => {
-      if (!el.current) return; m.current = S.oggetto(el.current, { url: resolvePath(`assets/oggetti/${base}.glb`), cam, anno: +n, onPronto: (e) => (e ? torna("no") : setSt("viva")), onPerso: () => torna("ferma") }); if (!m.current) torna("no");
+      if (!el.current) return; m.current = S.oggetto(el.current, { url: resolvePath(`assets/oggetti/${id}.glb`), stanza: resolvePath(`assets/oggetti/riflessi-${n}.webp`), cam, anno: +n, onPronto: (e) => (e ? torna("no") : setSt("viva")), onPerso: () => torna("ferma") }); if (!m.current) torna("no");
     }).catch(() => torna("no"));
   };
   useEffect(() => {
@@ -107,7 +106,7 @@ export function UnitaCard({ n, uda, titolo, desc, lezioni, tot, aperti, tag, i, 
 
 /* riga di una lezione nel percorso dell'unità: la linea d'oro unisce le tappe */
 export function LezioneRiga({ n, uda, l, i, tot, aperti, tag, color, stretto }) {
-  const c = copertinaLezione(n, uda, l.titolo), tessera = stretto && c.tipo !== "opera",   /* sul telefono l'oggetto dell'unità sta già in testa: qui c'è lo smalto della lezione */
+  const c = copertinaLezione(n, uda, l.titolo), tessera = stretto && c.tipo === "oggetto",   /* una lezione senza la sua copertina: sul telefono l'oggetto dell'unità sta già in testa, qui c'è lo smalto della lezione */
      s = scheda(n, uda, l.titolo), fatta = tot > 0 && aperti >= tot;
   return (
     <li className={"tappa" + (fatta ? " tappa--fatta" : aperti ? " tappa--corso" : "")} style={{ "--c": color }}>

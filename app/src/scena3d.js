@@ -42,7 +42,7 @@ function palco(el, { alpha = true, fov = 30, dprMax = 2, toni = THREE.AgXToneMap
     spegni() {
       vivo = false; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); document.removeEventListener("visibilitychange", vis);
       /* dopo un ripristino i pezzi della memoria vecchia non si possono più cancellare uno a uno: ci pensa la chiusura del contesto */
-      if (!rinata) s.traverse((o) => { if (o.geometry) o.geometry.dispose(); (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => { if (!m) return; ["map", "alphaMap", "envMap"].forEach((k) => m[k] && m[k].dispose()); m.dispose(); }); });
+      if (!rinata) s.traverse((o) => { if (o.geometry) o.geometry.dispose(); (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => { if (!m) return; ["map", "alphaMap", "envMap"].forEach((k) => m[k] && m[k].dispose()); Object.values(m.uniforms || {}).forEach((u) => u.value && u.value.isTexture && u.value.dispose()); m.dispose(); }); });
       r.dispose(); r.forceContextLoss(); c.remove();
     },
   };
@@ -76,91 +76,81 @@ function alone(colore = "#ffffff", duro = .0) {
 }
 
 /* =====================================================================
-   1 · L'oggetto dell'unità: il modello vivo sopra la nicchia già calcolata.
-   Camera, lampade e curva dei colori sono quelle del calcolo in Blender
-   (grafica/oggetti.py), così il modello prende il posto dell'immagine
-   senza che si veda il cambio.
+   1 · L'oggetto dell'unità, sopra la nicchia vuota già calcolata.
+   La luce della scena è già nel colore del modello (grafica/forno.py): qui
+   non ci sono lampade né ombre da calcolare, e a oggetto fermo il disegno è
+   uguale all'immagine di Blender. Quando gira, due correzioni lo tengono vivo:
+   la luce resta al suo posto mentre lui ruota (di ogni faccia si confronta
+   com'era illuminata prima e come lo è ora) e i metalli rispecchiano la stanza.
    ===================================================================== */
-/* i numeri sono stati cercati confrontando i pixel del modello con quelli dell'immagine calcolata */
-export const LUCE = { esp: .7, pot: 1.05, gua: [.95, .94, .93], sat: 1.6, key: 1, lato: 1, fronte: 1, retro: 1, env: .12, envMet: .85, muro: .10, piano: .35, ombra: .2, contatto: .45, grana: 1, emis: 1.7 };
-const LAMPADE = [   /* posto (x, z, -y di Blender), watt, lati, tinta: quanto prende il colore dell'anno */
-  { k: "key", p: [-2.6, 3.4, 3.3], v: [0, .8, 0], w: 260, l: [1.5, 1.5], c: [1, .90, .76], ombra: 1024 },
-  { k: "lato", p: [3.4, 2.6, -.4], v: [0, .9, 0], w: 240, l: [.7, 2.6], t: .80, ombra: 512 },
-  { k: "fronte", p: [0, 1, 6], v: [0, .8, 0], w: 34, l: [5, 2.4], c: [.70, .78, 1] },
-  { k: "retro", p: [-2.9, 1.8, -1.7], v: [0, 1, 0], w: 110, l: [.5, 2.2], t: .55 },
-];
 const TINTA = { 1: [1, .195, .10], 2: [.08, .43, 1], 3: [.39, .26, .96], 4: [.96, .20, .46], 5: [.96, .52, .02] };
-const GRANA = { ottone: .12, oro: .06, bronzo: .3, ferro: .35, rame: .2, pietra: .5, pietrascura: .5, marmo: .18, roccia: .9, legno: .55, legnochiaro: .45, legnoscuro: .5, cuoio: .3, nero: .1, carta: .15, papiro: .45, tela: .25, rosso: .15, blu: .15, ceramica: .12, terracotta: .3, pane: .6, foglia: .2, fogliachiara: .15, erba: .5, petalo: .15, petalo2: .1, cera: .05, giove: .35, scheda: .1 };
-
-/* la curva «AgX» di three più il contrasto del look usato in Blender */
-let _curva = false;
-function curva() {
-  if (_curva) return; _curva = true; const K = THREE.ShaderChunk, F = K.tonemapping_pars_fragment, a = /vec3 AgXToneMapping\([\s\S]*?\n\}/.exec(F), vuota = "vec3 CustomToneMapping( vec3 color ) { return color; }";
-  if (!a || !F.includes(vuota)) return;
-  /* look nello spazio dello schermo: potenza, guadagno per canale e saturazione */
-  const n = (x) => x.toFixed(4), look = `color = clamp( color, 0.0, 1.0 ); color = pow( color, vec3( ${n(LUCE.pot)} ) ) * vec3( ${LUCE.gua.map(n).join(", ")} ); color = clamp( mix( vec3( dot( color, vec3( .2126, .7152, .0722 ) ) ), color, ${n(LUCE.sat)} ), 0.0, 1.0 );\n`, m = "color = AgXOutsetMatrix * color;";
-  K.tonemapping_pars_fragment = F.replace(vuota, a[0].replace("AgXToneMapping", "CustomToneMapping").replace(m, m + "\n" + look));
-}
-/* la grana di pietra, legno e metallo: un rumore nello spazio dell'oggetto, come nel materiale di Blender */
-function grana(mat, nome) {
-  const g = (GRANA[nome] || 0) * LUCE.grana; if (!g) return;
-  /* i numeri che cambiano da un materiale all'altro passano da fuori: il programma da compilare è uno solo per tutti */
-  const u = { uDentro: mat.userData.dentro, uGr: { value: new THREE.Vector2(+(1 - .62 * g).toFixed(3), +(1 + .35 * g).toFixed(3)) }, uFib: { value: nome.startsWith("legno") ? new THREE.Vector3(19.6, 2.2, 19.6) : new THREE.Vector3(7, 7, 7) } };
-  mat.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, u);
-    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nuniform mat4 uDentro; varying vec3 vGr;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvGr = ( uDentro * vec4( position, 1.0 ) ).xyz;");
-    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>
-varying vec3 vGr; uniform vec2 uGr; uniform vec3 uFib;
-float gH( vec3 p ){ p = fract( p * .3183099 + .1 ); p *= 17.0; return fract( p.x * p.y * p.z * ( p.x + p.y + p.z ) ); }
-float gN( vec3 x ){ vec3 i = floor( x ), f = fract( x ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( mix( gH( i ), gH( i + vec3( 1, 0, 0 ) ), f.x ), mix( gH( i + vec3( 0, 1, 0 ) ), gH( i + vec3( 1, 1, 0 ) ), f.x ), f.y ), mix( mix( gH( i + vec3( 0, 0, 1 ) ), gH( i + vec3( 1, 0, 1 ) ), f.x ), mix( gH( i + vec3( 0, 1, 1 ) ), gH( i + vec3( 1, 1, 1 ) ), f.x ), f.y ), f.z ); }
-float gF( vec3 p ){ return gN( p ) * .52 + gN( p * 2.03 ) * .26 + gN( p * 4.1 ) * .14 + gN( p * 8.3 ) * .08; }`)
-      .replace("#include <color_fragment>", `#include <color_fragment>
-{ float n_ = clamp( ( gF( vGr * uFib ) - .28 ) / .46, 0.0, 1.0 ); diffuseColor.rgb *= mix( uGr.x, uGr.y, n_ ); }`);
-  };
-  mat.customProgramCacheKey = () => "grana";
-}
-/* le lampade viste nei riflessi: una stanza buia con quattro pannelli accesi */
-function stanza(P, tinta) {
-  const s = new THREE.Scene(), via = []; const pan = (w, h, r, g, b, m = 1) => { const q = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })); q.material.color.setRGB(r * m, g * m, b * m); via.push(q); s.add(q); return q; };
-  const M = LUCE.muro, c = new THREE.Mesh(new THREE.BoxGeometry(18, 9.6, 11.5), new THREE.MeshBasicMaterial({ side: THREE.BackSide })); c.material.color.setRGB(M * (.45 + .55 * tinta[0]), M * (.45 + .55 * tinta[1]), M * (.45 + .55 * tinta[2])); c.position.set(0, 3.2, 3.2); s.add(c); via.push(c);
-  const f = pan(3.2, 3.2, 1, .95, .88, LUCE.piano); f.rotation.x = -Math.PI / 2; f.position.y = -.9;
-  LAMPADE.forEach((L) => { const t = L.c || tinta.map((x) => 1 - L.t + L.t * x), q = pan(L.l[0], L.l[1], ...t, L.w / Math.PI / (L.l[0] * L.l[1])); q.position.set(...L.p); q.lookAt(...L.v); });
-  const g = new THREE.PMREMGenerator(P.r); P.s.environment = g.fromScene(s, .02, .1, 40).texture; g.dispose(); via.forEach((q) => { q.geometry.dispose(); q.material.dispose(); });
-}
-export function oggetto(el, { url, cam, anno, onPronto, onPerso }) {
-  curva(); const P = palco(el, { fov: cam.fov, esposizione: LUCE.esp, toni: THREE.CustomToneMapping, onPerso }); if (!P) return null;
-  P.r.shadowMap.enabled = true; P.r.shadowMap.type = THREE.PCFShadowMap;
+const VERTICI = `attribute vec4 color; uniform mat4 uDentro; varying vec2 vU; varying vec4 vT; varying vec3 vN, vP;
+void main(){ vU = uv; vT = color; vP = ( uDentro * vec4( position, 1.0 ) ).xyz; vN = mat3( uDentro ) * normal; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }`;
+/* vT: il colore con cui una faccia riflette (nero: non riflette) e quanto è ruvida */
+const STANZA = `uniform sampler2D uStanza; uniform vec2 uGiro; uniform vec3 uCam; varying vec3 vN, vP;
+vec3 gira( vec3 v ){ return vec3( uGiro.x * v.x + uGiro.y * v.z, v.y, uGiro.x * v.z - uGiro.y * v.x ); }
+vec3 fetta( vec2 q, float k ){ vec3 a = texture2D( uStanza, vec2( q.x, ( k + clamp( q.y, .01, .99 ) ) / 3.0 ) ).rgb; return a * a * a * 40.0; }
+vec3 stanza( vec3 d, float r ){ vec2 q = vec2( .5 - atan( -d.z, d.x ) / 6.2831853, .5 - asin( clamp( d.y, -1.0, 1.0 ) ) / 3.1415927 ); return r < .28 ? mix( fetta( q, 0.0 ), fetta( q, 1.0 ), r / .28 ) : mix( fetta( q, 1.0 ), fetta( q, 2.0 ), min( 1.0, ( r - .28 ) / .25 ) ); }`;
+const FRAMMENTI = STANZA + `uniform sampler2D uColore; uniform vec3 uTinta; varying vec2 vU; varying vec4 vT;
+float su( vec3 n, vec3 l, float m ){ return max( 0.0, ( dot( n, normalize( l ) ) + m ) / ( 1.0 + m ) ); }
+vec3 luce( vec3 n ){ return vec3( .30, .29, .30 ) + vec3( 1.0, .90, .76 ) * su( n, vec3( -2.6, 2.6, 3.3 ), .15 ) + uTinta * .62 * su( n, vec3( 3.4, 1.7, -.4 ), .10 ) + vec3( .20, .22, .28 ) * su( n, vec3( 0.0, .2, 6.0 ), .3 ) + uTinta * .25 * su( n, vec3( -2.9, .8, -1.7 ), .1 ); }
+void main(){
+  vec4 t = texture2D( uColore, vU ); float pieno = 1.0;
+  #ifdef RITAGLIO
+    /* le foglie: il contorno sta nel disegno; la sfumatura di un punto la fanno i campioni dello schermo (alphaToCoverage) */
+    if ( vT.a > .998 ) { pieno = clamp( ( t.a - .40 ) / max( fwidth( t.a ), .002 ) + .5, 0.0, 1.0 ); if ( pieno < .1 ) discard; }
+  #endif
+  vec3 n = normalize( vN ); if ( ! gl_FrontFacing ) n = - n; vec3 n1 = gira( n ), c = t.rgb, F = vT.rgb * vT.rgb; float met = step( .12, max( F.r, max( F.g, F.b ) ) );
+  /* dove la superficie curva più in fretta dei punti dello schermo (un filo d'oro) luce e riflesso si sfumano: se no luccica a puntini */
+  vec3 dx = dFdx( n ), dy = dFdy( n ); float curva = dot( dx, dx ) + dot( dy, dy ), filo = smoothstep( .06, .5, curva );
+  float acceso = step( .99, vT.a ) * step( vT.a, .994 );   /* chi fa luce da sé resta com'è */
+  c *= mix( clamp( pow( luce( n1 ) / luce( n ), vec3( .85 ) ), .3, 2.6 ), vec3( 1.0 ), max( met, max( filo, acceso ) ) );
+  if ( vT.a < .99 ) {
+    float r = min( .98, sqrt( vT.a * vT.a + min( .32, curva ) ) );
+    vec3 v0 = normalize( vP - uCam ), v1 = normalize( gira( vP ) - uCam ); float lis = 1.0 - vT.a, f0 = pow( 1.0 - max( 0.0, - dot( v0, n ) ), 5.0 ), f1 = pow( 1.0 - max( 0.0, - dot( v1, n1 ) ), 5.0 ), b = mix( .22, .04, met );
+    vec3 s0 = stanza( reflect( v0, n ), r ) * ( F + ( 1.0 - F ) * f0 * lis ), s1 = stanza( reflect( v1, n1 ), r ) * ( F + ( 1.0 - F ) * f1 * lis );
+    c = mix( c * ( b + min( s0, s1 ) ) / ( b + s0 ) + 1.0 - exp( -1.1 * max( vec3( 0.0 ), s1 - s0 ) ), c, filo );
+  }
+  gl_FragColor = vec4( c, pieno );
+  #include <colorspace_fragment>
+}`;
+/* luce che si aggiunge a quello che c'è dietro, nicchia compresa, senza coprirlo */
+const SOMMA = { transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor };
+/* i vetri sottili (lenti, lanterne) non hanno colore: aggiungono solo il riflesso della stanza */
+const VETRO = STANZA + `void main(){
+  vec3 v = normalize( gira( vP ) - uCam ), n = gira( normalize( vN ) ); float c = dot( v, n ); if ( c > 0.0 ) n = - n; vec3 d = reflect( v, n );
+  /* chi riflette verso il basso non vede la stanza ma l'oggetto stesso, più scuro */
+  gl_FragColor = vec4( 1.0 - exp( -1.1 * stanza( d, .02 ) * mix( .10, 1.0, smoothstep( -.45, .05, d.y ) ) * ( .004 + .22 * ( 1.0 - pow( abs( c ), .24 ) ) ) ), 1.0 );
+  #include <colorspace_fragment>
+}`;
+export function oggetto(el, { url, stanza, cam, anno, onPronto, onPerso }) {
+  const P = palco(el, { fov: cam.fov, toni: THREE.NoToneMapping, onPerso }); if (!P) return null;
   const da = (v) => new THREE.Vector3(v[0], v[2], -v[1]);      /* Blender: z in su → three: y in su */
-  const p = da(cam.p), d = da(cam.d); P.cam.position.copy(p); P.cam.lookAt(p.clone().add(d));
-  const tinta = TINTA[anno] || [1, 1, 1]; stanza(P, tinta);
-  LAMPADE.forEach((L) => {
-    const l = new THREE.SpotLight(0xffffff, L.w / Math.PI * LUCE[L.k], 0, .62, .4, 2); l.color.setRGB(...(L.c || tinta.map((x) => 1 - L.t + L.t * x))); l.position.set(...L.p); l.target.position.set(...L.v); P.s.add(l, l.target);
-    if (L.ombra) { l.castShadow = true; l.shadow.mapSize.set(L.ombra, L.ombra); l.shadow.radius = 2.2; l.shadow.normalBias = .025; l.shadow.bias = -.0006; l.shadow.camera.near = 1.5; l.shadow.camera.far = 9; }
-  });
-  const G = new THREE.Group(); P.s.add(G);
-  const v = gira(el, P, { soloY: true });
-  let m = null, eta = 0;
-  P.rifai.push(() => { stanza(P, tinta); m && m.traverse((o) => { if (o.isMesh && o.material) o.material.envMap = P.s.environment; }); });
+  const p = da(cam.p), d = da(cam.d), G = new THREE.Group(); P.cam.position.copy(p); P.cam.lookAt(p.clone().add(d)); P.s.add(G);
+  const v = gira(el, P, { soloY: true }), giro = { value: new THREE.Vector2(1, 0) }, contatto = { value: 0 }; let m = null, eta = 0;
   P.passi.push((dt) => {
     const mosso = v.passo(dt); if (!m) return mosso;
     /* un solo invito di cinque secondi, poi l'oggetto sta fermo e comanda chi guarda */
     const invito = !v.toccato && !fermo() && eta < 5; if (invito) eta += dt;
-    G.rotation.y = v.yaw + (invito ? Math.sin(eta / 5 * Math.PI * 2) * .24 * Math.sin(eta / 5 * Math.PI) : 0); return mosso || invito;
+    const y = G.rotation.y = v.yaw + (invito ? Math.sin(eta / 5 * Math.PI * 2) * .24 * Math.sin(eta / 5 * Math.PI) : 0); giro.value.set(Math.cos(y), Math.sin(y)); contatto.value = rampa(.25, 1.1, Math.acos(Math.min(1, Math.cos(y)))); return mosso || invito;
   });
-  new GLTFLoader().load(url, (g) => {
-    if (!P.vivo()) return; m = g.scene; G.add(m); m.updateMatrixWorld(true);
+  const spazio = (t, s) => { t.colorSpace = s; t.needsUpdate = true; return t; };
+  Promise.all([new GLTFLoader().loadAsync(url), new THREE.TextureLoader().loadAsync(stanza)]).then(([g, st]) => {
+    if (!P.vivo()) { st.dispose(); return; } m = g.scene; st.flipY = false; st.wrapS = THREE.RepeatWrapping; st.generateMipmaps = false; st.minFilter = THREE.LinearFilter; spazio(st, THREE.NoColorSpace); m.updateMatrixWorld(true); const x = g.userData || {};
     m.traverse((o) => {
-      if (!o.isMesh || !o.material) return; const nome = o.material.name.replace(/_s$/, ""), q = o.material = o.material.clone(), luce = q.emissiveIntensity > 1;
-      q.side = THREE.DoubleSide; q.envMap = P.s.environment; q.envMapIntensity = q.metalness > .5 ? LUCE.envMet : LUCE.env; if (luce) q.emissiveIntensity *= LUCE.emis; o.castShadow = !luce && !q.transparent; o.receiveShadow = !luce;
-      q.userData.dentro = { value: o.matrixWorld.clone() }; grana(q, nome);
+      if (!o.isMesh) return; const nome = o.material.name, map = o.material.map, base = { uStanza: { value: st }, uGiro: giro, uCam: { value: p }, uDentro: { value: o.matrixWorld.clone() } }; if (map) map.anisotropy = 4;
+      if (nome === "cotto") o.material = new THREE.ShaderMaterial({ vertexShader: VERTICI, fragmentShader: FRAMMENTI, side: THREE.DoubleSide, alphaToCoverage: !!x.ritaglio, defines: x.ritaglio ? { RITAGLIO: "" } : {}, uniforms: { ...base, uColore: { value: map }, uTinta: { value: new THREE.Vector3(...(TINTA[anno] || [1, 1, 1])) } } });
+      else if (nome === "vetro") { o.renderOrder = 1; o.material = new THREE.ShaderMaterial({ vertexShader: VERTICI, fragmentShader: VETRO, side: THREE.DoubleSide, depthWrite: false, uniforms: base, ...SOMMA, blendSrc: THREE.OneFactor }); }
+      /* l'ombra sulla pietra: tutta all'inizio, solo quella del contatto quando l'oggetto è girato */
+      else if (nome === "ombra") { o.renderOrder = -1; o.material = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uOmbra: { value: spazio(map, THREE.NoColorSpace) }, uContatto: contatto }, vertexShader: "varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }", fragmentShader: "uniform sampler2D uOmbra; uniform float uContatto; varying vec2 vU; void main(){ vec4 t = texture2D( uOmbra, vU ); gl_FragColor = vec4( 0.0, 0.0, 0.0, 1.0 - mix( t.r, t.g, uContatto ) ); }" }); }
+      else { o.material.depthWrite = false; o.renderOrder = 2; }
     });
-    const b = new THREE.Box3().setFromObject(m), w = Math.max(b.max.x - b.min.x, b.max.z - b.min.z);
-    const o = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.42, w * 1.42), new THREE.MeshBasicMaterial({ map: alone("#000000"), transparent: true, opacity: LUCE.contatto, depthWrite: false, toneMapped: false })); o.rotation.x = -Math.PI / 2; o.position.y = .004; P.s.add(o);
-    const om = new THREE.Mesh(new THREE.CircleGeometry(1.6, 64), new THREE.ShadowMaterial({ opacity: LUCE.ombra, toneMapped: false })); om.rotation.x = -Math.PI / 2; om.position.y = .003; om.receiveShadow = true; P.s.add(om);
-    P.misura(); requestAnimationFrame(() => onPronto && onPronto());
-  }, undefined, () => P.vivo() && onPronto && onPronto(new Error("modello")));
+    /* l'alone delle fiamme: si aggiunge alla nicchia senza coprirla */
+    if ((x.aloni || []).length) { const map = alone("#ffb469"); x.aloni.forEach(([a, b, c, s]) => { const q = new THREE.Sprite(new THREE.SpriteMaterial({ map, opacity: .42, depthWrite: false, depthTest: false, ...SOMMA })); q.position.set(a, b, c); q.scale.setScalar(.75 * s); q.renderOrder = 3; m.add(q); }); }
+    G.add(m); P.misura(); requestAnimationFrame(() => onPronto && onPronto());
+  }).catch(() => P.vivo() && onPronto && onPronto(new Error("modello")));
   P.misura();
-  return { spegni() { v.togli(); P.spegni(); }, ruota(d) { v.toccato = true; v.vy = d; P.chiedi(); } };
+  return { spegni() { v.togli(); P.spegni(); }, ruota(d) { v.toccato = true; v.vy = d; P.chiedi(); }, gira(a) { v.toccato = true; v.yaw = a; P.chiedi(); } };
 }
 
 /* =====================================================================

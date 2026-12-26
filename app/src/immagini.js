@@ -60,7 +60,7 @@ export function immagineUnita(n, uda, grande) {
 export function copertinaLezione(n, uda, lez) {
   const c = IMM.copertine[kL(n, uda, lez)];
   if (!c) return { ...immagineUnita(n, uda), tipo: "oggetto" };
-  return { src: resolvePath("assets/" + c.f), tipo: c.o ? "opera" : "oggetto", opera: c.o ? { id: c.o, ...IMM.opere[c.o] } : null, p: c.p || [50, 50], q: c.q || null, y: 50 };
+  return { src: resolvePath("assets/" + c.f), tipo: c.o ? "opera" : c.f.startsWith("copertine/") ? "scena" : "oggetto", opera: c.o ? { id: c.o, ...IMM.opere[c.o] } : null, p: c.p || [50, 50], q: c.q || null, y: 50 };
 }
 /* le opere dello Speciale Natale: si guardano da vicino come le altre, ma non entrano nella raccolta (natale.jsx) */
 const STAGIONE = {};

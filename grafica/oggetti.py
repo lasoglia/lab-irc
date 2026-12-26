@@ -119,7 +119,7 @@ def foglia(L, w, m, curva=.35, n=9):
         u = i / n; h = w * sin(pi * u ** .8) * (1 - .15 * u); z = curva * L * sin(u * pi * .55)
         v += [(L * u, -h, z + .10 * h), (L * u, 0, z - .05 * L * sin(pi * u)), (L * u, h, z + .10 * h)]
     for i in range(n): f += [(3 * i, 3 * i + 3, 3 * i + 4, 3 * i + 1), (3 * i + 1, 3 * i + 4, 3 * i + 5, 3 * i + 2)]
-    o = mesh(v, f, m, True); s = o.modifiers.new('s', 'SOLIDIFY'); s.thickness = .012; return o
+    o = mesh(v, f, m, True); s = o.modifiers.new('s', 'SOLIDIFY'); s.thickness = min(.012, .2 * w); return o      # più spessa che larga, in punta si rovescerebbe e nel modello la punta verrebbe nera
 def roccia(x, y, z, sx, sy, sz, m='roccia', seme=1, n=3):
     bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=n, radius=1); r = random.Random(seme); d = [Vector((r.uniform(-1, 1), r.uniform(-1, 1), r.uniform(-1, 1))).normalized() for _ in range(26)]; lim = [r.uniform(.66, .95) for _ in d]
     for v in bm.verts:
@@ -473,8 +473,8 @@ def o_chip():
     box(0, 0, 0, 2.1, 1.7, .05, 'scheda', .015); r = random.Random(6)
     for lato in range(4):
         for k in range(11):
-            u = -.40 + k * .08; g = []; L = r.uniform(.12, .42); dv = r.choice([-1, 1]) * r.uniform(.05, .2) * (1 if abs(u) > .1 else 0)
-            q = [(.50, u, .06), (.60, u, .055), (.60 + L * .5, u, .055), (.60 + L * .5 + abs(dv), u + dv, .055), (min(.80 if lato % 2 else .98, .62 + L + abs(dv)), u + dv, .055)]
+            u = -.40 + k * .08; g = []; c = lato % 2; dv = u * (.18 if c else .42); a = .625 if c else .66      # i fili si aprono a ventaglio: non si incrociano e non escono dalla scheda
+            q = [(.50, u, .06), (.60, u, .055), (a, u, .055), (a + abs(dv), u + dv, .055), ((.735, .79)[k % 2] if c else (.87, .97)[k % 2], u + dv, .055)]
             g.append(tubo(q, .010, 'oro', n=6)); g.append(lathe([(.022, .05), (.022, .062), (.010, .064)], 'oro', q[-1][0], q[-1][1], 12)); g.append(box(.53, u, .05, .09, .035, .05, 'ottone', .004)); T(g, rot=(0, 0, 90 * lato))
     box(0, 0, .07, 1.0, 1.0, .11, 'nero', .02); lathe([(.42, .18), (.42, .20), (.36, .205), (.36, .19)], 'oro', n=56); lathe([(.36, .183), (.001, .184)], 'nero', n=40, chiuso=False)
     for k in range(10):
@@ -484,8 +484,10 @@ def o_chip():
     for x, y in [(-.86, .62), (.86, -.62), (-.86, -.62), (.86, .62)]: lathe([(.05, .05), (.05, .056)], 'oro', x, y)
     for x, y, s in [(-.80, .28, 1), (-.80, .05, 1), (.82, .22, 1), (.82, -.05, 1), (.25, .72, 1), (-.3, -.72, 1)]: box(x, y, .05, .14, .08, .055, 'pietrascura', .006); box(x - .075, y, .05, .022, .082, .057, 'ferro', .002); box(x + .075, y, .05, .022, .082, .057, 'ferro', .002)
     for x in (-.72, .70): cil(x, -.62 if x < 0 else .62, .05, .2, .07, 'blu'); cil(x, -.62 if x < 0 else .62, .25, .004, .062, 'ferro')
-    for o in list(COLL.objects): T(o, (0, .10, .55), (52, 0, 0))
-    box(0, .34, 0, 1.5, .5, .1, 'legnoscuro', .015); T(box(0, 0, 0, 1.2, .06, .7, 'legnoscuro', .01), (0, .50, .05), (-38, 0, 0))
+    box(0, .02, -.062, 1.24, 1.10, .045, 'legnoscuro', .012); box(0, -.885, -.062, 1.62, .06, .20, 'legnoscuro', .014); box(0, -.70, -.061, .30, .38, .043, 'legnoscuro', .008)
+    for o in list(COLL.objects): T(o, (0, .10, .745), (52, 0, 0))
+    for s in (-1, 1): T(box(0, 0, 0, .09, .055, 1.02, 'legnoscuro', .01), (s * .46, .86, .0), (31, 0, 0))
+    box(0, .74, .16, 1.0, .05, .07, 'legnoscuro', .01)
 def o_germoglio():
     n = 64; r = random.Random(9); f0 = [1 + .07 * sin(3 * a + 1) + .05 * sin(7 * a) + .03 * sin(13 * a + 2) for a in [2 * pi * i / n for i in range(n)]]
     P = [(.98, 0), (.78, .10), (.66, .28), (.62, .55), (.61, .72), (.585, .745)]; v = [(R * f0[i] * cos(2 * pi * i / n) * (1 + .03 * sin(9 * i)), R * f0[i] * sin(2 * pi * i / n), z + (.03 * sin(5 * 2 * pi * i / n) if k > 3 else 0)) for k, (R, z) in enumerate(P) for i in range(n)]

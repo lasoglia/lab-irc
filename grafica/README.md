@@ -6,30 +6,46 @@ Da qui nascono la cappella della home, le vetrate e gli oggetti delle unità. Al
 |---|---|---|
 | `simboli.py`, `vetrate.py` | disegnano le cinque vetrate e il rosone | `assets/vetrate/` |
 | `cappella.py`, `passaggi.py` | la cappella: una foto per ogni luce, che il sito poi somma dal vivo. Due inquadrature: `larga` (computer e LIM) e `sola` (telefono: il rosone e basta) | `assets/cappella/`, `data/cappella.json` |
-| `oggetti.py` | un oggetto per ogni unità: immagine, nicchia vuota e modello da girare | `assets/oggetti/` |
-| `sagome.py` | gli stessi oggetti senza sfondo, per gli elenchi del telefono (`…-s.webp`) | `assets/oggetti/` |
+| `scene.py` | una scena diversa per ogni lezione che non ha un'opera d'arte come copertina | `assets/copertine/` |
+| `unita.py` | un oggetto per ogni unità: l'immagine, la nicchia vuota, il contorno | `assets/oggetti/` |
+| `forno.py` | lo stesso oggetto in 3D da girare, con la luce già dentro (`….glb`), e i riflessi della stanza (`riflessi-1…5.webp`) | `assets/oggetti/` |
+| `sagome.py`, `monta.py` | gli stessi oggetti senza sfondo, per gli elenchi del telefono (`…-s.webp`); `monta.py` porta nel sito tutto quello che è pronto | `assets/oggetti/` |
+| `banco.py`, `arredi.py`, `carte.py`, `oggetti.py` | gli attrezzi delle scene: superfici e luci, arredi, fogli scritti, forme semplici | |
+| `scarica.py` | scarica da Poly Haven (CC0) i modelli, le superfici e i panorami usati nelle scene | cartella di lavoro |
 | `smalti.py`, `figure/`, `abbina.py`, `abbinamenti.json` | gli smalti dorati delle lezioni: iniziali, capitoli, tralcio, cornice | `assets/smalti/`, `data/smalti.json` |
 | `monastero.py` | il monastero in 3D della lezione di prova | `assets/oggetti/monastero.glb` |
-| `glb.mjs` | alleggerisce i modelli 3D | |
+| `glb.mjs` | alleggerisce i modelli 3D (`monastero.glb`; vuole `@gltf-transform/functions`) | |
 | `approfondimenti.py` | trasforma un fascicolo PDF in una pagina da leggere nel sito | `data/approfondimenti/` |
 
 Le copertine, il museo e le schede dei fascicoli invece si aggiornano da soli con `seo/immagini.py` (vedi in fondo).
 
 Il museo è in pausa dal 22 dicembre 2026: le opere si vedono solo nelle lezioni. Per riaccenderlo: `MUSEO = true` in `app/src/immagini.js`, poi `npm run build` in `app/`.
 
+## Prima di cominciare
+
+Serve Blender come modulo (`pip install bpy`, versione 5.3), con `pillow` e `scipy`. `LAB_LAVORO` è la cartella di lavoro, fuori dal repository. Dentro ci vanno:
+
+- `vetri/`: le vetrate in PNG, prodotte da `vetrate.py`;
+- `ph/`: modelli, superfici e panorami di Poly Haven (pubblico dominio), li scarica `python scarica.py`;
+- `caratteri/`: Caveat, EB Garamond, Cinzel, Inter e UnifrakturCook (licenza OFL).
+
 ## Aggiungere l'oggetto di un'unità nuova
 
 Finché non c'è, il sito mostra la vetrata dell'anno: niente si rompe. Se invece un'unità cambia solo nome, l'oggetto la segue da sé.
 
-1. In `oggetti.py` si aggiunge una funzione con la sigla dell'unità (per esempio `5-6`).
-2. `LAB_LAVORO=cartella python oggetti.py render uscita 22 100 5-6` calcola l'immagine (circa 30 secondi); con `nicchia` lo sfondo e la posizione della camera; con `glb` il modello.
-3. `node glb.mjs uscita assets/oggetti` alleggerisce il modello.
-4. In `data/immagini.json` si scrive la sigla in `unita` e la camera in `camere` (una voce per riga).
-5. `python sagome.py 5-6` ricava l'oggetto senza sfondo per il telefono. Finché manca, il telefono mostra un tondo dell'immagine normale.
+1. In `unita.py` si aggiunge una funzione con la sigla dell'unità (per esempio `@unita('5-6')`), usando i pezzi di `arredi.py`.
+2. `python unita.py render prova 12 40 5-6` fa una prova veloce. `python unita.py tutto finale 40 100 5-6` fa l'immagine, la nicchia vuota, il contorno e la posizione della camera (alcuni minuti).
+3. `python forno.py finale 1536 20 5-6` fa il modello da girare: la luce si «cuoce» una volta sola nel colore, così il sito non calcola né lampade né ombre e l'oggetto è leggero anche sul telefono.
+4. `python monta.py finale 5-6` porta tutto in `assets/oggetti/`, scrive la camera in `data/immagini.json` e ricava l'oggetto senza sfondo per il telefono.
+5. In `data/immagini.json`, in `unita`, si scrive la sigla accanto al nome dell'unità (una voce per riga).
+
+## Una scena per una lezione
+
+Una lezione nuova prende da sola la prima opera d'arte che contiene. Se non ne ha, mostra l'oggetto della sua unità finché non le si prepara una scena: in `scene.py` una funzione `@scena('5-6b', 5)`, poi `python scene.py uscita 64 100 5-6b`; il file va in `assets/copertine/` e in `data/immagini.json`, alla riga della lezione, `f` diventa `copertine/5-6b.webp`.
+
+Nelle scene ci sono solo oggetti e luoghi: mai volti sacri, mai persone, mai i simboli dell'elenco qui sotto.
 
 Il rosone del telefono è l'immagine `sola` con sopra `assets/vetrate/rosone.webp`, più nitido: il punto esatto è in `VETRO`, in `app/src/telefono.jsx`. Se si cambia l'inquadratura di `sola` va rimisurato.
-
-Servono Blender come modulo (`pip install bpy`, versione 5.3) e `@gltf-transform/functions`. Nella cartella di lavoro ci vuole `vetri/` con le vetrate in PNG, prodotte da `vetrate.py`.
 
 ## Gli smalti delle lezioni
 
