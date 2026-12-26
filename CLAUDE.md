@@ -42,6 +42,9 @@ Il repository è pubblico: non scrivere mai qui dati personali, chiavi o nomi di
 - Il museo è in pausa (`MUSEO` in `app/src/immagini.js`): le opere si vedono nelle lezioni.
 - Copertine, opere e schede dei fascicoli le aggiorna la sincronizzazione con `seo/immagini.py`, senza IA. Vetrate, oggetti e
   smalti nascono in `grafica/`: istruzioni in `grafica/README.md`. Una lezione nuova riceve da sola copertina e smalti.
+- Dal 26/12/2026 gli oggetti delle unità (`grafica/unita.py`) e le copertine senza opera d'arte (`grafica/scene.py`) sono scene con modelli e
+  superfici vere, una diversa per ogni lezione: niente disegni semplici, niente doppioni. Il modello che si gira ha la luce già dentro
+  (`grafica/forno.py`): se si rifà l'immagine di un'unità si rifà anche il suo `.glb`, se no i due non coincidono.
 - Telefono: `app/src/leggero.css` toglie sfocature e movimenti continui su schermi piccoli o a tocco; la luce del rosone (`luce.js`) si ferma
   mentre la pagina scorre. Ogni effetto nuovo si prova anche lì: molti telefoni degli studenti sono lenti.
 - Mascotte: smalto e filo d'oro, solo SVG (`assets/mascotte/`, istruzioni nella cartella). Forme e visi non si cambiano.
@@ -50,7 +53,7 @@ Il repository è pubblico: non scrivere mai qui dati personali, chiavi o nomi di
 - `404.html` è la pagina «non trovata» del sito: gli indirizzi vecchi `/lezioni/…` portano da soli alla lezione di oggi.
 - La costruzione scrive in `index.html` un numero di versione (`?v=`) per `app.js` e `app.css`: non toglierlo, serve a non
   mescolare file vecchi e nuovi nei browser che hanno già visitato il sito.
-- Nelle figure mai simboli che si prestino a equivoci (compasso, squadra, mazzuolo, chiave di volta, colonna spezzata, occhi,
+- Nelle figure mai simboli che si prestino a equivoci (compasso, squadra, mazzuolo, cazzuola, pietra squadrata, chiave di volta, colonna spezzata, occhi,
   piramidi, triangoli raggiati) e mai volti sacri disegnati: ci sono oggetti e luoghi.
 
 ## Speciale Natale
