@@ -1,6 +1,6 @@
 # Note del docente · Vero, possibile, giusto (Anno IV, accoglienza)
 
-Artefatto: `uploads/iv-0-1-accoglienza-vero-possibile-giusto-artefatto.html` (nome invariato, collegato dal sito alla lezione «Presentazione corso», UDA «Accoglienza»).
+Artefatto: `uploads/iv-0-1-accoglienza-vero-possibile-giusto-artefatto.html` (nome invariato, collegato dal sito alla lezione «Vero, possibile, giusto», UDA «Accoglienza»).
 Sorgente: `sorgenti-lezioni/iv-0-1-accoglienza-vero-possibile-giusto.js` · testo di studio: `sorgenti-lezioni/iv-0-1-accoglienza-vero-possibile-giusto.testo.txt`.
 Rifatta il 7 ottobre 2026 con la skill «IRC · Artefatto interattivo della lezione» (kit del 5 ottobre 2026), partendo dall’artefatto del 27 settembre 2026.
 
@@ -20,7 +20,7 @@ node design-system/assets/artefatti/skill-lezione/scripts/esporta_testo.js \
 ## 1. Scheda della lezione
 
 ```text
-Titolo e identificativo: IV 0-1 · «Vero, possibile, giusto» (nel sito: «Presentazione corso»)
+Titolo e identificativo: IV 0-1 · «Vero, possibile, giusto»
 Classe / età: IV, 17–18 anni
 UDA e posizione: Accoglienza, incontro 1 di 28; segue l'UDA «Riformare una Chiesa, cambiare una cultura»
   («Riformare una Chiesa: le indulgenze», «Lutero a Worms»)
