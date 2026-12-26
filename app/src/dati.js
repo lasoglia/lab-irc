@@ -183,6 +183,8 @@ const ALIAS_UDA = {
 };
 const ALIAS_LEZ = {
   "1|credo, non credo, non sò": "Credo, non credo, non so",
+  "2|di chi mi posso fidare": "Di chi mi posso fidare?",
+  "4|presentazione corso": "Vero, possibile, giusto",
   "4|lezione 1  riformare una chiesa cambiare una cultura indulgenze": "Riformare una Chiesa: le indulgenze",
   "5|la visione cosmologica di lemaitre": "La visione cosmologica di Lemaître",
   "5|giobbe, dove comincia il mio limite": "Giobbe: perché soffre chi non ha colpa?",
@@ -203,12 +205,15 @@ export function risolviIndirizzo(D, n, uda, lezione) {
   if (!l && !itemsInLezione(D, n, nomeU, lezione).length) { const e = [essenza(lezione), essenza(nuovo)].filter(Boolean), f = L.filter((x) => e.includes(essenza(x.titolo))); if (f.length === 1) l = f[0]; }
   return l ? [(tra(U, l.uda) || { titolo: l.uda }).titolo, l.titolo] : [nomeU, lezione];
 }
+const ACCOGLIENZE = { 1: "il nome e la domanda", 3: "il mazzo dell'estate", 5: "il cuore inquieto" };
 /* le orme salvate con i vecchi titoli restano valide */
 function migraChiave(k) {
   const p = String(k).split("|");
   if (p.length < 5) return k;
   const u = ALIAS_UDA[p[1] + "|" + p[2]]; if (u) p[2] = normT(u);
   const l = ALIAS_LEZ[p[1] + "|" + p[3]]; if (l) p[3] = normT(l);
+  /* fino al 26/12/2026 l'accoglienza di prima, terza e quinta era un materiale sciolto: ora è una lezione dell'unità */
+  if (p[0] === "materiale" && p[2] === "accoglienza" && !p[3] && ACCOGLIENZE[p[1]]) p[3] = ACCOGLIENZE[p[1]];
   return p.join("|");
 }
 
@@ -532,8 +537,8 @@ export function ordinaPercorso(items) {
 export const norm = (s) => String(s == null ? "" : s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 
 export function cerca(D, q) {
-  const k = norm(q);
-  const ha = (...v) => v.some((x) => norm(x).includes(k));
+  const k = norm(q), liscio = (s) => norm(s).replace(/[^a-z0-9]+/g, " ").trim(), k2 = liscio(q);   /* un titolo si trova anche senza scrivere virgole, virgolette e due punti */
+  const ha = (...v) => v.some((x) => norm(x).includes(k) || (k2.length > 1 && liscio(x).includes(k2)));
   const items = ordinaPercorso(D.ITEMS.filter((it) => ha(it.titolo, it.descrizione, it.tipo, it.uda, it.lezione)));
   const cartelle = [];
   ANNI.forEach((a) => {

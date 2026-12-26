@@ -1,5 +1,5 @@
 /* ---- lezione ---- */
-/* Classe IV · Accoglienza (UDA 0) · Lezione 1 — «Vero, possibile, giusto» (nel sito: «Presentazione corso»).
+/* Classe IV · Accoglienza (UDA 0) · Lezione 1 — «Vero, possibile, giusto».
    Artefatto interattivo, 7 ottobre 2026, rifatto con la skill «IRC · Artefatto interattivo della lezione»
    a partire dall'artefatto del 27 settembre 2026 (bussola dell'estate, tre domande, Veritas, mappa dell'anno).
    Esempio inventato e dichiarato: gli occhiali «Veritas» non esistono; la demo estrae il verdetto a caso.

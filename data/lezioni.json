@@ -121,7 +121,7 @@
       ]
     },
     {
-      "titolo": "Presentazione corso",
+      "titolo": "Vero, possibile, giusto",
       "anno": "4",
       "uda": "Accoglienza",
       "materiali": [
@@ -248,26 +248,6 @@
         },
         {
           "file": "/uploads/ii-1-3-anche-i-testi-hanno-una-storia-fascicolo.pdf",
-          "titolo": "Fascicolo di approfondimento",
-          "tipo": "Documento/PDF",
-          "in_evidenza": false
-        }
-      ]
-    },
-    {
-      "titolo": "Chi cura chi non può ricambiare?",
-      "anno": "3",
-      "uda": "La società cristiana del Duecento, cattedrali, mendicanti e crociate",
-      "ordine": 5,
-      "materiali": [
-        {
-          "file": "/uploads/iii-1-3-chi-cura-chi-non-puo-ricambiare-artefatto.html",
-          "titolo": "Lezione interattiva",
-          "tipo": "Artefatto interattivo",
-          "in_evidenza": false
-        },
-        {
-          "file": "/uploads/iii-1-3-chi-cura-chi-non-puo-ricambiare-fascicolo.pdf",
           "titolo": "Fascicolo di approfondimento",
           "tipo": "Documento/PDF",
           "in_evidenza": false
@@ -875,7 +855,7 @@
       ]
     },
     {
-      "titolo": "Di chi mi posso fidare",
+      "titolo": "Di chi mi posso fidare?",
       "anno": "2",
       "uda": "Accoglienza",
       "ordine": 1,
@@ -1169,26 +1149,6 @@
       ]
     },
     {
-      "titolo": "Una celebrazione basta a essere giusti?",
-      "anno": "1",
-      "uda": "Regole, potere e giustizia",
-      "ordine": 4,
-      "materiali": [
-        {
-          "file": "/uploads/i-4-4-celebrazione-basta-essere-giusti-artefatto.html",
-          "titolo": "Lezione interattiva",
-          "tipo": "Artefatto interattivo",
-          "in_evidenza": false
-        },
-        {
-          "file": "/uploads/i-4-4-celebrazione-basta-essere-giusti-fascicolo.pdf",
-          "titolo": "Fascicolo di approfondimento",
-          "tipo": "Documento/PDF",
-          "in_evidenza": false
-        }
-      ]
-    },
-    {
       "titolo": "Che cosa aspettava Israele? Il re che verrà",
       "anno": "1",
       "uda": "Regole, potere e giustizia",
@@ -1222,26 +1182,6 @@
         },
         {
           "file": "/uploads/i-4-6-come-arriva-dal-ghetto-allo-stato-fascicolo.pdf",
-          "titolo": "Fascicolo di approfondimento",
-          "tipo": "Documento/PDF",
-          "in_evidenza": false
-        }
-      ]
-    },
-    {
-      "titolo": "Anche un buon gruppo esclude",
-      "anno": "2",
-      "uda": "Una comunità che sa riparare",
-      "ordine": 3,
-      "materiali": [
-        {
-          "file": "/uploads/ii-3-3-anche-buon-gruppo-esclude-artefatto.html",
-          "titolo": "Lezione interattiva",
-          "tipo": "Artefatto interattivo",
-          "in_evidenza": false
-        },
-        {
-          "file": "/uploads/ii-3-3-anche-buon-gruppo-esclude-fascicolo.pdf",
           "titolo": "Fascicolo di approfondimento",
           "tipo": "Documento/PDF",
           "in_evidenza": false
@@ -1629,26 +1569,6 @@
       ]
     },
     {
-      "titolo": "Che cos'è l'amore per Platone?",
-      "anno": "4",
-      "uda": "L'amore è più forte della morte",
-      "ordine": 1,
-      "materiali": [
-        {
-          "file": "/uploads/iv-5-1-cos-amore-platone-artefatto.html",
-          "titolo": "Lezione interattiva",
-          "tipo": "Artefatto interattivo",
-          "in_evidenza": false
-        },
-        {
-          "file": "/uploads/iv-5-1-cos-amore-platone-fascicolo.pdf",
-          "titolo": "Fascicolo di approfondimento",
-          "tipo": "Documento/PDF",
-          "in_evidenza": false
-        }
-      ]
-    },
-    {
       "titolo": "Le gioie e le speranze: che cosa dice la Chiesa al mondo?",
       "anno": "5",
       "uda": "Una Chiesa dentro la storia",
@@ -1742,26 +1662,6 @@
         },
         {
           "file": "/uploads/v-3-4-qualcuno-risponde-qualcuno-mi-incontra-fascicolo.pdf",
-          "titolo": "Fascicolo di approfondimento",
-          "tipo": "Documento/PDF",
-          "in_evidenza": false
-        }
-      ]
-    },
-    {
-      "titolo": "Una vita vale meno quando dipende dagli altri?",
-      "anno": "5",
-      "uda": "Il male ha l'ultima parola?",
-      "ordine": 1,
-      "materiali": [
-        {
-          "file": "/uploads/v-4-1-vita-vale-meno-quando-dipende-dagli-artefatto.html",
-          "titolo": "Lezione interattiva",
-          "tipo": "Artefatto interattivo",
-          "in_evidenza": false
-        },
-        {
-          "file": "/uploads/v-4-1-vita-vale-meno-quando-dipende-dagli-fascicolo.pdf",
           "titolo": "Fascicolo di approfondimento",
           "tipo": "Documento/PDF",
           "in_evidenza": false
@@ -2424,6 +2324,48 @@
           "file": "/uploads/v-5-4-ricominciare-fatto-privato-fascicolo.pdf",
           "titolo": "Fascicolo di approfondimento",
           "tipo": "Documento/PDF",
+          "in_evidenza": false
+        }
+      ]
+    },
+    {
+      "titolo": "Il nome e la domanda",
+      "anno": "1",
+      "uda": "Accoglienza",
+      "ordine": 1,
+      "materiali": [
+        {
+          "file": "/uploads/accoglienza-classi-1.html",
+          "titolo": "Lezione interattiva",
+          "tipo": "Artefatto interattivo",
+          "in_evidenza": false
+        }
+      ]
+    },
+    {
+      "titolo": "Il mazzo dell'estate",
+      "anno": "3",
+      "uda": "Accoglienza",
+      "ordine": 1,
+      "materiali": [
+        {
+          "file": "/uploads/accoglienza-terza-mazzo-estate-artefatto.html",
+          "titolo": "Lezione interattiva",
+          "tipo": "Artefatto interattivo",
+          "in_evidenza": false
+        }
+      ]
+    },
+    {
+      "titolo": "Il cuore inquieto",
+      "anno": "5",
+      "uda": "Accoglienza",
+      "ordine": 1,
+      "materiali": [
+        {
+          "file": "/uploads/apertura-cuore-inquieto-artefatto.html",
+          "titolo": "Lezione interattiva",
+          "tipo": "Artefatto interattivo",
           "in_evidenza": false
         }
       ]
