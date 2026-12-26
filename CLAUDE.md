@@ -15,6 +15,16 @@ Il repository è pubblico: non scrivere mai qui dati personali, chiavi o nomi di
   `lab-irc-giochi`, https://giochi.labirc.it). Importa li collega da sola: nel catalogo scrive il link, dopo
   aver controllato che online siano chiusi a chiave e uguali. Procedura: `docs/giochi-cloudflare-pages.md`.
 
+## Lezioni: 24 per ogni anno (dal 26/12/2026)
+- `data/lezioni.json` ha 120 lezioni, 24 per anno, accoglienza compresa: il conto dei cinque anni resta uguale (decisione di Matteo).
+  Lo Speciale Natale e i giochi di fine unità sono a parte e non si contano lì.
+- L'accoglienza è una lezione dell'unità «Accoglienza» in tutti gli anni, con ordine 1 e un solo materiale («Lezione interattiva»):
+  non torna in `data/materiali.json`.
+- Cinque lezioni sono uscite dalla programmazione e dal sito, file compresi, e non vanno rimesse: «Una celebrazione basta a essere giusti?» (1),
+  «Anche un buon gruppo esclude» (2), «Chi cura chi non può ricambiare?» (3), «Che cos'è l'amore per Platone?» (4), «Una vita vale meno quando
+  dipende dagli altri?» (5). Gli originali li tiene Matteo.
+- Se un titolo cambia parole (non solo la punteggiatura), si aggiunge a `ALIAS_LEZ` in `app/src/dati.js`: i link già dati alle classi devono aprirsi.
+
 ## Ricerca e indice del sito
 - `seo/indice.py` (lo chiama `seo/genera.py` nella sincronizzazione, senza IA) scrive `data/testi.json` (testo
   dei fascicoli pagina per pagina: la casella «Cerca…» lo scarica alla prima ricerca), `data/indice-uso.json`

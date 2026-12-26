@@ -1,28 +1,3 @@
 {
-  "materiali": [
-    {
-      "in_evidenza": false,
-      "titolo": "Accoglienza",
-      "anno": "1",
-      "uda": "Accoglienza",
-      "tipo": "Artefatto interattivo",
-      "file": "/uploads/accoglienza-classi-1.html"
-    },
-    {
-      "in_evidenza": false,
-      "titolo": "Accoglienza",
-      "anno": "3",
-      "tipo": "Artefatto interattivo",
-      "file": "/uploads/accoglienza-terza-mazzo-estate-artefatto.html",
-      "uda": "Accoglienza"
-    },
-    {
-      "in_evidenza": false,
-      "anno": "5",
-      "uda": "Accoglienza",
-      "titolo": "Accoglienza",
-      "tipo": "Artefatto interattivo",
-      "file": "/uploads/apertura-cuore-inquieto-artefatto.html"
-    }
-  ]
+  "materiali": []
 }
