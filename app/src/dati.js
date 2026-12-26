@@ -537,8 +537,8 @@ export function ordinaPercorso(items) {
 export const norm = (s) => String(s == null ? "" : s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 
 export function cerca(D, q) {
-  const k = norm(q);
-  const ha = (...v) => v.some((x) => norm(x).includes(k));
+  const k = norm(q), liscio = (s) => norm(s).replace(/[^a-z0-9]+/g, " ").trim(), k2 = liscio(q);   /* un titolo si trova anche senza scrivere virgole, virgolette e due punti */
+  const ha = (...v) => v.some((x) => norm(x).includes(k) || (k2.length > 1 && liscio(x).includes(k2)));
   const items = ordinaPercorso(D.ITEMS.filter((it) => ha(it.titolo, it.descrizione, it.tipo, it.uda, it.lezione)));
   const cartelle = [];
   ANNI.forEach((a) => {
