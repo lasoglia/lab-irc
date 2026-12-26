@@ -220,7 +220,7 @@ td.stretta{width:1%;white-space:nowrap}
   var el = function (tag, attrs, kids) { var e = document.createElement(tag); Object.keys(attrs || {}).forEach(function (k) { if (k === 'text') e.textContent = attrs[k]; else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), attrs[k]); else e.setAttribute(k, attrs[k]); }); (kids || []).forEach(function (c) { e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); }); return e; };
   var norm = function (s) { return String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^\p{L}\p{N}\s]+/gu, ' ').trim().replace(/\s+/g, ' '); };
   /* le lezioni dello Speciale Natale si riconoscono dal nome («i-natale-nicola-artefatto.html»), in qualunque cartella stiano:
-     vanno in data/natale.json e il sito le mostra solo a dicembre. Mai in un'unità: si vedrebbero tutto l'anno. */
+     vanno in data/natale.json e il sito le mostra solo dal 6 dicembre al 6 gennaio. Mai in un'unità: si vedrebbero tutto l'anno. */
   var NATALE = /^(i|ii|iii|iv|v)-natale-.+\.html?$/;
   var PUBBLICABILI = /\.(html?|pdf|pptx?|odp|key|png|jpe?g|gif|webp|svg)$/i;
   var ignorati = {};   /* file dell'archivio che non vanno sul sito (guide del docente, sorgenti, testi), contati una volta */
@@ -522,7 +522,7 @@ td.stretta{width:1%;white-space:nowrap}
     var ordinate = righe.slice().sort(function (a, b) { return chiave(a).localeCompare(chiave(b)) || righe.indexOf(a) - righe.indexOf(b); });
     var gruppo = null;
     ordinate.forEach(function (r) {
-      var g = r.natale ? 'Speciale Natale › si vede solo a dicembre, fuori dalle unità' : (r.anno ? ANNI[r.anno] : 'Anno da scegliere') + ' › ' + (r.uda || 'Unità da scegliere') + (r.gioco ? ' › Verifica di fine unità' : r.lezione && r.lezione !== '—' ? ' › ' + r.lezione : '');
+      var g = r.natale ? 'Speciale Natale › si vede dal 6 dicembre al 6 gennaio, fuori dalle unità' : (r.anno ? ANNI[r.anno] : 'Anno da scegliere') + ' › ' + (r.uda || 'Unità da scegliere') + (r.gioco ? ' › Verifica di fine unità' : r.lezione && r.lezione !== '—' ? ' › ' + r.lezione : '');
       if (g !== gruppo) { gruppo = g; tb.appendChild(el('tr', { class: 'gruppo' }, [el('td', { colspan: 8, text: g })])); }
       var tr = el('tr');
       r._peso = r.esistente ? '' : (r.file.size / 1024 / 1024 >= 1 ? (r.file.size / 1024 / 1024).toFixed(1) + ' MB' : Math.max(1, Math.round(r.file.size / 1024)) + ' KB');
@@ -697,7 +697,7 @@ td.stretta{width:1%;white-space:nowrap}
     var nLez = Object.keys(p.perLez).length; if (nLez) voci.push(nLez + (nLez === 1 ? ' lezione riceve file' : ' lezioni ricevono file'));
     if (p.sciolti.length) voci.push(p.sciolti.length + (p.sciolti.length === 1 ? ' file resta' : ' file restano') + ' fuori dalle lezioni, dentro l\'unità');
     if (p.verifiche.length) voci.push(p.verifiche.length === 1 ? 'Gioco di verifica di fine unità: «' + (p.verifiche[0].titolo || p.verifiche[0].nome) + '» (' + p.verifiche[0].uda + ')' : p.verifiche.length + ' giochi di verifica di fine unità: ' + p.verifiche.map(function (r) { return '«' + (r.titolo || r.nome) + '»'; }).join(', '));
-    if (p.natale.length) voci.push('Speciale Natale: ' + (p.natale.length === 1 ? '1 lezione' : p.natale.length + ' lezioni') + '. Si vedono solo a dicembre, ogni anno, e non creano unità nuove');
+    if (p.natale.length) voci.push('Speciale Natale: ' + (p.natale.length === 1 ? '1 lezione' : p.natale.length + ' lezioni') + '. Si vedono dal 6 dicembre al 6 gennaio, ogni anno, e non creano unità nuove');
     box.appendChild(el('b', { text: p.errori.length ? 'Manca qualcosa' : 'Pronto da pubblicare' }));
     var ul = el('ul'); (p.errori.length ? p.errori : voci).forEach(function (v) { ul.appendChild(el('li', { text: v })); }); box.appendChild(ul);
     $('#pubblica').disabled = !!p.errori.length;

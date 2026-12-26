@@ -32,6 +32,9 @@ Il repository è pubblico: non scrivere mai qui dati personali, chiavi o nomi di
 - Il museo è in pausa (`MUSEO` in `app/src/immagini.js`): le opere si vedono nelle lezioni.
 - Copertine, opere e schede dei fascicoli le aggiorna la sincronizzazione con `seo/immagini.py`, senza IA. Vetrate, oggetti e
   smalti nascono in `grafica/`: istruzioni in `grafica/README.md`. Una lezione nuova riceve da sola copertina e smalti.
+- Telefono: `app/src/leggero.css` toglie sfocature e movimenti continui su schermi piccoli o a tocco; la luce del rosone (`luce.js`) si ferma
+  mentre la pagina scorre. Ogni effetto nuovo si prova anche lì: molti telefoni degli studenti sono lenti.
+- Mascotte: smalto e filo d'oro, solo SVG (`assets/mascotte/`, istruzioni nella cartella). Forme e visi non si cambiano.
 - Stampa: `app/src/stampa.css` (foglio sempre chiaro, senza comandi, con le fonti aperte). Dopo una modifica alla grafica si
   prova anche la stampa di una lezione e di un approfondimento.
 - `404.html` è la pagina «non trovata» del sito: gli indirizzi vecchi `/lezioni/…` portano da soli alla lezione di oggi.
@@ -41,8 +44,10 @@ Il repository è pubblico: non scrivere mai qui dati personali, chiavi o nomi di
   piramidi, triangoli raggiati) e mai volti sacri disegnati: ci sono oggetti e luoghi.
 
 ## Speciale Natale
-- Cinque lezioni, una per anno, fuori dalle unità: si vedono da sole dal 1° al 31 dicembre, ora italiana, ogni anno (la data si guarda
-  nel browser: `app/src/natale.jsx`). Non c'è niente da accendere o spegnere. Fuori stagione si rivedono con `www.labirc.it/?natale=1`.
+- Cinque lezioni, una per anno, fuori dalle unità: si vedono da sole dal 6 dicembre (san Nicola) al 6 gennaio (Epifania), ora italiana, ogni anno
+  (la data si guarda nel browser: `app/src/natale.jsx`). Non c'è niente da accendere o spegnere. Fuori stagione si rivedono con `www.labirc.it/?natale=1`.
+- La scarpa vuota accanto al titolo è un «uovo di Pasqua»: si tocca, cadono tre palle d'oro e si legge di san Nicola. Il 6 dicembre l'invito
+  dice «Oggi è san Nicola» (prova: `?natale=nicola`). È un oggetto, mai il volto del santo.
 - L'elenco è `data/natale.json`, separato da lezioni e unità: così non entrano nel conto, nell'avanzamento, negli indici e nella sitemap.
   Non spostarle in `data/lezioni.json`. Le immagini sono in `assets/natale/` (`N.webp` l'opera, `N-m.webp` la scheda).
 - I file si caricano da Importa, che li riconosce dal nome (`i-natale-…`, `ii-natale-…`): il nome non cambia mai.

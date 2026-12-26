@@ -1,5 +1,5 @@
 {
-  "nota": "Speciale Natale: si vede solo a dicembre (app/src/natale.jsx). Una lezione compare quando «file» è pieno: lo scrive la pagina Importa, che la riconosce dal «nome» del file. Il nome non cambia mai.",
+  "nota": "Speciale Natale: si vede dal 6 dicembre al 6 gennaio (app/src/natale.jsx). Una lezione compare quando «file» è pieno: lo scrive la pagina Importa, che la riconosce dal «nome» del file. Il nome non cambia mai.",
   "lezioni": [
     {
       "anno": "1",
