@@ -692,8 +692,6 @@ function VerificaCard({ v, color, primario, tag, mascotte, contesto, contestoHre
   const immagine = v.immagine ? resolvePath(v.immagine) : v.uda && anno ? immagineUnita(anno, v.uda).src : "";
   const titolo = String(v.titolo || "").replace(/\s+/g, " ").trim() || "Verifica di fine unità";
   const gioca = () => { if (attivo) window.open(act.href, "_blank", "noopener"); };
-  /* senza mouse (telefono, tablet) il gioco non si comanda: il pulsante resta, con l'avviso */
-  const tocco = useMemo(() => !conMouse(), []);
   return (
     <Card style={{ "--c": color, padding: 0, height: "100%" }} tint={color} glow={`color-mix(in srgb, ${color} 22%, transparent)`}>
       <div style={{ display: "flex", flexDirection: "column", height: "100%" }}>
@@ -721,7 +719,6 @@ function VerificaCard({ v, color, primario, tag, mascotte, contesto, contestoHre
             {attivo
               ? <Button size="sm" variant={primario ? "primary" : "ghost"} href={act.href} target="_blank" rel="noopener">{act.testo} <span aria-hidden="true">↗</span><span className="lab-sr">(si apre in una nuova scheda)</span></Button>
               : <Button size="sm" variant="ghost" disabled>{act.testo}</Button>}
-            {attivo && tocco && <p className="lab-nota-tocco">Da giocare al computer, con tastiera e mouse: sul telefono non si comanda.</p>}
           </div>}
         </div>
       </div>
@@ -1101,10 +1098,10 @@ function ListaPage({ D, tipo, apri }) {
    una volta per tutte. La piattaforma delle verifiche con codice (esami/) esiste
    ancora per i casi eccezionali, ma il sito non la collega più. */
 const PASSI_VERIFICA = [
-  ["Apri il gioco", "Premi «Gioca ↗»: si apre in una nuova scheda. Serve un computer con tastiera e mouse (sul telefono e sul tablet non si comanda) e la connessione a internet."],
-  ["Scrivi nome, cognome e classe", "Quando il gioco lo chiede: servono solo per il rapporto finale."],
-  ["Gioca fino alla fine", "Senza chiudere o ricaricare la pagina: la partita ricomincerebbe da capo. Se il tempo finisce prima, premi Esc e scegli «Consegna la prova»: il rapporto esce lo stesso."],
-  ["Consegna il rapporto", "Alla fine premi «Scarica il rapporto» (o «Copia») e consegnalo al docente; se il computer è della scuola, poi cancella il file. Il sito non salva nulla: il voto lo dà il docente."],
+  ["Apri il gioco", "Premi «Gioca ↗»: si apre in una nuova scheda. Va bene il computer e, a casa, anche il telefono."],
+  ["Scrivi nome e classe", "Bastano il nome e l'iniziale del cognome: compaiono solo sulla tua tessera."],
+  ["Resta nel gioco", "Se esci o cambi scheda lo schermo si copre, e in classe lo riapre il professore. Non ricaricare la pagina."],
+  ["Consegna la tessera", "Alla fine compare la tua tessera, con i risultati, un codice e un QR. Salvala, o fai uno screenshot, e consegnala come ti dice il professore. Il sito non salva nulla: il voto lo dà il docente."],
 ];
 function ComeSiGioca({ nota }) {
   return (
