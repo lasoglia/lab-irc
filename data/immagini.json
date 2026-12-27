@@ -261,7 +261,7 @@
 "3|Chiamati per nome|«Se ne andò, triste»: si può dire di no?":{"f":"copertine/3-5d.webp","g":"3-5","im":[],"da":"uploads/iii-5-3-se-ne-ando-triste-puo-dire-artefatto.html","segno":"e9746f4f11db"},
 "3|Chiamati per nome|Che cosa ci facevano delle donne con Gesù?":{"f":"copertine/3-che-cosa-ci-facevano-delle-donne-con-gesu.webp","o":"64830604ee","p":[47,20],"q":[47,38],"g":"3-5","im":["64830604ee"],"da":"uploads/iii-5-4-cosa-ci-facevano-delle-donne-gesu-artefatto.html","segno":"97aa7d337c3f"},
 "3|Chiamati per nome|«Eccomi»: una ragazza di Nazaret":{"f":"copertine/3-eccomi-una-ragazza-di-nazaret.webp","o":"0ba53cb81e","p":[50,40],"q":[50,38],"g":"3-5","im":["0ba53cb81e"],"da":"uploads/iii-5-5-eccomi-ragazza-nazaret-artefatto.html","segno":"0e84894357ca"},
-"4|L'amore è più forte della morte|L'amore si può comprare?":{"f":"copertine/4-l-amore-si-puo-comprare-f5b5d5.webp","o":"f5b5d55cad","p":[50,24],"q":[50,38],"g":"4-5","im":["f5b5d55cad"],"da":"uploads/iv-5-2-amore-puo-comprare-artefatto.html","segno":"79e5620bbb6e"},
+"4|L'amore è più forte della morte|L'amore si può comprare?":{"f":"copertine/4-l-amore-si-puo-comprare-f5b5d5.webp","o":"f5b5d55cad","p":[42,62],"q":[42,38],"g":"4-5","im":["f5b5d55cad"],"da":"uploads/iv-5-2-amore-puo-comprare-artefatto.html","segno":"79e5620bbb6e"},
 "4|L'amore è più forte della morte|«Non è bene che l'uomo sia solo»: 'adam, ish e ishshà":{"f":"copertine/4-non-e-bene-che-l-uomo-sia-solo-adam-ish-e-ishsha.webp","o":"95ca0539e8","p":[48,40],"q":[48,38],"g":"4-5","im":["95ca0539e8"],"da":"uploads/iv-5-3-non-bene-uomo-sia-solo-adam-artefatto.html","segno":"3149010d4326"},
 "4|L'amore è più forte della morte|Perché la volpe chiede tempo e riti?":{"f":"copertine/4-5c.webp","g":"4-5","im":[],"da":"uploads/iv-5-4-perche-volpe-chiede-tempo-riti-artefatto.html","segno":"c4a0277e09b2"},
 "4|L'amore è più forte della morte|Eros, philia, agape: tre parole per amare":{"f":"copertine/4-5d.webp","g":"4-5","im":[],"da":"uploads/iv-5-5-eros-philia-agape-tre-parole-amare-artefatto.html","segno":"cb67670f4893"},
@@ -274,9 +274,9 @@
 "5|Promesse, lavoro, speranza|Che cos'è il bene comune?":{"f":"copertine/5-5c.webp","g":"5-5","im":[],"da":"uploads/v-5-2-cos-bene-comune-artefatto.html","segno":"8595432c29fa"},
 "5|Promesse, lavoro, speranza|Un lavoro serve soltanto a guadagnare?":{"f":"copertine/5-5d.webp","g":"5-5","im":[],"da":"uploads/v-5-3-lavoro-serve-soltanto-guadagnare-artefatto.html","segno":"8d8ff080bc6b"},
 "5|Promesse, lavoro, speranza|Ricominciare è un fatto privato?":{"f":"copertine/5-5e.webp","g":"5-5","im":[],"da":"uploads/v-5-4-ricominciare-fatto-privato-artefatto.html","segno":"b11fd2666919"},
-"1|Accoglienza|Il nome e la domanda":{"f":"copertine/0-1b.webp","g":"0-1","im":[],"da":"uploads/accoglienza-classi-1.html","segno":"156a20540293"},
-"3|Accoglienza|Il mazzo dell'estate":{"f":"copertine/0-3b.webp","g":"0-3","im":[],"da":"uploads/accoglienza-terza-mazzo-estate-artefatto.html","segno":"bda9eab10a1e"},
-"5|Accoglienza|Il cuore inquieto":{"f":"copertine/0-5b.webp","g":"0-5","im":[],"da":"uploads/apertura-cuore-inquieto-artefatto.html","segno":"3baf399e1229"}
+"1|Accoglienza|Quanto sai di me da un'etichetta?":{"f":"copertine/0-1b.webp","g":"0-1","im":[],"da":"uploads/accoglienza-classi-1.html","segno":"156a20540293"},
+"3|Accoglienza|Chi ha scelto davvero?":{"f":"copertine/0-3b.webp","g":"0-3","im":[],"da":"uploads/accoglienza-terza-mazzo-estate-artefatto.html","segno":"bda9eab10a1e"},
+"5|Accoglienza|Buone intenzioni, buone scelte?":{"f":"copertine/0-5b.webp","g":"0-5","im":[],"da":"uploads/apertura-cuore-inquieto-artefatto.html","segno":"3baf399e1229"}
 },
 "unita":{
 "1|Accoglienza":"0-1",

@@ -188,6 +188,9 @@ const ALIAS_LEZ = {
   "4|lezione 1  riformare una chiesa cambiare una cultura indulgenze": "Riformare una Chiesa: le indulgenze",
   "5|la visione cosmologica di lemaitre": "La visione cosmologica di Lemaître",
   "5|giobbe, dove comincia il mio limite": "Giobbe: perché soffre chi non ha colpa?",
+  "1|il nome e la domanda": "Quanto sai di me da un'etichetta?",
+  "3|il mazzo dell'estate": "Chi ha scelto davvero?",
+  "5|il cuore inquieto": "Buone intenzioni, buone scelte?",
 };
 /* L'essenza di un titolo: senza accenti, spazi, punteggiatura e numero davanti («Lez 3 …», «UDA 4 …»). I titoli si
    ritoccano (un punto interrogativo in più, una virgola che diventa due punti) e le lezioni cambiano unità:
@@ -205,7 +208,7 @@ export function risolviIndirizzo(D, n, uda, lezione) {
   if (!l && !itemsInLezione(D, n, nomeU, lezione).length) { const e = [essenza(lezione), essenza(nuovo)].filter(Boolean), f = L.filter((x) => e.includes(essenza(x.titolo))); if (f.length === 1) l = f[0]; }
   return l ? [(tra(U, l.uda) || { titolo: l.uda }).titolo, l.titolo] : [nomeU, lezione];
 }
-const ACCOGLIENZE = { 1: "il nome e la domanda", 3: "il mazzo dell'estate", 5: "il cuore inquieto" };
+const ACCOGLIENZE = { 1: "quanto sai di me da un'etichetta?", 3: "chi ha scelto davvero?", 5: "buone intenzioni, buone scelte?" };
 /* le orme salvate con i vecchi titoli restano valide */
 function migraChiave(k) {
   const p = String(k).split("|");
