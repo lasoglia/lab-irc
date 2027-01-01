@@ -960,7 +960,7 @@ function UdaPage({ D, n, uda, apri }) {
         <>
           <Tralcio />
           <div className="fine-unita">
-          <SectionHead small eyebrow="Fine unità" title={ver.length === 1 ? "Verifica" : "Verifiche"} sub={<>Si gioca al computer, in una nuova scheda, fino alla fine; poi si consegna il rapporto al docente. <a href={hrefVerificheAnno(n)}>Come funziona →</a></>} />
+          <SectionHead small eyebrow="Fine unità" title={ver.length === 1 ? "Verifica" : "Verifiche"} sub={<>Si gioca in una nuova scheda, fino alla fine; poi si consegna la tessera con i risultati al docente. <a href={hrefVerificheAnno(n)}>Come funziona →</a></>} />
           <Griglia n={ver.length}>
             {ver.map((x, i) => (
               <Reveal key={chiaveItem(x)} delay={ritardo(i)} griglia className="ds-calmo" style={{ height: "100%" }}>
@@ -1177,7 +1177,7 @@ function VerifichePage({ D }) {
     <div className="lab-pagina" style={{ maxWidth: 1140, margin: "0 auto", padding: "0 21px 89px" }}>
       <Briciole sopra voci={[{ testo: "Verifiche" }]} su={{ testo: "Home" }} />
       <PaginaHero neutro glifo="✓" eyebrow={tot ? `Fine unità · ${contaVerifiche(tot)}` : "Fine unità"} titolo="Verifiche" arte={<ArteRosone />}
-        desc="Al termine di ogni unità c'è un gioco: si gioca fino in fondo, si risponde alle domande e alla fine si consegna il rapporto al docente." />
+        desc="Al termine di ogni unità c'è un gioco: si gioca fino in fondo, si risponde alle domande e alla fine si consegna la tessera con i risultati al docente." />
       <PortaVerifiche>
       {D.NOTA_VER && <Reveal><p className="lab-nota-ver">{D.NOTA_VER}</p></Reveal>}
       <SectionHead small eyebrow="Archivio" title="Gli anni di corso" sub="Scegli l'anno: dentro trovi, unità per unità, il suo gioco di verifica." />
@@ -1220,7 +1220,7 @@ function VerificheAnnoPage({ D, n }) {
     <div className="lab-pagina" style={{ maxWidth: 1140, margin: "0 auto", padding: "0 21px 89px" }}>
       <Briciole voci={[{ testo: "Verifiche", href: "#verifiche" }, { testo: "Anno " + meta.rom }]} su={{ testo: "Verifiche", href: "#verifiche" }} />
       <PaginaHero color={color} luce={n === "5" ? "50%" : undefined} glifo={meta.rom} eyebrow={`Verifiche · Anno ${meta.rom}${nGiochi ? " · " + contaVerifiche(nGiochi) : ""}`} titolo={meta.nome}
-        desc="Un gioco al termine di ogni unità, in ordine di corso: si gioca fino alla fine e si consegna il rapporto al docente." mascotte={+n} compatto arte={<ArteVetrata n={n} />} />
+        desc="Un gioco al termine di ogni unità, in ordine di corso: si gioca fino alla fine e si consegna la tessera con i risultati al docente." mascotte={+n} compatto arte={<ArteVetrata n={n} />} />
       <PortaVerifiche>
       {nReali > 0 && <ComeSiGioca nota={D.NOTA_VER} />}
       {schede.length > 0 && (
